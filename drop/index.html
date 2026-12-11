@@ -377,7 +377,7 @@ function showRank(){
     const no=document.createElement('span');no.className='no';no.textContent=i+1;
     const sc=document.createElement('span');sc.className='sc';const who=document.createElement('span');who.className='who';
     if(r){sc.textContent=r.s.toLocaleString();
-      who.textContent=[r.c,typeof r.k==='number'?(r.k?nin(r.k)+' たおした':'たおせず'):'',r.d].filter(Boolean).join('\n');who.style.whiteSpace='pre-line';
+      who.textContent=[r.c,typeof r.k==='number'?(r.k?nin(r.k):'0にん'):'',r.d].filter(Boolean).join('\n');who.style.whiteSpace='pre-line';
       if(r===lastEntry)li.className='me';}
     else{li.className='empty';sc.textContent='―'}
     li.append(no,sc,who);L.append(li)}
@@ -680,7 +680,7 @@ function finish(){
     anim($('c'+winner),[{transform:'none'},{transform:'translateY(-25%)'},{transform:'none'},{transform:'translateY(-15%)'},{transform:'none'}],{duration:900});
   },0);
   (win?[523,659,784,1047]:[784,659,523,392]).forEach((f,i)=>tone(f,.2,'triangle',.14,i*.12));
-  const now_=new Date(),entry={s:score,k:kos,c:me.name,d:`${now_.getMonth()+1}/${now_.getDate()}`};
+  const now_=new Date(),entry={s:score,k:kos,c:me.name,d:`${now_.getFullYear()}/${now_.getMonth()+1}/${now_.getDate()}`};
   const place=score>0?addRank(entry):0;lastEntry=place?entry:null;
   setTimeout(()=>{
     $('rtitle').textContent='タイムアップ！';$('rtitle').className=win?'win':'lose';
