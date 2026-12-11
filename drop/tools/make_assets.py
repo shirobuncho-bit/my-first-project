@@ -44,17 +44,21 @@ def uri(im, h):
     return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
-teru = Image.open(A / "terushino-original.png").convert("RGBA")
-wani = Image.open(A / "wani-original.png").convert("RGBA")
+# キャラを増やすときは assets/ に背景が透明な PNG / WebP を入れて、ここに 1 行たす。
+# (id, なまえ, ファイル, たいりょく)
+CHARS = [
+    ("teru", "てるしのくん", "terushino-original.png", 12000),
+    ("wani", "ワニ", "wani-original.png", 12000),
+]
 
 bg = Image.open(A / "bg-seaside-original.png")
-
-assets = {
-    "teru": uri(sticker(teru, 300), 320),
-    "wani": uri(sticker(wani, 300), 320),
-    "bg": jpg(bg, 1365),
-}
-js = "/*ASSETS*/const IMG=" + "{" + ",".join(f"{k}:'{v}'" for k, v in assets.items()) + "};/*/ASSETS*/"
+assets = {"bg": jpg(bg, 1365)}
+chars = []
+for cid, name, file, hp in CHARS:
+    im = Image.open(A / file).convert("RGBA")
+    assets[cid] = uri(sticker(im, 300), 320)
+    chars.append(f"{{id:'{cid}',name:'{name}',hp:{hp},img:'{assets[cid]}'}}")
+js = ("/*ASSETS*/const IMG={bg:'" + assets["bg"] + "'};const CHARS=[" + ",".join(chars) + "];/*/ASSETS*/")
 
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 html, n = re.subn(r"/\*ASSETS\*/.*?/\*/ASSETS\*/", lambda m: js, html, flags=re.S)
