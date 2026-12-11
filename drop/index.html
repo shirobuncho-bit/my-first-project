@@ -115,24 +115,26 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .logo{margin:0;display:flex;flex-direction:column;align-items:center;line-height:1;font-weight:800;letter-spacing:.02em;text-align:center}
 .logo span{display:block;paint-order:stroke fill;-webkit-text-stroke:var(--sw) #1d1a14;text-shadow:0 6px 0 #1d1a14}
 .l1{--sw:6px;font-size:clamp(22px,6vw,32px);color:#fff;background:#d93a2b;border:3px solid #1d1a14;border-radius:14px;padding:6px 18px 8px;transform:rotate(-4deg);box-shadow:0 5px 0 #1d1a14;-webkit-text-stroke:0!important;text-shadow:none!important;margin-bottom:10px}
-.l2{--sw:10px;font-size:clamp(40px,11.5vw,66px);color:#ffcc1a}
-.l3{--sw:12px;font-size:clamp(62px,19vw,108px);color:#ffcc1a;margin-top:-4px;transform:rotate(-2deg)}
+.l2{--sw:10px;font-size:clamp(34px,min(11.5vw,8vh),66px);color:#ffcc1a}
+.l3{--sw:12px;font-size:clamp(50px,min(19vw,12.5vh),108px);color:#ffcc1a;margin-top:-4px;transform:rotate(-2deg)}
 .l3::first-letter{color:#d93a2b}
 .hero{flex:1 1 0;min-height:110px;max-height:300px;width:100%;max-width:560px;display:flex;justify-content:center;align-items:flex-end}
-.hero img{height:52%;max-width:18%;object-fit:contain;object-position:bottom;margin:0 -1.5%;animation:flipA .9s steps(1) infinite;transform-origin:50% 100%}
-.hero img:nth-child(even){animation-name:flipB}
-.hero img.mir{scale:-1 1}
-.hero img.star{height:100%;max-width:34%;z-index:1;margin:0 1%}
-#demo{width:min(300px,80vw);height:64px;flex:none}
+.pup{height:68%;width:18%;margin:0 -1.5%;display:flex;flex-direction:column;align-items:center;animation:flipA .9s steps(1) infinite;transform-origin:50% 100%}
+.pup:nth-child(even){animation-name:flipB}
+.pup img{height:74%;width:100%;object-fit:contain;object-position:bottom;position:relative;z-index:1;filter:drop-shadow(0 5px 0 rgba(0,0,0,.25))}
+.pup img.mir{scale:-1 1}
+.pup.star{height:100%;width:34%;z-index:1;margin:0 1%}
+.pup .stick{margin-top:-8%}
+#demo{width:min(300px,80vw);height:clamp(44px,9vh,64px);flex:none}
 .menu{display:flex;flex-direction:column;gap:10px;width:min(300px,80vw)}
-.menu .go{font-size:24px;min-height:60px}
+.menu .go{font-size:24px;min-height:clamp(48px,8.5vh,60px)}
 .hs{margin:0;font-weight:800;color:#1d1a14;background:#fff8e6;border:2px solid #1d1a14;border-radius:99px;padding:2px 14px;font-size:14px}
 .tsnd{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
 .trow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .bbtn{display:flex;gap:6px}
 .howcard{max-height:100%;overflow:auto}
 .howcard ul{margin-top:8px}
-@media(prefers-reduced-motion:reduce){.hero img{animation:none}}
+@media(prefers-reduced-motion:reduce){.pup{animation:none}}
 @media(prefers-reduced-motion:reduce){#time.low,body.fever #fbar i,.flip,.vs,#count .burst{animation:none}}
 </style>
 </head>
@@ -227,7 +229,8 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 { // タイトル：てるしのくんを まんなかに大きく、ほかのキャラは左右に（左がわは右向きに反転）
   const star=CHARS.find(c=>c.id==='teru')||CHARS[0],rest=CHARS.filter(c=>c!==star),half=Math.ceil(rest.length/2);
   const L=rest.slice(0,half),R=rest.slice(half);
-  $('hero').innerHTML=[...L.map(c=>`<img class="mir" src="${c.img}" alt="${esc(c.name)}">`),`<img class="star" src="${star.img}" alt="${esc(star.name)}">`,...R.map(c=>`<img src="${c.img}" alt="${esc(c.name)}">`)].join('');
+  const pup=(c,cls,mir)=>`<span class="pup ${cls}"><img class="${mir?'mir':''}" src="${c.img}" alt="${esc(c.name)}"><i class="stick"></i></span>`;
+  $('hero').innerHTML=[...L.map(c=>pup(c,'',1)),pup(star,'star',0),...R.map(c=>pup(c,'',0))].join('');
 }
 $('pick').innerHTML=CHARS.map((c,i)=>`<button data-i="${i}"><img src="${c.img}" alt="">${esc(c.name)}</button>`).join('');
 let me=CHARS[0],foe=CHARS[1]||CHARS[0],hp=foe.hp,hpMax=hp,hpShown=hp,kos=0,switching=false;
