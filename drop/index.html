@@ -60,6 +60,31 @@ body{position:fixed;inset:0;width:100%;overflow:hidden}
 body.fever #fbar i{animation:rb 1s linear infinite;background:linear-gradient(90deg,#ff4f7b,#ffd23f,#4fe0b6,#5aa8ff,#c77dff,#ff4f7b);background-size:200% 100%}
 @keyframes rb{to{background-position:200% 0}}
 #jar{position:relative;flex:1;width:100%;max-width:520px;min-height:0}
+/* コンボ：盤面の うえに 大きく。下の バーは つぎを 消すまでの のこり時間 */
+#cbadge{position:absolute;top:-28px;right:4px;z-index:4;pointer-events:none;text-align:center;background:#e83a6a;color:#fff;border:3px solid #1d1a14;border-radius:16px;padding:2px 10px 5px;box-shadow:0 4px 0 #1d1a14;transform:rotate(4deg);line-height:1;min-width:84px}
+#cbadge[hidden]{display:none}
+#cbadge .n{font-family:"Lilita One",sans-serif;font-size:clamp(26px,6vw,34px);display:block;text-shadow:0 3px 0 #8a1b3c}
+#cbadge .t{font-size:11px;font-weight:800;display:block;margin-top:1px}
+#cbadge .x{font-size:12px;font-weight:800;color:#ffd23f;display:block;margin-top:2px}
+#cbadge .w{display:block;height:5px;border-radius:9px;background:rgba(0,0,0,.25);margin-top:4px;overflow:hidden}
+#cbadge .w i{display:block;height:100%;background:#ffd23f;border-radius:9px}
+#cbadge.bump{animation:cbump .3s cubic-bezier(.2,1.8,.4,1)}
+@keyframes cbump{0%{transform:rotate(4deg) scale(1.5)}100%{transform:rotate(4deg) scale(1)}}
+body.fever #cbadge{background:linear-gradient(135deg,#ff4f7b,#c77dff)}
+/* +1びょう：のこり時間が みどりに ひかって ＋1 が とびだす */
+#time{position:relative}
+#time.plus{animation:tplus .6s ease-out;color:#2e9e3a}
+@keyframes tplus{0%{transform:scale(1.5)}100%{transform:none}}
+.tplus{position:absolute;right:0;top:-4px;font-size:20px;font-weight:800;color:#2e9e3a;text-shadow:0 2px 0 #fff,0 -2px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff;white-space:nowrap;pointer-events:none;animation:tfly .9s ease-out forwards}
+@keyframes tfly{0%{transform:translateY(0) scale(.6);opacity:0}20%{transform:translateY(-6px) scale(1.2);opacity:1}100%{transform:translateY(-34px) scale(1);opacity:0}}
+/* フィーバー開始の おおきな 帯 */
+#fevban{position:absolute;inset:0;z-index:6;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#fevban[hidden]{display:none}
+#fevban div{width:120%;padding:10px 0 12px;text-align:center;transform:skewY(-6deg);border-block:5px solid #fff;background:linear-gradient(90deg,#ff4f7b,#ffd23f,#4fe0b6,#5aa8ff,#c77dff,#ff4f7b);background-size:200% 100%;animation:rb 1s linear infinite,fevin .4s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#fevban b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:clamp(52px,15vw,84px);color:#fff;line-height:1;text-shadow:0 5px 0 #8a1b3c;transform:skewY(6deg)}
+#fevban span{display:inline-block;margin-top:4px;font-size:clamp(15px,4.2vw,20px);font-weight:800;color:#1d1a14;background:#fff;border:3px solid #1d1a14;border-radius:99px;padding:2px 14px;transform:skewY(6deg)}
+#fevban.out div{animation:bout .35s ease-in both}
+@keyframes fevin{0%{transform:skewY(-6deg) scaleX(0)}100%{transform:skewY(-6deg) scaleX(1)}}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #bottom{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6)}
 button{font:inherit;font-weight:800;border:0;border-radius:99px;cursor:pointer;min-height:44px;padding:0 22px}
@@ -222,9 +247,11 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
       <li>おなじ絵のブロックを なぞって 3こ以上つなぐと 消える（ななめもOK）</li>
       <li>ブロックを消すと じぶんのキャラが <b>こうげき</b>。スコアのぶんだけ あいての たいりょくが へる</li>
       <li>たおすと つぎの あいてが でてくる。<b>60びょう</b>で なんにん たおせるかな？</li>
-      <li>7こ以上で <b>ボム</b>（3×3）、10こ以上で にじいろに かがやく <b>メガボム</b>（5×5）。タップで ドカン</li>
-      <li>6こ以上つなぐと <b>+1びょう</b></li>
-      <li>すばやく消し続けると <b>コンボ</b>、ゲージ満タンで <b>フィーバー（×3）</b></li>
+      <li>6こ以上つなぐと のこり時間 <b>+1びょう</b></li>
+      <li>7こ以上で <b>ボム</b>。タップすると まわり 3×3 を まとめて消して 大ダメージ</li>
+      <li>10こ以上で にじいろの <b>メガボム</b>。まわり 5×5 を まとめて消す</li>
+      <li>2びょう いないに つぎを消すと <b>コンボ</b>。コンボが つづくほど スコアアップ（10コンボで ×2）</li>
+      <li>ブロックを 40こ 消すと <b>フィーバー</b>。8びょうかん スコア ×3</li>
     </ul>
     <button class="go" id="howBack">もどる</button>
   </div>
@@ -252,6 +279,8 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
       </div>
     </div>
     <div class="ov" id="count" hidden>3</div>
+    <div id="cbadge" hidden><span class="n">2</span><span class="t">コンボ</span><span class="x">スコア ×1.2</span><span class="w"><i></i></span></div>
+    <div id="fevban" hidden><div><b>FEVER!</b><span>8びょうかん スコア ×3</span></div></div>
     <div class="ov" id="last" hidden></div>
     <div class="ov" id="result" hidden>
       <div class="card">
@@ -487,10 +516,19 @@ function collapse(){
 /* ---------- scoring ---------- */
 function mult(){return(1+combo*.1)*(feverT>0?3:1)}
 function gain(base,x,y,col){
-  const p=Math.round(base*mult());score+=p;attack(p,col);addPop(x,y,'+'+p.toLocaleString(),feverT>0?'#ffd23f':'#fff');
+  const m=mult(),p=Math.round(base*m);score+=p;attack(p,col);addPop(x,y,'+'+p.toLocaleString()+(m>1.05?` ×${m.toFixed(1)}`:''),feverT>0?'#ffd23f':'#fff');
   if(now-lastClear<COMBO_WIN)combo++;else combo=1;lastClear=now;st.combo=Math.max(st.combo,combo);
+  if(combo>=2){const c=$('cbadge');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');tone(523*2**(Math.min(combo,12)/12),.08,'triangle',.07,.05)}
+  return p;
 }
-function addFever(n){if(feverT>0)return;fever+=n;if(fever>=FEVER_NEED){fever=0;feverT=FEVER_T;st.fever++;document.body.classList.add('fever');sfxFever();addPop(COLS/2,ROWS/2-.5,'フィーバー！ ×3','#ffd23f',1.6)}}
+function addFever(n){if(feverT>0)return;fever+=n;if(fever>=FEVER_NEED){fever=0;feverT=FEVER_T;st.fever++;document.body.classList.add('fever');sfxFever();showFever()}}
+function showFever(){const f=$('fevban');f.classList.remove('out');f.hidden=false;clearTimeout(showFever.t);
+  showFever.t=setTimeout(()=>{f.classList.add('out');setTimeout(()=>{f.hidden=true;f.classList.remove('out')},340)},1300)}
+function timeBonus(){
+  const t=$('time');t.classList.remove('plus');void t.offsetWidth;t.classList.add('plus');clearTimeout(timeBonus.t);timeBonus.t=setTimeout(()=>t.classList.remove('plus'),650);
+  const e=document.createElement('span');e.className='tplus';e.textContent='+1びょう';t.parentNode.style.position='relative';t.parentNode.append(e);setTimeout(()=>e.remove(),900);
+  tone(1319,.1,'sine',.12);tone(1760,.14,'sine',.1,.08);
+}
 function burst(x,y,c){const col=c<0?'#fff':COLORS[c].b;for(let i=0;i<9;i++){const a=Math.random()*6.28,v=2+Math.random()*5;parts.push({x:OX+(x+.5)*S,y:OY+(y+.5)*S,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:1,col,r:S*(.06+Math.random()*.08)})}}
 function addPop(x,y,t,col,sz=1){pops.push({x:OX+(x+.5)*S,y:OY+(y+.5)*S,t,col,life:1,sz})}
 function clearChain(){
@@ -498,8 +536,8 @@ function clearChain(){
   chain.forEach(({x,y})=>{burst(x,y,color);grid[x][y]=null});
   const base=n*n*10+(n>=5?n*20:0);
   gain(base,last.x,last.y,COLORS[color].b);st.chain=Math.max(st.chain,n);st.count+=n;addFever(n);
-  if(n>=6){timeLeft=Math.min(timeLeft+1,99);addPop(last.x,last.y-.7,'+1びょう','#9ef06b')}
-  if(n>=7){const b=cell(color,last.y);b.bomb=n>=10?2:1;grid[last.x][last.y]=b;addPop(last.x,last.y+.6,n>=10?'メガボム！':'ボム！','#ffd23f')}
+  if(n>=6){timeLeft=Math.min(timeLeft+1,99);addPop(last.x,last.y-.7,'+1びょう','#9ef06b');timeBonus()}
+  if(n>=7){const b=cell(color,last.y);b.bomb=n>=10?2:1;grid[last.x][last.y]=b;addPop(last.x,last.y+.6,n>=10?'メガボム！ タップ!':'ボム！ タップ!','#ffd23f')}
   sfxClear(n);collapse();
 }
 function explode(x0,y0,depth=0){
@@ -509,7 +547,7 @@ function explode(x0,y0,depth=0){
     if(h.bomb){n+=explode(x,y,depth+1);continue}
     burst(x,y,h.c);grid[x][y]=null;n++;
   }
-  if(depth===0){gain(n*60,x0,y0,'#ffd23f');st.count+=n;addFever(n);sfxBomb();shake=r===2?14:8;collapse()}
+  if(depth===0){addPop(x0,y0-.8,`ドカン！ ${n}こ`,'#ff7a2a',1.4);gain(n*100,x0,y0,'#ffd23f');st.count+=n;addFever(n);sfxBomb();shake=r===2?14:8;collapse()}
   return n;
 }
 
@@ -694,7 +732,20 @@ function draw(t){
     const l=chain[chain.length-1];ctx.font=`800 ${S*.42}px "M PLUS Rounded 1c",sans-serif`;ctx.textAlign='center';
     ctx.fillStyle='#fff';ctx.strokeStyle=INK;ctx.lineWidth=S*.1;
     ctx.strokeText(chain.length,OX+(l.x+.5)*S,OY+(l.y-.05)*S);ctx.fillText(chain.length,OX+(l.x+.5)*S,OY+(l.y-.05)*S);
+    // いま はなすと なにが もらえるか／あと なんこで つぎの ごほうびか
+    const n=chain.length,got=n>=10?'メガボム！':n>=7?'ボム！':n>=6?'+1びょう':'',
+      next=n<6?[6,'+1びょう']:n<7?[7,'ボム']:n<10?[10,'メガボム']:null;
+    const lx=Math.min(Math.max(OX+(l.x+.5)*S,OX+S*1.6),OX+S*(COLS-1.6)),ly=OY+(l.y-.8)*S<OY+S*.9?OY+(l.y+1.6)*S:OY+(l.y-.8)*S;
+    if(got){const w=S*(got.length*.36+.5),h=S*.52;ctx.fillStyle=n>=10?`hsl(${(now*300)%360},90%,50%)`:n>=7?'#ff7a2a':'#2e9e3a';
+      rr(lx-w/2,ly-h*.8,w,h,h/2);ctx.fill();ctx.lineWidth=S*.06;ctx.strokeStyle=INK;ctx.stroke();
+      ctx.font=`800 ${S*.32}px "M PLUS Rounded 1c",sans-serif`;ctx.fillStyle='#fff';ctx.fillText(got,lx,ly-h*.8+h*.7)}
+    if(next&&n>=3){ctx.font=`800 ${S*.26}px "M PLUS Rounded 1c",sans-serif`;const tx=`あと${next[0]-n}こで ${next[1]}`,ty=got?ly-S*.62:ly-S*.1;
+      ctx.lineWidth=S*.09;ctx.strokeStyle='#fff';ctx.strokeText(tx,lx,ty);ctx.fillStyle=INK;ctx.fillText(tx,lx,ty)}
   }
+  // ボムには「タップ」の ふきだし
+  if(state==='play'){ctx.font=`800 ${S*.22}px "M PLUS Rounded 1c",sans-serif`;ctx.textAlign='center';
+    for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++){const g=grid[x][y];if(!g||!g.bomb||Math.sin(now*6)<-.3)continue;
+      const bx=OX+(x+.5)*S,by=OY+(g.py+1.04)*S;ctx.lineWidth=S*.08;ctx.strokeStyle=INK;ctx.strokeText('タップ',bx,by);ctx.fillStyle='#fff';ctx.fillText('タップ',bx,by)}}
   for(const p of parts){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
   ctx.globalAlpha=1;ctx.textAlign='center';
   for(const p of pops){ctx.globalAlpha=Math.min(1,p.life*2);ctx.font=`800 ${S*.4*p.sz}px "M PLUS Rounded 1c",sans-serif`;
@@ -731,8 +782,10 @@ function hud(){
   $('tbar').firstElementChild.style.width=Math.min(100,timeLeft/GAME_T*100)+'%';
   $('fbar').firstElementChild.style.width=(feverT>0?feverT/FEVER_T*100:fever/FEVER_NEED*100)+'%';
   $('hbar').firstElementChild.style.width=(hpShown/hpMax*100)+'%';$('kos').textContent=kos?`${nin(kos)} たおした`:'';$('hptxt').textContent=Math.ceil(hpShown).toLocaleString();
-  $('ftxt').textContent=feverT>0?'フィーバー中 ×3':'フィーバー';
-  $('combo').textContent=combo>=2?`${combo} コンボ！ ×${(1+combo*.1).toFixed(1)}`:' ';
+  $('ftxt').textContent=feverT>0?`フィーバー中！ スコア×3 あと${Math.ceil(feverT)}びょう`:`フィーバーまで あと${FEVER_NEED-fever}こ`;
+  {const c=$('cbadge'),on=state==='play'&&combo>=2;if(c.hidden===on)c.hidden=!on;
+   if(on){c.querySelector('.n').textContent=combo;c.querySelector('.x').textContent=`スコア ×${(1+combo*.1).toFixed(1)}`;
+     c.querySelector('.w i').style.width=Math.max(0,100-(now-lastClear)/COMBO_WIN*100)+'%'}}
 }
 
 /* ---------- flow ---------- */
