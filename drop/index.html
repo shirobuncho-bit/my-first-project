@@ -23,6 +23,11 @@
 html,body{margin:0;height:100%;background:#4cb6e8 var(--bgimg) center 70%/cover no-repeat;color:var(--ink);font:16px/1.4 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(8,40,60,.15),rgba(8,40,60,.05) 60%,rgba(8,40,60,.25));transition:background .4s}
 body.fever::before{background:rgba(160,30,120,.35)}
+/* スマホのブラウザで、ブロック以外をなぞっても ページが スクロール・ひっぱり更新・ズームしないように固定 */
+html,body{overscroll-behavior:none;touch-action:none;-webkit-touch-callout:none}
+body{position:fixed;inset:0;width:100%;overflow:hidden}
+#result .card{max-height:100%;overflow:auto}
+.howcard,.rankcard,#result .card{touch-action:pan-y;overscroll-behavior:contain}
 #app{position:relative}
 #app{height:100%;display:flex;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));gap:8px}
 #hud{width:100%;max-width:520px;background:#fff8e6;color:#1d1a14;border:3px solid #1d1a14;box-shadow:0 4px 0 #1d1a14;border-radius:20px;padding:8px 14px 10px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:end}
@@ -712,6 +717,12 @@ $('rankBack').onclick=()=>{$('rank').hidden=true;if(rankFrom==='title'){$('title
 $('howBtn').onclick=()=>{$('title').hidden=true;$('how').hidden=false;$('howBack').focus()};
 $('howBack').onclick=()=>{$('how').hidden=true;$('title').hidden=false;$('howBtn').focus()};
 $('toTitle').onclick=()=>{$('result').hidden=true;state='title';pickBg();$('title').hidden=false;$('start').focus()};
+document.addEventListener('touchmove',e=>{
+  const sc=e.target.closest&&e.target.closest('.howcard,.rankcard,#result .card');
+  if(!sc||sc.scrollHeight<=sc.clientHeight)e.preventDefault();
+},{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault()); // iOS のピンチズーム
+document.addEventListener('dblclick',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){pointerDown=false;chain=[]}});
 newBoard();resize();requestAnimationFrame(frame);
 }
