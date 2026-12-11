@@ -135,6 +135,13 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .howcard{max-height:100%;overflow:auto}
 .howcard ul{margin-top:8px}
 @media(prefers-reduced-motion:reduce){.pup{animation:none}}
+#last{background:none;backdrop-filter:none;pointer-events:none;font-family:"Lilita One",sans-serif;z-index:4}
+#last b{font-weight:400;font-size:clamp(150px,48vw,260px);line-height:1;color:#d93a2b;opacity:.82;-webkit-text-stroke:8px #fff;paint-order:stroke fill;text-shadow:0 10px 0 #1d1a14;animation:lastpop .9s ease-out both}
+@keyframes lastpop{0%{transform:scale(2.2);opacity:0}18%{transform:scale(.92);opacity:.9}30%{transform:scale(1)}80%{opacity:.75}100%{transform:scale(.9);opacity:0}}
+body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:15;box-shadow:inset 0 0 0 8px #d93a2b,inset 0 0 70px rgba(217,58,43,.55);animation:edge 1s ease-out infinite}
+@keyframes edge{0%{opacity:1}100%{opacity:.25}}
+.banner.red{background:linear-gradient(90deg,#1d1a14,#d93a2b 40%,#ff7a2a)}
+@media(prefers-reduced-motion:reduce){body.last::after{animation:none}}
 @media(prefers-reduced-motion:reduce){#time.low,body.fever #fbar i,.flip,.vs,#count .burst{animation:none}}
 </style>
 </head>
@@ -157,7 +164,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
       <li>さいしょに じぶんのキャラを えらぶ。あいては ほかのキャラから ランダム</li>
       <li>おなじ絵のブロックを なぞって 3こ以上つなぐと 消える（ななめもOK）</li>
       <li>ブロックを消すと じぶんのキャラが <b>こうげき</b>。スコアのぶんだけ あいての たいりょくが へる</li>
-      <li>たおすと つぎの あいてが でてくる。<b>60びょう</b>で なんたい たおせるかな？</li>
+      <li>たおすと つぎの あいてが でてくる。<b>60びょう</b>で なんにん たおせるかな？</li>
       <li>7こ以上で <b>ボム</b>（3×3）、10こ以上で <b>メガボム</b>（5×5）。タップで ドカン</li>
       <li>6こ以上つなぐと <b>+1びょう</b></li>
       <li>すばやく消し続けると <b>コンボ</b>、ゲージ満タンで <b>フィーバー（×3）</b></li>
@@ -183,6 +190,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
       </div>
     </div>
     <div class="ov" id="count" hidden>3</div>
+    <div class="ov" id="last" hidden></div>
     <div class="ov" id="result" hidden>
       <div class="card">
         <h2 id="rtitle">かち！</h2>
@@ -311,7 +319,7 @@ function knockOut(){
     anim(k,[{transform:`translate(${x}px,${y}px) scale(2.5) rotate(-15deg)`,opacity:0},{transform:`translate(${x}px,${y}px) scale(1) rotate(-8deg)`,opacity:1,offset:.25},{transform:`translate(${x}px,${y-30}px) scale(1) rotate(-8deg)`,opacity:0}],{duration:1100,easing:'ease-out'});
     setTimeout(()=>k.remove(),1090);
     [523,659,784,1047].forEach((f,i)=>tone(f,.15,'triangle',.13,i*.08));
-    addPop(COLS/2-.5,ROWS/2,`${kos}たいめ ゲット！`,'#ffd23f',1.2);
+    addPop(COLS/2-.5,ROWS/2,`${kos}にんめ ゲット！`,'#ffd23f',1.2);
   },380);
   setTimeout(()=>{if(gen!==matchId||state!=='play')return;
     foe=pickFoe();hpMax=Math.round(foe.hp*(1+.25*kos));hp=hpShown=hpMax;switching=false;hurtOn[2]=false;clearTimeout(faceT[2]);
@@ -578,10 +586,14 @@ let lastSec=99;
 function hud(){
   $('score').textContent=Math.round(dispScore).toLocaleString();
   const s=Math.ceil(timeLeft);$('time').textContent=s;$('time').classList.toggle('low',state==='play'&&s<=10);
-  if(state==='play'&&s<=5&&s!==lastSec&&s>0)tone(880,.08,'square',.08);lastSec=s;
+  if(state==='play'&&s<=5&&s!==lastSec&&s>0){ // ラスト5びょう：大きな数字と 赤くひかる画面のふち
+    tone(s===1?1175:880,.12,'square',.11);document.body.classList.add('last');
+    const L=$('last');L.hidden=false;L.innerHTML=`<b>${s}</b>`;
+  }
+  lastSec=s;
   $('tbar').firstElementChild.style.width=Math.min(100,timeLeft/GAME_T*100)+'%';
   $('fbar').firstElementChild.style.width=(feverT>0?feverT/FEVER_T*100:fever/FEVER_NEED*100)+'%';
-  $('hbar').firstElementChild.style.width=(hpShown/hpMax*100)+'%';$('kos').textContent=kos?`${kos}たい たおした`:'';$('hptxt').textContent=Math.ceil(hpShown).toLocaleString();
+  $('hbar').firstElementChild.style.width=(hpShown/hpMax*100)+'%';$('kos').textContent=kos?`${kos}にん たおした`:'';$('hptxt').textContent=Math.ceil(hpShown).toLocaleString();
   $('ftxt').textContent=feverT>0?'フィーバー中 ×3':'フィーバー';
   $('combo').textContent=combo>=2?`${combo} コンボ！ ×${(1+combo*.1).toFixed(1)}`:' ';
 }
@@ -592,7 +604,7 @@ function choose(){audio();$('title').hidden=$('result').hidden=true;$('select').
 $('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;me=CHARS[+b.dataset.i];$('select').hidden=true;start()};
 function start(){
   audio();$('title').hidden=$('result').hidden=$('select').hidden=true;
-  foe=pickFoe();matchId++;pickBg();
+  foe=pickFoe();matchId++;pickBg();document.body.classList.remove('last');$('last').hidden=true;
   showChars();resetPoses();hp=hpShown=hpMax=foe.hp;kos=0;switching=false;
   score=dispScore=0;timeLeft=GAME_T;combo=0;fever=0;feverT=0;lastClear=-9;st={chain:0,combo:0,count:0,fever:0};
   document.body.classList.remove('fever');newBoard();chain=[];state='count';
@@ -609,7 +621,9 @@ function start(){
 }
 function rankOf(s){return s>=50000?'S':s>=25000?'A':s>=12000?'B':s>=5000?'C':'D'}
 function finish(){
-  calm(1);calm(2);
+  calm(1);calm(2);document.body.classList.remove('last');$('last').hidden=true;
+  {const c=$('count');c.hidden=false;c.innerHTML='<div class="banner red">'+[...'TIME UP!'].map((ch,i)=>ch===' '?'<b>&nbsp;</b>':`<b style="animation-delay:${i*.04}s">${ch}</b>`).join('')+'</div>';
+   setTimeout(()=>{c.querySelector('.banner')?.classList.add('out');setTimeout(()=>{if(state==='end')c.hidden=true},350)},1050)}
   state='end';switching=false;const win=kos>0;pointerDown=false;chain=[];feverT=0;document.body.classList.remove('fever');
   const loser=win?2:1,winner=3-loser,dir=loser===2?1:-1;
   clearTimeout(faceT[loser]);setFace(loser,true);clearTimeout(faceT[winner]);setFace(winner,false);
@@ -621,7 +635,7 @@ function finish(){
   const isNew=score>best;if(isNew){best=score;try{localStorage.setItem('koro-drop-best',best)}catch(e){}}
   setTimeout(()=>{
     $('rtitle').textContent='タイムアップ！';$('rtitle').className=win?'win':'lose';
-    $('rsub').innerHTML=win?`<span class="kos">${kos}</span>たい たおした！`:`あと ${Math.ceil(hp).toLocaleString()} で たおせたのに…`;
+    $('rsub').innerHTML=win?`<span class="kos">${kos}</span>にん たおした！`:`あと ${Math.ceil(hp).toLocaleString()} で たおせたのに…`;
     $('rscore').textContent=score.toLocaleString();$('rrank').textContent='ランク '+rankOf(score);
     $('rbest').innerHTML=isNew&&score>0?'<span class="new">ハイスコア こうしん！</span>':'ハイスコア '+best.toLocaleString();
     $('rchain').textContent=st.chain;$('rcombo').textContent=st.combo;$('rcount').textContent=st.count;$('rfever').textContent=st.fever+'かい';
