@@ -3,7 +3,7 @@
   python3 drop/tools/make_assets.py
 
 - キャラ 2 人（白ふちのシール風。画面下で VS で向かい合ってパタパタ動く・タイトル画面）
-- 背景の海辺の町
+- 背景（試合ごとにランダム）
 を WebP / JPEG にして data URI にし、index.html の /*ASSETS*/ ... /*/ASSETS*/ の間を書きかえる。
 """
 import base64, io, pathlib, re
@@ -51,17 +51,20 @@ CHARS = [
     ("wani", "ワニ", "wani-original.png", 12000),
 ]
 
-bg = Image.open(A / "bg-seaside-original.png")
-assets = {"bg": jpg(bg, 1365)}
+# 背景もファイルを assets/ に入れて 1 行たすと、試合ごとのランダムに入る
+BGS = ["bg-seaside-original.png", "bg-school-original.png", "bg-town-original.png"]
+
+assets = {}
+bgs = [jpg(Image.open(A / f), 1365) for f in BGS]
 chars = []
 for cid, name, file, hp in CHARS:
     im = Image.open(A / file).convert("RGBA")
     assets[cid] = uri(sticker(im, 300), 320)
     chars.append(f"{{id:'{cid}',name:'{name}',hp:{hp},img:'{assets[cid]}'}}")
-js = ("/*ASSETS*/const IMG={bg:'" + assets["bg"] + "'};const CHARS=[" + ",".join(chars) + "];/*/ASSETS*/")
+js = ("/*ASSETS*/const BGS=[" + ",".join(f"'{b}'" for b in bgs) + "];const CHARS=[" + ",".join(chars) + "];/*/ASSETS*/")
 
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 html, n = re.subn(r"/\*ASSETS\*/.*?/\*/ASSETS\*/", lambda m: js, html, flags=re.S)
 assert n == 1, "marker not found"
 (ROOT / "index.html").write_text(html, encoding="utf-8")
-print({k: len(v) for k, v in assets.items()})
+print({k: len(v) for k, v in assets.items()}, [len(b) for b in bgs])
