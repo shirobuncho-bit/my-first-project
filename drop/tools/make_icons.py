@@ -4,6 +4,7 @@
 
     python3 drop/tools/make_icons.py
       → drop/icon-180.png（iPhone）, drop/icon-192.png, drop/icon-512.png（Android）, drop/favicon-32.png
+        drop/icon-maskable-512.png（まるく切りぬく Android 用。キャラを すこし小さめに）
 """
 from pathlib import Path
 from PIL import Image, ImageChops, ImageFilter, ImageOps
@@ -54,6 +55,23 @@ def sticker(img, border):
     return white.crop(white.getchannel("A").getbbox())
 
 
+def build(chara, bg, scale, S=1024):
+    icon = bg.convert("RGBA")
+    th = int(S * scale)
+    cw = int(chara.width * th / chara.height)
+    if cw > int(S * scale):
+        cw = int(S * scale)
+        th = int(chara.height * cw / chara.width)
+    c = chara.resize((cw, th), Image.LANCZOS)
+    sh = Image.new("RGBA", c.size, (0, 0, 0, 0))
+    sh.putalpha(c.getchannel("A").point(lambda v: v * 0.35))
+    sh = sh.filter(ImageFilter.GaussianBlur(10))
+    x, y = (S - cw) // 2, (S - th) // 2 + int(S * 0.01)
+    icon.alpha_composite(sh, (x + 10, y + 18))
+    icon.alpha_composite(c, (x, y))
+    return icon.convert("RGB")
+
+
 def main():
     S = 1024
     chara = sticker(cut_out(A / "icon-terushino-original.png"), 26)
@@ -63,25 +81,13 @@ def main():
     side = bh
     left = int(bw * 0.38)
     bg = bg.crop((left, 0, left + side, side)).resize((S, S), Image.LANCZOS)
-    icon = bg.convert("RGBA")
-    # Android の まるい アイコンでも きれないよう、キャラは まんなかの 8わりに おさめる
-    th = int(S * 0.80)
-    cw = int(chara.width * th / chara.height)
-    if cw > int(S * 0.80):
-        cw = int(S * 0.80)
-        th = int(chara.height * cw / chara.width)
-    c = chara.resize((cw, th), Image.LANCZOS)
-    # かげ
-    sh = Image.new("RGBA", c.size, (0, 0, 0, 0))
-    sh.putalpha(c.getchannel("A").point(lambda v: v * 0.35))
-    sh = sh.filter(ImageFilter.GaussianBlur(10))
-    x, y = (S - cw) // 2, (S - th) // 2 + int(S * 0.02)
-    icon.alpha_composite(sh, (x + 10, y + 18))
-    icon.alpha_composite(c, (x, y))
-    icon = icon.convert("RGB")
+    # ふつうの アイコン：キャラを 大きく（角まるの 四角で 切られる ぶんだけ よゆう）
+    icon = build(chara, bg, 0.97, S)
     for n in (512, 192, 180):
         icon.resize((n, n), Image.LANCZOS).save(OUT / f"icon-{n}.png", optimize=True)
     icon.resize((32, 32), Image.LANCZOS).save(OUT / "favicon-32.png", optimize=True)
+    # まるく 切りぬかれる Android 用：まんなかの 8わりに おさめる
+    build(chara, bg, 0.80, S).resize((512, 512), Image.LANCZOS).save(OUT / "icon-maskable-512.png", optimize=True)
     print("ok")
 
 

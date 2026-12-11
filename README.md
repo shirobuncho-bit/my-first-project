@@ -51,6 +51,6 @@
 |---|---|
 | `drop/index.html` | ゲーム本体（キャラと背景の画像も埋め込み済み） |
 | `drop/assets/` | キャラ（てるしのくん・ワニ・マングース・テレビ・女の子・サボテン。それぞれ `*-sad-original.png` がダメージ顔）と背景（海辺・学校・街）の元イラスト |
-| `drop/icon-*.png`, `drop/favicon-32.png`, `drop/manifest.webmanifest` | ホーム画面アイコン（iPhone 180・Android 192/512）と タブのアイコン、ホーム画面に追加したときの 名前や色の設定 |
+| `drop/icon-*.png`, `drop/favicon-32.png`, `drop/manifest.webmanifest` | ホーム画面アイコン（iPhone 180・Android 192/512・まるく切りぬく Android 用の maskable-512）と タブのアイコン、ホーム画面に追加したときの 名前や色の設定 |
 | `drop/tools/make_icons.py` | てるしのくんの絵を切りぬいて 海辺の背景に のせ、アイコンを作るスクリプト |
 | `drop/tools/make_assets.py` | キャラの一覧と、白ふち付きキャラ・背景を作って `index.html` に埋め込むスクリプト |
