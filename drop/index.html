@@ -469,9 +469,14 @@ function drawDrop(g,cx,cy,r,sel,t){
     ink(lw*.85);ctx.beginPath();ctx.arc(cx,cy,r*.76,0,7);ink(lw);
     face(cx,cy+r*.05,r*.9,sel,blink);
   }else if(g.c===2){ // サボテン
-    ctx.beginPath();ctx.roundRect?ctx.roundRect(cx-r*1.0,cy-r*.42,r*.42,r*.62,r*.2):0;ink(lw*.85);
-    ctx.beginPath();ctx.roundRect?ctx.roundRect(cx+r*.58,cy-r*.55,r*.42,r*.62,r*.2):0;ink(lw*.85);
-    ctx.beginPath();ctx.roundRect?ctx.roundRect(cx-r*.62,cy-r*.98,r*1.24,r*1.86,[r*.62,r*.62,r*.18,r*.18]):ctx.rect(cx-r*.62,cy-r*.98,r*1.24,r*1.86);ink(lw);
+    // うで：顔より下から 横にのびて 上に曲がる（キャラのサボテンと同じ形）。左右で高さをずらす
+    const arm=(sx,y0,y1)=>{ctx.beginPath();ctx.moveTo(cx+sx*r*.4,cy+y0*r);ctx.lineTo(cx+sx*r*.86,cy+y0*r);ctx.lineTo(cx+sx*r*.86,cy+y1*r)};
+    ctx.lineCap='round';ctx.lineJoin='round';
+    for(const [sx,y0,y1] of [[-1,.5,-.12],[1,.3,-.4]]){
+      arm(sx,y0,y1);ctx.lineWidth=r*.24+lw*2;ctx.strokeStyle=INK;ctx.stroke();
+      arm(sx,y0,y1);ctx.lineWidth=r*.24;ctx.strokeStyle=C.b;ctx.stroke();
+    }
+    ctx.beginPath();ctx.roundRect?ctx.roundRect(cx-r*.5,cy-r*.98,r*1.0,r*1.86,[r*.5,r*.5,r*.16,r*.16]):ctx.rect(cx-r*.5,cy-r*.98,r*1.0,r*1.86);ink(lw);
     ctx.lineWidth=lw*.6;ctx.beginPath();ctx.moveTo(cx-r*.22,cy+r*.42);ctx.lineTo(cx-r*.22,cy+r*.72);ctx.moveTo(cx+r*.22,cy+r*.42);ctx.lineTo(cx+r*.22,cy+r*.72);ctx.moveTo(cx,cy-r*.92);ctx.lineTo(cx,cy-r*.7);ctx.stroke();
     face(cx,cy-r*.02,r*.85,sel,blink);
   }else if(g.c===3){ // しずく
