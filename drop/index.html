@@ -205,7 +205,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
 <section id="rank" class="screen" hidden aria-label="ランキング">
   <div class="card rankcard">
     <h2>ランキング</h2>
-    <p class="rnote">この たんまつで あそんだ 5いまで</p>
+    <p class="rnote">この たんまつで あそんだ 5位まで</p>
     <ol id="rankList"></ol>
     <div class="total">これまでの るいけいスコア<b id="total">0</b></div>
     <button class="go" id="rankBack">もどる</button>
@@ -258,8 +258,8 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
         <div class="rank" id="rrank">C</div>
         <p id="rbest"></p>
         <div class="stats">
-          <div>さいだいチェーン<b id="rchain">0</b></div>
-          <div>さいだいコンボ<b id="rcombo">0</b></div>
+          <div>最大チェーン<b id="rchain">0</b></div>
+          <div>最大コンボ<b id="rcombo">0</b></div>
           <div>消したドロップ<b id="rcount">0</b></div>
           <div>フィーバー<b id="rfever">0</b></div>
         </div>
@@ -773,7 +773,7 @@ function finish(){
     $('rtitle').textContent='タイムアップ！';$('rtitle').className=win?'win':'lose';
     $('rsub').innerHTML=win?(kos<=2?`<span class="kos">${nin(kos)}</span> たおした！`:`<span class="kos">${kos}</span>にん たおした！`):`あと ${Math.ceil(hp).toLocaleString()} で たおせたのに…`;
     $('rscore').textContent=score.toLocaleString();$('rrank').textContent='ランク '+rankOf(score);
-    $('rbest').innerHTML=place===1?'<span class="rankin">ハイスコア こうしん！ 1い</span>':place?`<span class="rankin">${place}い に ランクイン！</span>`:'ハイスコア '+best.toLocaleString();
+    $('rbest').innerHTML=place===1?'<span class="rankin">ハイスコア こうしん！ 1位</span>':place?`<span class="rankin">${place}位 に ランクイン！</span>`:'ハイスコア '+best.toLocaleString();
     $('rchain').textContent=st.chain;$('rcombo').textContent=st.combo;$('rcount').textContent=st.count;$('rfever').textContent=st.fever+'かい';
     $('best0').textContent=best.toLocaleString();$('result').hidden=false;
   },1300);
