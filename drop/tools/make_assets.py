@@ -55,12 +55,12 @@ def uri(im, h):
 # (id, なまえ, ファイル, たいりょく[, ダメージを受けたときの表情ファイル])
 # 表情ファイルがあるキャラは、こうげきを受けると 画像が クルッと裏返って その表情になる
 CHARS = [
-    ("teru", "てるしのくん", "terushino-original.png", 12000, "terushino-sad-original.png"),
-    ("wani", "ワニ", "wani-original.png", 12000, "wani-sad-original.png"),
-    ("mongoose", "マングース", "mongoose-original.png", 12000, "mongoose-sad-original.png"),
-    ("tv", "テレビ", "tv-original.png", 12000, "tv-sad-original.png"),
-    ("girl", "女の子", "girl-original.png", 12000, "girl-sad-original.png"),
-    ("cactus", "サボテン", "cactus-original.png", 12000, "cactus-sad-original.png"),
+    ("teru", "てるしのくん", "terushino-original.png", 4000, "terushino-sad-original.png"),
+    ("wani", "ワニ", "wani-original.png", 4000, "wani-sad-original.png"),
+    ("mongoose", "マングース", "mongoose-original.png", 4000, "mongoose-sad-original.png"),
+    ("tv", "テレビ", "tv-original.png", 4000, "tv-sad-original.png"),
+    ("girl", "女の子", "girl-original.png", 4000, "girl-sad-original.png"),
+    ("cactus", "サボテン", "cactus-original.png", 4000, "cactus-sad-original.png"),
 ]
 
 # 背景もファイルを assets/ に入れて 1 行たすと、試合ごとのランダムに入る
