@@ -27,6 +27,21 @@ body.fever::before{background:rgba(160,30,120,.35)}
 html,body{overscroll-behavior:none;touch-action:none;-webkit-touch-callout:none}
 body{position:fixed;inset:0;width:100%;overflow:hidden}
 #result .card{max-height:100%;overflow:auto}
+/* けっか画面は 盤面の上だけでなく 画面ぜんたいに だして、スクロール なしで ぜんぶ見えるように つめる */
+#result{position:fixed;z-index:15;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+#result .card{padding:clamp(12px,2.6vh,26px) clamp(12px,4vw,22px)}
+#result h2{font-size:clamp(22px,4.6vh,28px);margin:0}
+#result p{margin:2px 0;font-size:clamp(12px,2.3vh,15px)}
+#result .kos{font-size:clamp(26px,5.5vh,40px)}
+#result .big{font-size:clamp(36px,8vh,60px);line-height:1.05}
+#result .rank{font-size:clamp(20px,4vh,30px);margin:2px 0 4px}
+#result .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0 clamp(8px,1.8vh,18px);font-size:10px;line-height:1.25}
+#result .stats div{padding:4px 2px}
+#result .stats b{font-size:clamp(15px,2.8vh,20px)}
+#result .btns{gap:6px}
+#result .btns button{min-height:clamp(40px,6.6vh,54px);font-size:clamp(14px,2.4vh,18px);padding:0 14px}
+#result .btns .go{padding:0 24px}
+#result .link{margin-top:4px}
 .howcard,.rankcard,#result .card{touch-action:pan-y;overscroll-behavior:contain}
 #app{position:relative}
 #app{height:100%;display:flex;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));gap:8px}
@@ -204,7 +219,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
       <li>おなじ絵のブロックを なぞって 3こ以上つなぐと 消える（ななめもOK）</li>
       <li>ブロックを消すと じぶんのキャラが <b>こうげき</b>。スコアのぶんだけ あいての たいりょくが へる</li>
       <li>たおすと つぎの あいてが でてくる。<b>60びょう</b>で なんにん たおせるかな？</li>
-      <li>7こ以上で <b>ボム</b>（3×3）、10こ以上で <b>メガボム</b>（5×5）。タップで ドカン</li>
+      <li>7こ以上で <b>ボム</b>（3×3）、10こ以上で にじいろに かがやく <b>メガボム</b>（5×5）。タップで ドカン</li>
       <li>6こ以上つなぐと <b>+1びょう</b></li>
       <li>すばやく消し続けると <b>コンボ</b>、ゲージ満タンで <b>フィーバー（×3）</b></li>
     </ul>
@@ -534,15 +549,53 @@ function face(x,y,k,sel,blink,talk){
   }else{ctx.lineWidth=k*.075;ctx.beginPath();ctx.arc(x,y+k*.06,k*.16,.2*Math.PI,.8*Math.PI);ctx.stroke()}
 }
 function ink(w){ctx.lineWidth=w;ctx.strokeStyle=INK;ctx.lineJoin='round';ctx.lineCap='round';ctx.fill();ctx.stroke()}
+// ボム：まるい くろい ばくだんに みちびせん＋パチパチ ひばな。メガボムは にじいろに かがやく
+function star(x,y,R,n,inner){ctx.beginPath();for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,q=i%2?R*inner:R;ctx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}ctx.closePath()}
+function drawBomb(mega,cx,cy,r,lw,t){
+  ctx.save();ctx.translate(cx,cy);
+  // うしろの ひかり
+  if(mega){
+    ctx.save();ctx.rotate(t*1.3);
+    for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.fillStyle=`hsla(${(i*30+t*240)%360},100%,62%,.6)`;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r*1.32,a-.14,a+.14);ctx.closePath();ctx.fill()}
+    ctx.restore();
+  }else{
+    const g=ctx.createRadialGradient(0,0,r*.3,0,0,r*1.25);g.addColorStop(0,'rgba(255,210,63,.75)');g.addColorStop(1,'rgba(255,150,40,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r*1.25*(1+Math.sin(t*7)*.06),0,7);ctx.fill();
+  }
+  const p=1+Math.sin(t*(mega?9:6))*.045;ctx.rotate(Math.sin(t*4)*.12);ctx.scale(p,p);
+  const R=r*(mega?.8:.74),oy=R*.12;
+  // みちびせん と くち金
+  ctx.strokeStyle=INK;ctx.lineWidth=lw;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(R*.3,oy-R*.85);ctx.quadraticCurveTo(R*.55,oy-R*1.35,R*.92,oy-R*1.22);ctx.stroke();
+  ctx.save();ctx.translate(R*.38,oy-R*.88);ctx.rotate(.5);ctx.fillStyle=mega?'#fff':'#9aa0ad';rr(-R*.24,-R*.16,R*.48,R*.3,R*.08);ink(lw*.8);ctx.restore();
+  // からだ
+  ctx.beginPath();ctx.arc(0,oy,R,0,7);
+  if(mega){
+    let g;if(ctx.createConicGradient){g=ctx.createConicGradient(t*2.5,0,oy);for(let i=0;i<=6;i++)g.addColorStop(i/6,`hsl(${i*60},95%,60%)`)}
+    else{g=ctx.createLinearGradient(-R,0,R,0);['#ff4d6d','#ffcc1a','#4cd964','#33b5ff','#a66bff'].forEach((c,i)=>g.addColorStop(i/4,c))}
+    ctx.fillStyle=g;
+  }else ctx.fillStyle='#2a2e45';
+  ink(lw*1.1);
+  ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.ellipse(-R*.45,oy-R*.42,R*.22,R*.12,-.7,0,7);ctx.fill();
+  // かお（しろめ＋にやり）
+  const ex=R*.32,ey=oy-R*.02;
+  ctx.fillStyle='#fff';ctx.strokeStyle=INK;ctx.lineWidth=lw*.6;
+  ctx.beginPath();ctx.ellipse(-ex,ey,R*.17,R*.21,0,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(ex,ey,R*.17,R*.21,0,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle=INK;ctx.beginPath();ctx.ellipse(-ex+R*.04,ey+R*.03,R*.08,R*.11,0,0,7);ctx.ellipse(ex+R*.04,ey+R*.03,R*.08,R*.11,0,0,7);ctx.fill();
+  ctx.lineWidth=lw*.7;ctx.beginPath();ctx.moveTo(-ex-R*.18,ey-R*.32);ctx.lineTo(-ex+R*.14,ey-R*.22);ctx.moveTo(ex+R*.18,ey-R*.32);ctx.lineTo(ex-R*.14,ey-R*.22);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-R*.3,oy+R*.3);ctx.quadraticCurveTo(0,oy+R*.72,R*.3,oy+R*.3);ctx.closePath();ctx.fill();ctx.stroke();
+  // ひばな
+  const sx=R*.95,sy=oy-R*1.25,f=.75+Math.abs(Math.sin(t*23))*.45;
+  ctx.fillStyle=mega?`hsl(${(t*400)%360},100%,60%)`:'#ff7a2a';star(sx,sy,R*.42*f,6,.45);ink(lw*.6);
+  ctx.fillStyle='#fff6a0';star(sx,sy,R*.2*f,4,.4);ctx.fill();
+  if(mega){ // まわりの キラキラ
+    for(let i=0;i<4;i++){const a=t*2+i*Math.PI/2,d=R*1.2,k=.5+.5*Math.sin(t*6+i*1.7);
+      ctx.fillStyle=`hsl(${(i*90+t*300)%360},100%,70%)`;star(Math.cos(a)*d,oy+Math.sin(a)*d,R*.2*k+R*.05,4,.35);ctx.fill();ctx.lineWidth=lw*.4;ctx.stroke()}
+  }
+  ctx.restore();
+}
 function drawDrop(g,cx,cy,r,sel,t){
   const lw=Math.max(2,r*.13);
-  if(g.bomb){
-    ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.sin(t*4)*.25);
-    const k=g.bomb===2?1.1:1;ctx.beginPath();
-    for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rad=(i%2?r*.52:r*1.02)*k;ctx.lineTo(Math.cos(a)*rad,Math.sin(a)*rad)}
-    ctx.closePath();ctx.fillStyle=g.bomb===2?'#ff7a2a':'#ffcc1a';ink(lw);
-    face(0,r*.08,r*.75,true,false);ctx.restore();return;
-  }
+  if(g.bomb){drawBomb(g.bomb===2,cx,cy,r,lw,t);return}
   const C=COLORS[g.c],blink=(Math.sin(t*.9+g.c*7+cx*.013)>.985);
   ctx.fillStyle='rgba(29,26,20,.14)';ctx.beginPath();ctx.ellipse(cx+r*.08,cy+r*.86,r*.7,r*.16,0,0,7);ctx.fill();
   ctx.fillStyle=C.b;
