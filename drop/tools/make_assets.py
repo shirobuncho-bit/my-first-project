@@ -15,7 +15,10 @@ A = ROOT / "assets"
 
 def sticker(im, h, border=10):
     """高さ h に縮めてから、まわりに白い余白（ふち）をつける。"""
-    im = im.crop(im.getbbox())
+    # うすいノイズ（ほぼ透明な点）は無視して、はっきり見える部分で切り抜く
+    im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox())
+    a0 = im.getchannel("A").point(lambda v: v if v > 40 else 0)
+    im.putalpha(a0)
     im = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
     pad = border + 4
     c = Image.new("RGBA", (im.width + pad * 2, im.height + pad * 2), (0, 0, 0, 0))
@@ -49,6 +52,9 @@ def uri(im, h):
 CHARS = [
     ("teru", "てるしのくん", "terushino-original.png", 12000),
     ("wani", "ワニ", "wani-original.png", 12000),
+    ("mongoose", "マングース", "mongoose-original.png", 12000),
+    ("tv", "テレビ", "tv-original.png", 12000),
+    ("girl", "女の子", "girl-original.png", 12000),
 ]
 
 # 背景もファイルを assets/ に入れて 1 行たすと、試合ごとのランダムに入る
