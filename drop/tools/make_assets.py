@@ -48,13 +48,15 @@ def uri(im, h):
 
 
 # キャラを増やすときは assets/ に背景が透明な PNG / WebP を入れて、ここに 1 行たす。
-# (id, なまえ, ファイル, たいりょく)
+# (id, なまえ, ファイル, たいりょく[, ダメージを受けたときの表情ファイル])
+# 表情ファイルがあるキャラは、こうげきを受けると 画像が クルッと裏返って その表情になる
 CHARS = [
-    ("teru", "てるしのくん", "terushino-original.png", 12000),
+    ("teru", "てるしのくん", "terushino-original.png", 12000, "terushino-sad-original.png"),
     ("wani", "ワニ", "wani-original.png", 12000),
     ("mongoose", "マングース", "mongoose-original.png", 12000),
     ("tv", "テレビ", "tv-original.png", 12000),
     ("girl", "女の子", "girl-original.png", 12000),
+    ("cactus", "サボテン", "cactus-original.png", 12000),
 ]
 
 # 背景もファイルを assets/ に入れて 1 行たすと、試合ごとのランダムに入る
@@ -63,10 +65,15 @@ BGS = ["bg-seaside-original.png", "bg-school-original.png", "bg-town-original.pn
 assets = {}
 bgs = [jpg(Image.open(A / f), 1365) for f in BGS]
 chars = []
-for cid, name, file, hp in CHARS:
+for cid, name, file, hp, *hurt in CHARS:
     im = Image.open(A / file).convert("RGBA")
     assets[cid] = uri(sticker(im, 300), 320)
-    chars.append(f"{{id:'{cid}',name:'{name}',hp:{hp},img:'{assets[cid]}'}}")
+    extra = ""
+    if hurt:
+        h = uri(sticker(Image.open(A / hurt[0]).convert("RGBA"), 300), 320)
+        assets[cid + "-hurt"] = h
+        extra = f",hurt:'{h}'"
+    chars.append(f"{{id:'{cid}',name:'{name}',hp:{hp},img:'{assets[cid]}'{extra}}}")
 js = ("/*ASSETS*/const BGS=[" + ",".join(f"'{b}'" for b in bgs) + "];const CHARS=[" + ",".join(chars) + "];/*/ASSETS*/")
 
 html = (ROOT / "index.html").read_text(encoding="utf-8")
