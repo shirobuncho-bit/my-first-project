@@ -13,18 +13,22 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = ROOT / "assets"
 
 
-def sticker(im, h, border=10):
-    """高さ h に縮めてから、まわりに白い余白（ふち）をつける。"""
+def sticker(im, h, border=24):
+    """高さ h に縮めてから、まわりに白い余白（ふち）をつける。
+    ふちは広めにとって、細かいでこぼこやすき間をならした「ざっくり」した切り抜きにする。"""
     # うすいノイズ（ほぼ透明な点）は無視して、はっきり見える部分で切り抜く
     im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox())
     a0 = im.getchannel("A").point(lambda v: v if v > 40 else 0)
     im.putalpha(a0)
     im = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
-    pad = border + 4
+    pad = border + 6
     c = Image.new("RGBA", (im.width + pad * 2, im.height + pad * 2), (0, 0, 0, 0))
     c.paste(im, (pad, pad), im)
     a = c.getchannel("A").point(lambda v: 255 if v > 40 else 0)
-    a = a.filter(ImageFilter.MaxFilter(border * 2 + 1)).filter(ImageFilter.GaussianBlur(1))
+    # ふくらませる → 大きくぼかす → しきい値、で角やへこみが丸くなる
+    a = a.filter(ImageFilter.MaxFilter(border * 2 + 1))
+    a = a.filter(ImageFilter.GaussianBlur(border * 0.45)).point(lambda v: 255 if v > 110 else 0)
+    a = a.filter(ImageFilter.GaussianBlur(1.2))
     white = Image.new("RGBA", c.size, (255, 255, 255, 255))
     white.putalpha(a)
     white.alpha_composite(c)
