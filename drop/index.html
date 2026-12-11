@@ -81,7 +81,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .ko{position:absolute;left:0;top:0;font-family:"Lilita One",sans-serif;font-size:56px;color:#ffd23f;-webkit-text-stroke:3px #fff;paint-order:stroke fill;text-shadow:0 5px 0 #e83a6a;white-space:nowrap}
 #kos{font-size:13px;font-weight:800;color:#ffd23f}
 .kos{font-size:40px;color:#e83a6a;font-weight:800;margin:0 4px}
-#stage{width:100%;max-width:520px;height:clamp(112px,20vh,190px);position:relative;display:flex;justify-content:space-between;align-items:flex-end;padding:0 4%;flex:none;z-index:3;pointer-events:none}
+#stage{--sh:clamp(120px,22vh,200px);width:100%;max-width:520px;height:var(--sh);margin-bottom:calc(var(--sh)*-.42);position:relative;display:flex;justify-content:space-between;align-items:flex-end;padding:0 4%;flex:none;z-index:3;pointer-events:none}
 .wild{height:100%;transform-origin:50% 100%}
 .chr{height:100%;transform-origin:50% 100%}
 .chr img{height:70%;max-width:none;display:block;position:relative;z-index:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.28))}
@@ -103,7 +103,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .tag{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:800;padding:1px 10px;border-radius:99px;background:#fff8e6;color:#1d1a14;border:2px solid #1d1a14}
 #c1 .tag{background:#e83a6a;color:#fff;left:50%;transform:translateX(10px)}
 #c2 .tag{left:auto;right:50%;transform:translateX(-10px)}
-.tag{bottom:6px!important}
+.tag{bottom:calc(var(--sh)*.42 + 4px)!important}
 .chr{position:relative}
 .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
 .pick button{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;color:#1d1a14;border:2px solid #1d1a14;border-radius:18px;padding:8px 2px;min-height:0;font-size:13px;line-height:1.2;box-shadow:0 4px 0 #1d1a14}
@@ -208,6 +208,11 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
   </div>
 </section>
 <div id="app">
+  <div id="stage">
+    <div class="chr" id="c1"><div class="wild"><div class="flip"><img alt=""><i class="stick"></i></div></div><span class="tag" id="n1"></span></div>
+    <div class="vs">VS</div>
+    <div class="chr" id="c2"><div class="wild"><div class="flip"><img alt=""><i class="stick"></i></div></div><span class="tag" id="n2"></span></div>
+  </div>
   <div id="hud">
     <div><div class="lab">スコア</div><div id="score">0</div></div>
     <div><div class="lab" style="text-align:right">のこり</div><div id="time">60</div></div>
@@ -243,11 +248,6 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
         <button class="link" id="rankBtn2">ランキングを見る</button>
       </div>
     </div>
-  </div>
-  <div id="stage">
-    <div class="chr" id="c1"><div class="wild"><div class="flip"><img alt=""><i class="stick"></i></div></div><span class="tag" id="n1"></span></div>
-    <div class="vs">VS</div>
-    <div class="chr" id="c2"><div class="wild"><div class="flip"><img alt=""><i class="stick"></i></div></div><span class="tag" id="n2"></span></div>
   </div>
   <div id="fx"></div>
   <div id="bottom"><span id="combo">&nbsp;</span><span class="bbtn"><button class="ghost" id="wild">キャラ：あばれる</button><button class="ghost" id="snd">おと：オン</button></span></div>
@@ -330,13 +330,13 @@ function attack(dmg,col){
   const sz=Math.min(64,16+Math.sqrt(dmg)*.9),x0=a.left+a.width*.7,y0=a.top+a.height*.45,x1=b.left+b.width*.45,y1=b.top+b.height*.45;
   const s=document.createElement('div');s.className='shot';s.style.cssText+=`width:${sz}px;height:${sz}px;background:radial-gradient(circle at 35% 35%,#fff,${col} 55%)`;
   $('fx').append(s);
-  const fly=anim(s,[{transform:`translate(${x0-sz/2}px,${y0-sz/2}px) scale(.4)`},{transform:`translate(${(x0+x1)/2-sz/2}px,${Math.min(y0,y1)-60-sz/2}px) scale(1)`},{transform:`translate(${x1-sz/2}px,${y1-sz/2}px) scale(1.1)`}],{duration:340,easing:'ease-in'});
+  const fly=anim(s,[{transform:`translate(${x0-sz/2}px,${y0-sz/2}px) scale(.4)`},{transform:`translate(${(x0+x1)/2-sz/2}px,${Math.max(14,Math.min(y0,y1)-60)-sz/2}px) scale(1)`},{transform:`translate(${x1-sz/2}px,${y1-sz/2}px) scale(1.1)`}],{duration:340,easing:'ease-in'});
   const hit=()=>{s.remove();if(!live)return;hpShown=hp;
     if(foe.hurt){if(state==='play'&&!switching)hurtFor(2,600)}
     else anim($('c2').querySelector('img'),[{filter:'brightness(2.2) saturate(0)'},{filter:'none'}],{duration:220});
     anim($('c2'),[{transform:'translateX(10%)'},{transform:'translateX(-6%)'},{transform:'translateX(3%)'},{transform:'none'}],{duration:260});
     const d=document.createElement('div');d.className='dmg';d.textContent=dmg.toLocaleString();$('fx').append(d);
-    const dx=x1-20+Math.random()*30;anim(d,[{transform:`translate(${dx}px,${b.top}px)`,opacity:1},{transform:`translate(${dx}px,${b.top-50}px)`,opacity:0}],{duration:800,easing:'ease-out'});
+    const dx=x1-20+Math.random()*30,dy=Math.max(54,b.top+b.height*.2);anim(d,[{transform:`translate(${dx}px,${dy}px)`,opacity:1},{transform:`translate(${dx}px,${dy-50}px)`,opacity:0}],{duration:800,easing:'ease-out'});
     setTimeout(()=>d.remove(),790);
     tone(220,.12,'square',.1);};
   if(fly)fly.onfinish=hit;else hit();
@@ -353,7 +353,7 @@ function knockOut(){
     anim($('c2'),[{transform:'none',opacity:1},{transform:'translate(25%,-30%) rotate(40deg)',opacity:1,offset:.4},{transform:'translate(70%,10%) rotate(90deg)',opacity:0}],{duration:800,fill:'forwards',easing:'ease-in'});
     anim($('c1'),[{transform:'none'},{transform:'translateY(-25%)'},{transform:'none'}],{duration:500});
     const k=document.createElement('div');k.className='ko';k.textContent='K.O.!';$('fx').append(k);
-    const x=b.left+b.width/2-60,y=b.top-10;
+    const x=b.left+b.width/2-60,y=Math.max(40,b.top+b.height*.25);
     anim(k,[{transform:`translate(${x}px,${y}px) scale(2.5) rotate(-15deg)`,opacity:0},{transform:`translate(${x}px,${y}px) scale(1) rotate(-8deg)`,opacity:1,offset:.25},{transform:`translate(${x}px,${y-30}px) scale(1) rotate(-8deg)`,opacity:0}],{duration:1100,easing:'ease-out'});
     setTimeout(()=>k.remove(),1090);
     [523,659,784,1047].forEach((f,i)=>tone(f,.15,'triangle',.13,i*.08));
