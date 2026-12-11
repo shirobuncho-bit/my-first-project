@@ -150,6 +150,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
 .pick button{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;color:#1d1a14;border:2px solid #1d1a14;border-radius:18px;padding:8px 2px;min-height:0;font-size:13px;line-height:1.2;box-shadow:0 4px 0 #1d1a14}
 .pick button:hover{background:#ffe7ef}
+/* キャラ名は 折り返さない（てるしのくん も 1 行に） */
+.pick .nm{white-space:nowrap;font-size:min(13px,3.3vw);letter-spacing:-.02em}
+#hp>span{white-space:nowrap}
+#select h2{font-size:min(28px,7vw);white-space:nowrap}#select .card>p{font-size:min(15px,3.8vw);white-space:nowrap}
 .pick img{height:clamp(64px,11vh,96px);max-width:100%;object-fit:contain;transform:scaleX(-1)}
 .pick button:active{transform:translateY(3px);box-shadow:0 1px 0 #1d1a14}
 .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -326,7 +330,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
   const pup=(c,cls,mir)=>`<span class="pup ${cls}"><img class="${mir?'mir':''}" src="${c.img}" alt="${esc(c.name)}"><i class="stick"></i></span>`;
   $('hero').innerHTML=[...L.map(c=>pup(c,'',1)),pup(star,'star',0),...R.map(c=>pup(c,'',0))].join('');
 }
-$('pick').innerHTML=CHARS.map((c,i)=>`<button data-i="${i}"><img src="${c.img}" alt="">${esc(c.name)}</button>`).join('');
+$('pick').innerHTML=CHARS.map((c,i)=>`<button data-i="${i}"><img src="${c.img}" alt=""><span class="nm">${esc(c.name)}</span></button>`).join('');
 let me=CHARS[0],foe=CHARS[1]||CHARS[0],hp=foe.hp,hpMax=hp,hpShown=hp,kos=0,switching=false;
 const imgOf=n=>$('c'+n).querySelector('img');
 const hurtOn={1:false,2:false},faceT={1:0,2:0};
