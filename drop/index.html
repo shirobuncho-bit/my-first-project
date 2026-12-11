@@ -361,7 +361,7 @@ function knockOut(){
     addPop(COLS/2-.5,ROWS/2,`${nin(kos)}め ゲット！`,'#ffd23f',1.2);
   },380);
   setTimeout(()=>{if(gen!==matchId||state!=='play')return;
-    foe=pickFoe();hpMax=Math.round(foe.hp*(1+.25*kos));hp=hpShown=hpMax;switching=false;hurtOn[2]=false;clearTimeout(faceT[2]);
+    foe=pickFoe();hpMax=foe.hp;hp=hpShown=hpMax;switching=false;hurtOn[2]=false;clearTimeout(faceT[2]);
     imgOf(2).src=foe.img;imgOf(2).alt=foe.name;$('n2').textContent=foe.name;$('hpname').textContent=foe.name;
     $('c2').getAnimations?.().forEach(a=>a.cancel());
     anim($('c2'),[{transform:'translateX(130%)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,1.3,.4,1)'});
