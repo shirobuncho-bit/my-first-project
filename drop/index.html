@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ころころドロップ</title>
-<meta name="claude:search" content="キャラクターと同じ太い黒線とベタぬりで描かれた、顔つきのテレビ・おひさま・サボテン・しずく・こぐまのブロックを指やマウスでなぞって3つ以上つなげて消す、60秒の対戦パズルゲーム。最初に自分のキャラを選ぶと相手がランダムで決まり、消すたびに自分のキャラが攻撃して相手の体力を減らす。倒すと次の相手が出てきて、時間切れまでに何体倒せるかを競う。海辺の港町・学校のろうか・街の交差点から試合ごとにランダムで選ばれる背景に、白ふちのシール風キャラがVSで向かい合ってパタパタ動く、つなげて消す系のパズル対戦。">
+<title>なぞって消すてるしのくんのゲーム</title>
+<meta name="claude:search" content="「なぞって消すてるしのくんのゲーム」は、キャラクターと同じ太い黒線とベタぬりで描かれた、顔つきのテレビ・おひさま・サボテン・しずく・こぐまのブロックを指やマウスでなぞって3つ以上つなげて消す、60秒の対戦パズルゲーム。最初に自分のキャラを選ぶと相手がランダムで決まり、消すたびに自分のキャラが攻撃して相手の体力を減らす。倒すと次の相手が出てきて、時間切れまでに何体倒せるかを競う。海辺の港町・学校のろうか・街の交差点から試合ごとにランダムで選ばれる背景に、白ふちのシール風キャラがVSで向かい合ってパタパタ動く、つなげて消す系のパズル対戦。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
@@ -102,10 +102,60 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .dmg{position:absolute;left:0;top:0;font-weight:800;font-size:22px;color:#fff;-webkit-text-stroke:1px #8a1b3c;text-shadow:0 3px 0 #8a1b3c;white-space:nowrap}
 .win{color:#e83a6a}.lose{color:#4a6b78}
 
+
+.screen{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:6px;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:#4cb6e8 var(--bgimg) center 70%/cover no-repeat;overflow:hidden}
+.screen[hidden]{display:none}
+.screen::before{content:'';position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 40%,rgba(255,248,230,.55),rgba(255,248,230,.15) 70%);pointer-events:none}
+.screen>*{position:relative}
+.logo{margin:0;display:flex;flex-direction:column;align-items:center;line-height:1;font-weight:800;letter-spacing:.02em;text-align:center}
+.logo span{display:block;paint-order:stroke fill;-webkit-text-stroke:var(--sw) #1d1a14;text-shadow:0 6px 0 #1d1a14}
+.l1{--sw:6px;font-size:clamp(22px,6vw,32px);color:#fff;background:#d93a2b;border:3px solid #1d1a14;border-radius:14px;padding:6px 18px 8px;transform:rotate(-4deg);box-shadow:0 5px 0 #1d1a14;-webkit-text-stroke:0!important;text-shadow:none!important;margin-bottom:10px}
+.l2{--sw:10px;font-size:clamp(40px,11.5vw,66px);color:#ffcc1a}
+.l3{--sw:12px;font-size:clamp(62px,19vw,108px);color:#ffcc1a;margin-top:-4px;transform:rotate(-2deg)}
+.l3::first-letter{color:#d93a2b}
+.hero{flex:1 1 0;min-height:110px;max-height:300px;width:100%;max-width:560px;display:flex;justify-content:center;align-items:flex-end}
+.hero img{height:52%;max-width:18%;object-fit:contain;object-position:bottom;margin:0 -1.5%;animation:flipA .9s steps(1) infinite;transform-origin:50% 100%}
+.hero img:nth-child(even){animation-name:flipB}
+.hero img.mir{scale:-1 1}
+.hero img.star{height:100%;max-width:34%;z-index:1;margin:0 1%}
+#demo{width:min(300px,80vw);height:64px;flex:none}
+.menu{display:flex;flex-direction:column;gap:10px;width:min(300px,80vw)}
+.menu .go{font-size:24px;min-height:60px}
+.hs{margin:0;font-weight:800;color:#1d1a14;background:#fff8e6;border:2px solid #1d1a14;border-radius:99px;padding:2px 14px;font-size:14px}
+.tsnd{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
+.howcard{max-height:100%;overflow:auto}
+.howcard ul{margin-top:8px}
+@media(prefers-reduced-motion:reduce){.hero img{animation:none}}
 @media(prefers-reduced-motion:reduce){#time.low,body.fever #fbar i,.flip,.vs,#count .burst{animation:none}}
 </style>
 </head>
 <body>
+<section id="title" class="screen" aria-label="タイトル">
+  <h1 class="logo"><span class="l1">なぞって消す</span><span class="l2">てるしのくんの</span><span class="l3">ゲーム</span></h1>
+  <div class="hero" id="hero"></div>
+  <canvas id="demo" aria-hidden="true"></canvas>
+  <div class="menu">
+    <button class="go" id="start">スタート</button>
+    <button class="sub" id="howBtn">あそびかた</button>
+  </div>
+  <p class="hs">ハイスコア <b id="best0">0</b></p>
+  <button class="ghost tsnd" id="snd2">おと：オン</button>
+</section>
+<section id="how" class="screen" hidden aria-label="あそびかた">
+  <div class="card howcard">
+    <h2>あそびかた</h2>
+    <ul>
+      <li>さいしょに じぶんのキャラを えらぶ。あいては ほかのキャラから ランダム</li>
+      <li>おなじ絵のブロックを なぞって 3こ以上つなぐと 消える（ななめもOK）</li>
+      <li>ブロックを消すと じぶんのキャラが <b>こうげき</b>。スコアのぶんだけ あいての たいりょくが へる</li>
+      <li>たおすと つぎの あいてが でてくる。<b>60びょう</b>で なんたい たおせるかな？</li>
+      <li>7こ以上で <b>ボム</b>（3×3）、10こ以上で <b>メガボム</b>（5×5）。タップで ドカン</li>
+      <li>6こ以上つなぐと <b>+1びょう</b></li>
+      <li>すばやく消し続けると <b>コンボ</b>、ゲージ満タンで <b>フィーバー（×3）</b></li>
+    </ul>
+    <button class="go" id="howBack">もどる</button>
+  </div>
+</section>
 <div id="app">
   <div id="hud">
     <div><div class="lab">スコア</div><div id="score">0</div></div>
@@ -116,22 +166,6 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
   </div>
   <div id="jar">
     <canvas id="cv"></canvas>
-    <div class="ov" id="title">
-      <div class="card">
-        <div class="duo" id="roster"></div>
-        <h1>ころころ<br>ドロップ</h1>
-        <p>60びょうで なんたい たおせる？</p>
-        <ul>
-          <li>ブロックを消すと じぶんのキャラが <b>こうげき</b>。スコアのぶんだけ あいての たいりょくが へる。たおすと つぎの あいてが でてくる</li>
-          <li>おなじ絵のブロックを なぞって 3こ以上つなぐと 消える（ななめもOK）</li>
-          <li>7こ以上で <b>ボム</b>（3×3）、10こ以上で <b>メガボム</b>（5×5）。タップで ドカン</li>
-          <li>6こ以上つなぐと <b>+1びょう</b></li>
-          <li>すばやく消し続けると <b>コンボ</b>、ゲージ満タンで <b>フィーバー（×3）</b></li>
-        </ul>
-        <button class="go" id="start">スタート</button>
-        <p class="lab" style="color:#5b7c87;margin-top:12px">ハイスコア <b id="best0">0</b></p>
-      </div>
-    </div>
     <div class="ov" id="select" hidden>
       <div class="card">
         <h2>キャラを えらんでね</h2>
@@ -153,7 +187,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
           <div>消したドロップ<b id="rcount">0</b></div>
           <div>フィーバー<b id="rfever">0</b></div>
         </div>
-        <div class="btns"><button class="go" id="again">もういちど</button><button class="sub" id="rechoose">キャラをえらぶ</button></div>
+        <div class="btns"><button class="go" id="again">もういちど</button><button class="sub" id="rechoose">キャラをえらぶ</button><button class="sub" id="toTitle">タイトルへ</button></div>
       </div>
     </div>
   </div>
@@ -183,7 +217,11 @@ let bgNow=-1;
 function pickBg(){let i=Math.random()*BGS.length|0;if(BGS.length>1&&i===bgNow)i=(i+1)%BGS.length;bgNow=i;document.body.style.setProperty('--bgimg',`url(${BGS[i]})`)}
 pickBg();
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-$('roster').innerHTML=CHARS.map(c=>`<img src="${c.img}" alt="${esc(c.name)}">`).join('');
+{ // タイトル：てるしのくんを まんなかに大きく、ほかのキャラは左右に（左がわは右向きに反転）
+  const star=CHARS.find(c=>c.id==='teru')||CHARS[0],rest=CHARS.filter(c=>c!==star),half=Math.ceil(rest.length/2);
+  const L=rest.slice(0,half),R=rest.slice(half);
+  $('hero').innerHTML=[...L.map(c=>`<img class="mir" src="${c.img}" alt="${esc(c.name)}">`),`<img class="star" src="${star.img}" alt="${esc(star.name)}">`,...R.map(c=>`<img src="${c.img}" alt="${esc(c.name)}">`)].join('');
+}
 $('pick').innerHTML=CHARS.map((c,i)=>`<button data-i="${i}"><img src="${c.img}" alt="">${esc(c.name)}</button>`).join('');
 let me=CHARS[0],foe=CHARS[1]||CHARS[0],hp=foe.hp,hpMax=hp,hpShown=hp,kos=0,switching=false;
 const imgOf=n=>$('c'+n).querySelector('img');
@@ -247,7 +285,8 @@ function knockOut(){
     anim($('c2'),[{transform:'translateX(130%)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,1.3,.4,1)'});
   },1300);
 }
-const cv=$('cv'),ctx=cv.getContext('2d');
+const cv=$('cv'),mainCtx=cv.getContext('2d');let ctx=mainCtx;
+const demo=$('demo'),dctx=demo.getContext('2d');
 let W=0,H=0,S=0,OX=0,OY=0,DPR=1;
 let grid=[],chain=[],parts=[],pops=[];
 let state='title',score=0,dispScore=0,timeLeft=GAME_T,combo=0,lastClear=-9,fever=0,feverT=0,now=0;
@@ -416,6 +455,22 @@ function drawDrop(g,cx,cy,r,sel,t){
     ctx.fillStyle=INK;ctx.beginPath();ctx.ellipse(cx,cy+r*.22,r*.08,r*.06,0,0,7);ctx.fill();
   }
 }
+// タイトルの「なぞって消す」お手本：ブロックが1こずつつながって、ポンと消える
+function drawDemo(t){
+  const dp=DPR||1,w=demo.clientWidth*dp,h=demo.clientHeight*dp;if(!w)return;
+  if(demo.width!==Math.round(w)){demo.width=Math.round(w);demo.height=Math.round(h)}
+  ctx=dctx;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,demo.width,demo.height);
+  const N=4,cell=Math.min(demo.width/N,demo.height*1.15),ox=(demo.width-cell*N)/2,cy=demo.height/2;
+  const cyc=t%3.2,kind=Math.floor(t/3.2)%COLORS.length,n=Math.min(N,Math.floor(cyc/.45)+1),gone=cyc>2.4;
+  if(!gone&&n>1){ctx.lineCap=ctx.lineJoin='round';
+    for(const [lw,col] of [[cell*.24,INK],[cell*.12,'#fff']]){ctx.beginPath();ctx.moveTo(ox+cell*.5,cy);ctx.lineTo(ox+cell*(n-.5),cy);ctx.lineWidth=lw;ctx.strokeStyle=col;ctx.stroke()}}
+  for(let i=0;i<N;i++){
+    const x=ox+cell*(i+.5),sel=!gone&&i<n&&cyc>.1;
+    if(gone){const k=Math.min(1,(cyc-2.4)/.25);if(k>=1)continue;ctx.globalAlpha=1-k;drawDrop({c:kind,bomb:0},x,cy,cell*.4*(1+k*.5),true,t);ctx.globalAlpha=1;continue}
+    drawDrop({c:kind,bomb:0},x,cy+(sel?Math.sin(t*12+i)*cell*.03:0),cell*(sel?.42:.38),sel,t);
+  }
+  ctx=mainCtx;
+}
 function draw(t){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
   if(shake>0){ctx.translate((Math.random()-.5)*shake*DPR,(Math.random()-.5)*shake*DPR);shake*=.85;if(shake<.5)shake=0}
@@ -451,7 +506,7 @@ function draw(t){
 /* ---------- loop ---------- */
 let prevT=performance.now();
 function frame(ts){
-  const dt=Math.min(.05,(ts-prevT)/1000);prevT=ts;now+=dt;
+  const dt=Math.min(.05,Math.max(0,(ts-prevT)/1000));prevT=ts;now+=dt;
   for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++){const g=grid[x][y];if(!g)continue;
     if(g.py<y){g.vy+=dt*40;g.py=Math.min(y,g.py+g.vy*dt);if(g.py===y)g.vy=0}else{g.py=y;g.vy=0}}
   parts=parts.filter(p=>(p.x+=p.vx*DPR*.6,p.y+=p.vy*DPR*.6,p.vy+=.35,p.life-=dt*1.6)>0);
@@ -463,7 +518,7 @@ function frame(ts){
     if(timeLeft<=0){timeLeft=0;finish()}
   }
   dispScore+=(score-dispScore)*Math.min(1,dt*12);if(Math.abs(score-dispScore)<1)dispScore=score;
-  hud();draw(now);requestAnimationFrame(frame);
+  hud();draw(now);if(!$('title').hidden)drawDemo(now);requestAnimationFrame(frame);
 }
 let lastSec=99;
 function hud(){
@@ -520,7 +575,11 @@ function finish(){
 }
 let matchId=0;
 $('start').onclick=choose;$('again').onclick=start;$('rechoose').onclick=choose;
-$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent='おと：'+(soundOn?'オン':'オフ');try{localStorage.setItem('koro-drop-snd',soundOn?'1':'0')}catch(e){}};
+const sndLabel=()=>{for(const id of['snd','snd2'])$(id).textContent='おと：'+(soundOn?'オン':'オフ')};sndLabel();
+$('snd').onclick=$('snd2').onclick=()=>{soundOn=!soundOn;sndLabel();try{localStorage.setItem('koro-drop-snd',soundOn?'1':'0')}catch(e){}};
+$('howBtn').onclick=()=>{$('title').hidden=true;$('how').hidden=false;$('howBack').focus()};
+$('howBack').onclick=()=>{$('how').hidden=true;$('title').hidden=false;$('howBtn').focus()};
+$('toTitle').onclick=()=>{$('result').hidden=true;state='title';pickBg();$('title').hidden=false;$('start').focus()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){pointerDown=false;chain=[]}});
 newBoard();resize();requestAnimationFrame(frame);
 }
