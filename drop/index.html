@@ -194,6 +194,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .hs{margin:0;font-weight:800;color:#1d1a14;background:#fff8e6;border:2px solid #1d1a14;border-radius:99px;padding:2px 14px;font-size:14px}
 .tsnd{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
 .trow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.a2icon{width:72px;height:72px;border-radius:18px;border:3px solid #1d1a14;display:block;margin:0 auto 8px}
+.a2card ol{text-align:left;margin:12px 0 8px;padding-left:1.4em;font-size:15px;line-height:1.6}
+.a2card h2{font-size:min(26px,7vw);white-space:nowrap}.a2card ol li::before{content:none}.a2card ol li{margin:6px 0}.a2card ol b{background:#ffd23f;border-radius:6px;padding:0 4px}
+.a2note{font-size:12.5px;margin-bottom:14px;opacity:.8}
 .bbtn{display:flex;gap:6px}
 .howcard{max-height:100%;overflow:auto}
 button.hs{cursor:pointer;min-height:36px}
@@ -240,7 +244,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
     <button class="sub" id="howBtn">あそびかた</button>
   </div>
   <button class="hs" id="rankBtn">ランキング　ハイスコア <b id="best0">0</b></button>
-  <div class="trow"><button class="ghost" id="snd2">おと：オン</button></div>
+  <div class="trow"><button class="ghost" id="snd2">おと：オン</button><button class="ghost" id="a2hs" hidden>ホーム画面に ついか</button></div>
 </section>
 <section id="rank" class="screen" hidden aria-label="ランキング">
   <div class="card rankcard">
@@ -249,6 +253,15 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
     <ol id="rankList"></ol>
     <div class="total">これまでの るいけいスコア<b id="total">0</b></div>
     <button class="go" id="rankBack">もどる</button>
+  </div>
+</section>
+<section id="a2hsHelp" class="screen" hidden aria-label="ホーム画面に ついか">
+  <div class="card a2card">
+    <img src="icon-180.png" alt="" class="a2icon">
+    <h2>ホーム画面に ついか</h2>
+    <ol id="a2steps"></ol>
+    <p class="a2note">ホーム画面の アイコンから ひらくと、ぜんがめんで あそべるよ</p>
+    <button class="go" id="a2Back">もどる</button>
   </div>
 </section>
 <section id="how" class="screen" hidden aria-label="あそびかた">
@@ -849,6 +862,26 @@ const sndLabel=()=>{for(const id of['snd','snd2'])$(id).textContent='おと：'+
 $('snd').onclick=$('snd2').onclick=()=>{soundOn=!soundOn;sndLabel();try{localStorage.setItem('koro-drop-snd',soundOn?'1':'0')}catch(e){}};
 $('rankBtn').onclick=()=>openRank('title');$('rankBtn2').onclick=()=>openRank('result');
 $('rankBack').onclick=()=>{$('rank').hidden=true;if(rankFrom==='title'){$('title').hidden=false;$('rankBtn').focus()}else $('again').focus()};
+/* ---------- ホーム画面に ついか ---------- */
+(()=>{
+  const btn=$('a2hs');let ask=null;
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  let framed=false;try{framed=window.top!==window}catch(e){framed=true}
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const touch=matchMedia('(pointer: coarse)').matches;
+  const show=()=>{btn.hidden=standalone||framed||!(ask||touch)};
+  if(location.protocol.startsWith('http')&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;show()});
+  addEventListener('appinstalled',()=>{ask=null;btn.hidden=true});
+  show();
+  btn.onclick=async()=>{
+    if(ask){ask.prompt();try{await ask.userChoice}catch(e){}ask=null;show();return}
+    $('a2steps').innerHTML=ios
+      ?'<li>Safari の 画面の 下（または 上）にある <b>共有ボタン</b>（□に↑の マーク）を おす</li><li>メニューを 下に スクロールして <b>ホーム画面に追加</b> を おす</li><li>右上の <b>追加</b> を おす</li>'
+      :'<li>ブラウザの 右上の <b>メニュー</b>（︙ の マーク）を おす</li><li><b>ホーム画面に追加</b> または <b>アプリを インストール</b> を おす</li><li><b>追加</b>（インストール）を おす</li>';
+    $('title').hidden=true;$('a2hsHelp').hidden=false;$('a2Back').focus()};
+  $('a2Back').onclick=()=>{$('a2hsHelp').hidden=true;$('title').hidden=false;btn.focus()};
+})();
 $('howBtn').onclick=()=>{$('title').hidden=true;$('how').hidden=false;$('howBack').focus()};
 $('howBack').onclick=()=>{$('how').hidden=true;$('title').hidden=false;$('howBtn').focus()};
 $('toTitle').onclick=()=>{$('result').hidden=true;state='title';pickBg();$('title').hidden=false;$('start').focus()};
