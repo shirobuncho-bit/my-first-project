@@ -229,7 +229,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
     <button class="sub" id="howBtn">あそびかた</button>
   </div>
   <button class="hs" id="rankBtn">ランキング　ハイスコア <b id="best0">0</b></button>
-  <div class="trow"><button class="ghost" id="wild2">キャラ：あばれる</button><button class="ghost" id="snd2">おと：オン</button></div>
+  <div class="trow"><button class="ghost" id="snd2">おと：オン</button></div>
 </section>
 <section id="rank" class="screen" hidden aria-label="ランキング">
   <div class="card rankcard">
@@ -300,7 +300,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
     </div>
   </div>
   <div id="fx"></div>
-  <div id="bottom"><span id="cbadge" class="off"><span class="n">2</span><span class="t">コンボ</span><span class="x">スコア ×1.2</span><span class="w"><i></i></span></span><span class="bbtn"><button class="ghost" id="wild">キャラ：あばれる</button><button class="ghost" id="snd">おと：オン</button></span></div>
+  <div id="bottom"><span id="cbadge" class="off"><span class="n">2</span><span class="t">コンボ</span><span class="x">スコア ×1.2</span><span class="w"><i></i></span></span><span class="bbtn"><button class="ghost" id="snd">おと：オン</button></span></div>
 </div>
 <script>
 {
@@ -348,12 +348,11 @@ function showChars(){
 showChars();
 const anim=(el,k,o)=>el.animate?el.animate(k,o):null;
 function resetPoses(){for(const n of[1,2]){$('c'+n).getAnimations?.().forEach(a=>a.cancel());calm(n)}}
-/* ---- おためし：キャラが ときどき あばれる（大きくゆれる・くるっとうらがえる） ---- */
-let wildOn=true;try{wildOn=localStorage.getItem('koro-drop-wild')!=='0'}catch(e){}
+/* ---- キャラが ときどき あばれる（大きくゆれる・くるっとうらがえる）。いつも オン ---- */
+const wildOn=true;try{localStorage.removeItem('koro-drop-wild')}catch(e){}
 const wildT={1:0,2:0},wildA={1:null,2:null};
 const wildEl=n=>$('c'+n).querySelector('.wild');
 function calm(n){clearTimeout(wildT[n]);wildA[n]?.cancel();wildA[n]=null}
-function wildLabel(){for(const id of['wild','wild2'])$(id).textContent='キャラ：'+(wildOn?'あばれる':'おとなしい')}
 function wildLoop(n){
   clearTimeout(wildT[n]);
   wildT[n]=setTimeout(()=>{
@@ -836,8 +835,6 @@ function finish(){
 let matchId=0;
 $('start').onclick=choose;$('again').onclick=start;$('rechoose').onclick=choose;
 const sndLabel=()=>{for(const id of['snd','snd2'])$(id).textContent='おと：'+(soundOn?'オン':'オフ')};sndLabel();
-wildLabel();
-$('wild').onclick=$('wild2').onclick=()=>{wildOn=!wildOn;wildLabel();if(!wildOn){wildA[1]?.cancel();wildA[2]?.cancel();wildA[1]=wildA[2]=null}try{localStorage.setItem('koro-drop-wild',wildOn?'1':'0')}catch(e){}};
 $('snd').onclick=$('snd2').onclick=()=>{soundOn=!soundOn;sndLabel();try{localStorage.setItem('koro-drop-snd',soundOn?'1':'0')}catch(e){}};
 $('rankBtn').onclick=()=>openRank('title');$('rankBtn2').onclick=()=>openRank('result');
 $('rankBack').onclick=()=>{$('rank').hidden=true;if(rankFrom==='title'){$('title').hidden=false;$('rankBtn').focus()}else $('again').focus()};
