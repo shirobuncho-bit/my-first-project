@@ -1,0 +1,63 @@
+"""キャラクターの元イラストから、ころころドロップ用の小さな画像を作って index.html に埋め込む。
+
+  python3 drop/tools/make_assets.py
+
+- キャラ 2 人（白ふちのシール風。画面下で VS で向かい合ってパタパタ動く・タイトル画面）
+- 背景の海辺の町
+を WebP / JPEG にして data URI にし、index.html の /*ASSETS*/ ... /*/ASSETS*/ の間を書きかえる。
+"""
+import base64, io, pathlib, re
+from PIL import Image, ImageFilter
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+A = ROOT / "assets"
+
+
+def sticker(im, h, border=10):
+    """高さ h に縮めてから、まわりに白い余白（ふち）をつける。"""
+    im = im.crop(im.getbbox())
+    im = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
+    pad = border + 4
+    c = Image.new("RGBA", (im.width + pad * 2, im.height + pad * 2), (0, 0, 0, 0))
+    c.paste(im, (pad, pad), im)
+    a = c.getchannel("A").point(lambda v: 255 if v > 40 else 0)
+    a = a.filter(ImageFilter.MaxFilter(border * 2 + 1)).filter(ImageFilter.GaussianBlur(1))
+    white = Image.new("RGBA", c.size, (255, 255, 255, 255))
+    white.putalpha(a)
+    white.alpha_composite(c)
+    return white
+
+
+def jpg(im, w):
+    im = im.convert("RGB").resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=78, optimize=True, progressive=True)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def uri(im, h):
+    im = im.crop(im.getbbox())
+    w = round(im.width * h / im.height)
+    im = im.resize((w, h), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, "WEBP", quality=88, method=6)
+    return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+teru = Image.open(A / "terushino-original.png").convert("RGBA")
+wani = Image.open(A / "wani-original.png").convert("RGBA")
+
+bg = Image.open(A / "bg-seaside-original.png")
+
+assets = {
+    "teru": uri(sticker(teru, 300), 320),
+    "wani": uri(sticker(wani, 300), 320),
+    "bg": jpg(bg, 1365),
+}
+js = "/*ASSETS*/const IMG=" + "{" + ",".join(f"{k}:'{v}'" for k, v in assets.items()) + "};/*/ASSETS*/"
+
+html = (ROOT / "index.html").read_text(encoding="utf-8")
+html, n = re.subn(r"/\*ASSETS\*/.*?/\*/ASSETS\*/", lambda m: js, html, flags=re.S)
+assert n == 1, "marker not found"
+(ROOT / "index.html").write_text(html, encoding="utf-8")
+print({k: len(v) for k, v in assets.items()})
