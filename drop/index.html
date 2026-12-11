@@ -150,6 +150,8 @@ button.hs{cursor:pointer;min-height:36px}
 #rankList{list-style:none;padding:0;margin:12px 0 18px;display:grid;gap:6px}
 #rankList li{display:grid;grid-template-columns:2em 52px 1fr auto;align-items:center;gap:8px;background:#fff;border:2px solid #1d1a14;border-radius:14px;padding:6px 10px;text-align:left}
 #rankList li::before{content:none}
+.rankcard .total{margin:-4px 0 16px;padding:8px 14px;border:3px solid #1d1a14;border-radius:99px;background:#ffd23f;box-shadow:0 3px 0 #1d1a14;font-size:13px;font-weight:800;color:#1d1a14;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rankcard .total b{font-family:"Lilita One",sans-serif;font-size:26px;color:#1d1a14;font-weight:400;font-variant-numeric:tabular-nums}
 #rankList li.me{background:#ffe9a8;box-shadow:0 3px 0 #1d1a14}
 #rankList .no{font-family:"Lilita One",sans-serif;font-size:24px;text-align:center}
 #rankList li:nth-child(1) .no{color:#d9a400}#rankList li:nth-child(2) .no{color:#8a8a8a}#rankList li:nth-child(3) .no{color:#b0683a}
@@ -190,6 +192,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
     <h2>ランキング</h2>
     <p class="rnote">この たんまつで あそんだ 5いまで</p>
     <ol id="rankList"></ol>
+    <div class="total">これまでの るいけいスコア<b id="total">0</b></div>
     <button class="go" id="rankBack">もどる</button>
   </div>
 </section>
@@ -345,7 +348,17 @@ function attack(dmg,col){
 }
 // 1にん・2にんは「ひとり」「ふたり」とよむ
 const nin=k=>k===1?'ひとり':k===2?'ふたり':k+'にん';
-function pickFoe(){const o=CHARS.filter(c=>c!==me);return o.length?o[Math.random()*o.length|0]:me}
+// あいては じぶん いがいの キャラを ひとまわり するまで かぶらない（ふくろから ひいていく）
+let foeBag=[];
+function pickFoe(reset){
+  const o=CHARS.filter(c=>c!==me);if(!o.length)return me;
+  if(reset)foeBag=[];
+  if(!foeBag.length){foeBag=o.slice();
+    for(let i=foeBag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[foeBag[i],foeBag[j]]=[foeBag[j],foeBag[i]]}
+    // 1しゅう めと 2しゅう めの つなぎめで おなじ あいてが れんぞく しないように
+    if(!reset&&foeBag.length>1&&foeBag[foeBag.length-1]===foe)foeBag.unshift(foeBag.pop());}
+  return foeBag.pop();
+}
 function knockOut(){
   switching=true;kos++;const gen=matchId;
   setTimeout(()=>{if(gen!==matchId)return;
@@ -379,6 +392,9 @@ try{top=JSON.parse(localStorage.getItem('koro-drop-top5')||'null')||[];if(!Array
 if(!top.length){let old=0;try{old=+localStorage.getItem('koro-drop-best')||0}catch(e){}if(old>0)top=[{s:old}]}
 top=top.filter(r=>r&&typeof r.s==='number').sort((a,b)=>b.s-a.s).slice(0,5);
 let best=top[0]?.s||0,lastEntry=null;
+// るいけいスコア。この きのうを いれる まえの ぶんは わからないので、ランキングに のこっている ぶんを はじめの あたいに する
+let total=NaN;try{total=parseInt(localStorage.getItem('koro-drop-total'),10)}catch(e){}
+if(!(total>=0))total=top.reduce((a,r)=>a+r.s,0);
 $('best0').textContent=best.toLocaleString();
 function addRank(entry){
   top.push(entry);top.sort((a,b)=>b.s-a.s);top=top.slice(0,5);
@@ -397,6 +413,7 @@ function showRank(){
       if(r===lastEntry)li.className='me';}
     else{li.className='empty';sc.textContent='―'}
     li.append(no,face,sc,who);L.append(li)}
+  $('total').textContent=total.toLocaleString();
 }
 let rankFrom='title';
 function openRank(from){rankFrom=from;showRank();if(from==='title')$('title').hidden=true;$('rank').hidden=false;$('rankBack').focus()}
@@ -668,7 +685,7 @@ function choose(){audio();$('title').hidden=$('result').hidden=true;$('select').
 $('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;me=CHARS[+b.dataset.i];$('select').hidden=true;start()};
 function start(){
   audio();$('title').hidden=$('result').hidden=$('select').hidden=true;
-  foe=pickFoe();matchId++;pickBg();document.body.classList.remove('last');$('last').hidden=true;
+  foe=pickFoe(true);matchId++;pickBg();document.body.classList.remove('last');$('last').hidden=true;
   showChars();resetPoses();hp=hpShown=hpMax=foe.hp;kos=0;switching=false;
   score=dispScore=0;timeLeft=GAME_T;combo=0;fever=0;feverT=0;lastClear=-9;st={chain:0,combo:0,count:0,fever:0};
   document.body.classList.remove('fever');newBoard();chain=[];state='count';
@@ -697,6 +714,7 @@ function finish(){
   },0);
   (win?[523,659,784,1047]:[784,659,523,392]).forEach((f,i)=>tone(f,.2,'triangle',.14,i*.12));
   const now_=new Date(),entry={s:score,k:kos,id:me.id,c:me.name,d:`${now_.getFullYear()}/${now_.getMonth()+1}/${now_.getDate()}`};
+  total+=Math.max(0,score);try{localStorage.setItem('koro-drop-total',total)}catch(e){}
   const place=score>0?addRank(entry):0;lastEntry=place?entry:null;
   setTimeout(()=>{
     $('rtitle').textContent='タイムアップ！';$('rtitle').className=win?'win':'lose';
