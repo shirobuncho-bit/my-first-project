@@ -306,6 +306,8 @@ function attack(dmg,col){
   if(fly)fly.onfinish=hit;else hit();
   if(hp<=0&&live&&state==='play')knockOut();
 }
+// 1にん・2にんは「ひとり」「ふたり」とよむ
+const nin=k=>k===1?'ひとり':k===2?'ふたり':k+'にん';
 function pickFoe(){const o=CHARS.filter(c=>c!==me);return o.length?o[Math.random()*o.length|0]:me}
 function knockOut(){
   switching=true;kos++;const gen=matchId;
@@ -319,7 +321,7 @@ function knockOut(){
     anim(k,[{transform:`translate(${x}px,${y}px) scale(2.5) rotate(-15deg)`,opacity:0},{transform:`translate(${x}px,${y}px) scale(1) rotate(-8deg)`,opacity:1,offset:.25},{transform:`translate(${x}px,${y-30}px) scale(1) rotate(-8deg)`,opacity:0}],{duration:1100,easing:'ease-out'});
     setTimeout(()=>k.remove(),1090);
     [523,659,784,1047].forEach((f,i)=>tone(f,.15,'triangle',.13,i*.08));
-    addPop(COLS/2-.5,ROWS/2,`${kos}にんめ ゲット！`,'#ffd23f',1.2);
+    addPop(COLS/2-.5,ROWS/2,`${nin(kos)}め ゲット！`,'#ffd23f',1.2);
   },380);
   setTimeout(()=>{if(gen!==matchId||state!=='play')return;
     foe=pickFoe();hpMax=Math.round(foe.hp*(1+.25*kos));hp=hpShown=hpMax;switching=false;hurtOn[2]=false;clearTimeout(faceT[2]);
@@ -593,7 +595,7 @@ function hud(){
   lastSec=s;
   $('tbar').firstElementChild.style.width=Math.min(100,timeLeft/GAME_T*100)+'%';
   $('fbar').firstElementChild.style.width=(feverT>0?feverT/FEVER_T*100:fever/FEVER_NEED*100)+'%';
-  $('hbar').firstElementChild.style.width=(hpShown/hpMax*100)+'%';$('kos').textContent=kos?`${kos}にん たおした`:'';$('hptxt').textContent=Math.ceil(hpShown).toLocaleString();
+  $('hbar').firstElementChild.style.width=(hpShown/hpMax*100)+'%';$('kos').textContent=kos?`${nin(kos)} たおした`:'';$('hptxt').textContent=Math.ceil(hpShown).toLocaleString();
   $('ftxt').textContent=feverT>0?'フィーバー中 ×3':'フィーバー';
   $('combo').textContent=combo>=2?`${combo} コンボ！ ×${(1+combo*.1).toFixed(1)}`:' ';
 }
@@ -635,7 +637,7 @@ function finish(){
   const isNew=score>best;if(isNew){best=score;try{localStorage.setItem('koro-drop-best',best)}catch(e){}}
   setTimeout(()=>{
     $('rtitle').textContent='タイムアップ！';$('rtitle').className=win?'win':'lose';
-    $('rsub').innerHTML=win?`<span class="kos">${kos}</span>にん たおした！`:`あと ${Math.ceil(hp).toLocaleString()} で たおせたのに…`;
+    $('rsub').innerHTML=win?(kos<=2?`<span class="kos">${nin(kos)}</span> たおした！`:`<span class="kos">${kos}</span>にん たおした！`):`あと ${Math.ceil(hp).toLocaleString()} で たおせたのに…`;
     $('rscore').textContent=score.toLocaleString();$('rrank').textContent='ランク '+rankOf(score);
     $('rbest').innerHTML=isNew&&score>0?'<span class="new">ハイスコア こうしん！</span>':'ハイスコア '+best.toLocaleString();
     $('rchain').textContent=st.chain;$('rcombo').textContent=st.combo;$('rcount').textContent=st.count;$('rfever').textContent=st.fever+'かい';
