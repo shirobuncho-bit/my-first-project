@@ -199,6 +199,12 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .hs{margin:0;font-weight:800;color:#1d1a14;background:#fff8e6;border:2px solid #1d1a14;border-radius:99px;padding:2px 14px;font-size:14px}
 .tsnd{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
 .trow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#rotate{display:none}
+@media (orientation:landscape) and (max-height:500px){
+ #rotate{display:flex;position:fixed;inset:0;z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#4cb6e8;color:#1d1a14;font-weight:800;font-size:22px}
+ #rotate p{margin:0}#rotate b{color:#e83a6a}
+ .rt-phone{width:44px;height:76px;border:5px solid #1d1a14;border-radius:10px;background:#fff8e6;animation:rtturn 1.6s ease-in-out infinite}
+ @keyframes rtturn{0%,25%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}}
 #loading{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;background:#4cb6e8 radial-gradient(80% 60% at 50% 40%,rgba(255,248,230,.6),rgba(255,248,230,0) 70%);color:#1d1a14;font-weight:800;text-align:center;transition:opacity .4s}
 #loading.done{opacity:0;pointer-events:none}
 .ld-logo{line-height:1.15}.ld-logo span{display:inline-block;font-size:18px;color:#fff;background:#d93a2b;border:3px solid #1d1a14;border-radius:10px;padding:2px 12px;transform:rotate(-3deg)}
@@ -251,6 +257,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
 </style>
 </head>
 <body>
+<div id="rotate" role="alert"><div class="rt-phone"></div><p>スマホを <b>たて</b>に してね</p></div>
 <div id="loading" role="status" aria-live="polite">
   <div class="ld-logo"><span>なぞって消す</span><b>てるしのくんのゲーム</b></div>
   <div class="ld-dots"><i></i><i></i><i></i><i></i><i></i></div>
@@ -612,14 +619,18 @@ function explode(x0,y0,depth=0){
 
 /* ---------- input ---------- */
 function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*DPR,(e.clientY-r.top)*DPR]}
+// なぞるのは 1本の 指だけ。ほかの 指で ボムを タップしたら、ブロックが ずれるので なぞりかけは とりけす
+let activeId=null;
 cv.addEventListener('pointerdown',e=>{
-  if(state!=='play')return;e.preventDefault();cv.setPointerCapture?.(e.pointerId);
+  if(state!=='play')return;e.preventDefault();ac?.resume?.();
   const h=cellAt(...pos(e),false);if(!h)return;
-  if(h.g.bomb){explode(h.x,h.y);return}
-  pointerDown=true;chain=[{x:h.x,y:h.y}];tone(note(0),.08,'sine',.12);
+  if(h.g.bomb){if(pointerDown){pointerDown=false;activeId=null;chain=[]}explode(h.x,h.y);return}
+  if(pointerDown&&!e.isPrimary)return; // 2本めの 指は むし（isPrimary の 指は あたらしい タッチなので やりなおし）
+  try{cv.setPointerCapture?.(e.pointerId)}catch(err){}
+  pointerDown=true;activeId=e.pointerId;chain=[{x:h.x,y:h.y}];tone(note(0),.08,'sine',.12);
 });
 cv.addEventListener('pointermove',e=>{
-  if(!pointerDown||state!=='play')return;
+  if(!pointerDown||state!=='play'||e.pointerId!==activeId)return;
   const h=cellAt(...pos(e),true);if(!h)return;
   const last=chain[chain.length-1];if(h.x===last.x&&h.y===last.y)return;
   const prev=chain[chain.length-2];
@@ -629,7 +640,9 @@ cv.addEventListener('pointermove',e=>{
   if(chain.some(p=>p.x===h.x&&p.y===h.y))return;
   chain.push({x:h.x,y:h.y});tone(note(chain.length-1),.09,'sine',.13);
 });
-function up(){if(!pointerDown)return;pointerDown=false;if(state==='play'&&chain.length>=3&&chain.every(p=>grid[p.x][p.y]))clearChain();chain=[]}
+function up(e){if(!pointerDown||(e&&e.pointerId!==activeId))return;pointerDown=false;activeId=null;
+  const c0=chain[0]&&grid[chain[0].x][chain[0].y];
+  if(state==='play'&&chain.length>=3&&c0&&chain.every(p=>{const g=grid[p.x][p.y];return g&&!g.bomb&&g.c===c0.c}))clearChain();chain=[]}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
 /* ---------- drawing ---------- */
@@ -813,6 +826,8 @@ function draw(t){
 }
 
 /* ---------- loop ---------- */
+const sideways=matchMedia('(orientation: landscape) and (max-height: 500px)');
+sideways.addEventListener?.('change',()=>{if(sideways.matches){pointerDown=false;chain=[]}});
 let prevT=performance.now();
 function frame(ts){
   const dt=Math.min(.05,Math.max(0,(ts-prevT)/1000));prevT=ts;now+=dt;
@@ -820,7 +835,7 @@ function frame(ts){
     if(g.py<y){g.vy+=dt*40;g.py=Math.min(y,g.py+g.vy*dt);if(g.py===y)g.vy=0}else{g.py=y;g.vy=0}}
   parts=parts.filter(p=>(p.x+=p.vx*DPR*.6,p.y+=p.vy*DPR*.6,p.vy+=.35,p.life-=dt*1.6)>0);
   pops=pops.filter(p=>(p.y-=dt*40*DPR,p.life-=dt*.9)>0);
-  if(state==='play'){
+  if(state==='play'&&!sideways.matches){ // スマホを よこに して いる あいだは とめる
     timeLeft-=dt;
     if(feverT>0){feverT-=dt;if(feverT<=0){feverT=0;document.body.classList.remove('fever')}}
     if(now-lastClear>COMBO_WIN&&combo){combo=0}
@@ -837,6 +852,7 @@ function hud(){
     tone(s===1?1175:880,.12,'square',.11);document.body.classList.add('last');
     const L=$('last');L.hidden=false;L.innerHTML=`<b>${s}</b>`;
   }
+  if(s>5&&document.body.classList.contains('last')){document.body.classList.remove('last');$('last').hidden=true}
   lastSec=s;
   $('tbar').firstElementChild.style.width=Math.min(100,timeLeft/GAME_T*100)+'%';
   $('fbar').firstElementChild.style.width=(feverT>0?feverT/FEVER_T*100:fever/FEVER_NEED*100)+'%';
