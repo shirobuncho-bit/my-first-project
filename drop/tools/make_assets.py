@@ -1,16 +1,28 @@
-"""キャラクターの元イラストから、ころころドロップ用の小さな画像を作って index.html に埋め込む。
+"""キャラクターの元イラストから、ゲーム用の小さな画像を作る。
 
   python3 drop/tools/make_assets.py
 
 - キャラ 2 人（白ふちのシール風。画面下で VS で向かい合ってパタパタ動く・タイトル画面）
 - 背景（試合ごとにランダム）
-を WebP / JPEG にして data URI にし、index.html の /*ASSETS*/ ... /*/ASSETS*/ の間を書きかえる。
+を WebP / JPEG にして drop/img/ に書き出し、index.html の /*ASSETS*/ ... /*/ASSETS*/ の間に
+その ファイル名（?v=中身の ハッシュ。絵を かえると かわるので、スマホに 古い絵が のこらない）を 書きこむ。
+（前は 画像を index.html の中に うめこんで いたが、ページが 約 880KB に なり、スマホの 回線では
+ よみこみが おわらず プログラムが うごかない ことが あったので、べつの ファイルに した）
 """
-import base64, io, pathlib, re
+import hashlib, io, pathlib, re
 from PIL import Image, ImageFilter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = ROOT / "assets"
+IMG = ROOT / "img"
+IMG.mkdir(exist_ok=True)
+for old in IMG.glob("*"):
+    old.unlink()
+
+
+def save(name, data):
+    (IMG / name).write_bytes(data)
+    return f"img/{name}?v={hashlib.sha1(data).hexdigest()[:8]}"
 
 
 def sticker(im, h, border=24):
@@ -35,20 +47,20 @@ def sticker(im, h, border=24):
     return white
 
 
-def jpg(im, w):
+def jpg(im, w, name):
     im = im.convert("RGB").resize((w, round(im.height * w / im.width)), Image.LANCZOS)
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=78, optimize=True, progressive=True)
-    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+    return save(name + ".jpg", buf.getvalue())
 
 
-def uri(im, h):
+def uri(im, h, name):
     im = im.crop(im.getbbox())
     w = round(im.width * h / im.height)
     im = im.resize((w, h), Image.LANCZOS)
     buf = io.BytesIO()
     im.save(buf, "WEBP", quality=88, method=6)
-    return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+    return save(name + ".webp", buf.getvalue())
 
 
 # キャラを増やすときは assets/ に背景が透明な PNG / WebP を入れて、ここに 1 行たす。
@@ -67,14 +79,14 @@ CHARS = [
 BGS = ["bg-seaside-original.png", "bg-school-original.png", "bg-town-original.png"]
 
 assets = {}
-bgs = [jpg(Image.open(A / f), 1365) for f in BGS]
+bgs = [jpg(Image.open(A / f), 1365, f.replace("-original.png", "")) for f in BGS]
 chars = []
 for cid, name, file, hp, *hurt in CHARS:
     im = Image.open(A / file).convert("RGBA")
-    assets[cid] = uri(sticker(im, 300), 320)
+    assets[cid] = uri(sticker(im, 300), 320, cid)
     extra = ""
     if hurt:
-        h = uri(sticker(Image.open(A / hurt[0]).convert("RGBA"), 300), 320)
+        h = uri(sticker(Image.open(A / hurt[0]).convert("RGBA"), 300), 320, cid + "-hurt")
         assets[cid + "-hurt"] = h
         extra = f",hurt:'{h}'"
     chars.append(f"{{id:'{cid}',name:'{name}',hp:{hp},img:'{assets[cid]}'{extra}}}")
@@ -84,4 +96,4 @@ html = (ROOT / "index.html").read_text(encoding="utf-8")
 html, n = re.subn(r"/\*ASSETS\*/.*?/\*/ASSETS\*/", lambda m: js, html, flags=re.S)
 assert n == 1, "marker not found"
 (ROOT / "index.html").write_text(html, encoding="utf-8")
-print({k: len(v) for k, v in assets.items()}, [len(b) for b in bgs])
+print(len(html), "bytes html;", sum(f.stat().st_size for f in IMG.glob("*")), "bytes in img/")

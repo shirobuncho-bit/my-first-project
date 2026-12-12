@@ -45,14 +45,15 @@
 1. 背景が透明なイラスト（PNG / WebP）を `drop/assets/` に入れる
 2. `drop/tools/make_assets.py` の `CHARS` に `("id", "なまえ", "ファイル名", たいりょく)` を 1 行たす（右側に立ったとき左を向く絵だと、向かい合って見える）
    - ダメージを受けたときの表情の絵もあれば 5 つめに書く（例: てるしのくん）。こうげきを受けると 画像が クルッと裏返って その表情になり、すぐ もとにもどる。K.O. や まけ のときは その表情のまま
-3. `python3 drop/tools/make_assets.py` を実行すると、白ふちを付けて `index.html` に埋め込まれる（えらぶ画面・あいてのランダムにも自動で入る）
+3. `python3 drop/tools/make_assets.py` を実行すると、白ふちを付けた画像が `drop/img/` に書き出され、`index.html` の キャラ一覧に 入る（えらぶ画面・あいてのランダムにも自動で入る）
 
 | パス | 内容 |
 |---|---|
-| `drop/index.html` | ゲーム本体（キャラと背景の画像も埋め込み済み） |
+| `drop/index.html` | ゲーム本体（約 70KB。画像は `drop/img/` を よむ） |
+| `drop/img/` | ゲームで つかう キャラ（白ふち付き・いたい顔）と 背景の 画像。`make_assets.py` が 作る。前は `index.html` に うめこんで いたが、ページが 約 880KB に なって スマホの 回線で よみこみが おわらず うごかない ことが あったので、べつファイルに した |
 | `drop/assets/` | キャラ（てるしのくん・ワニ・マングース・テレビ・女の子・サボテン。それぞれ `*-sad-original.png` がダメージ顔）と背景（海辺・学校・街）の元イラスト |
 | `drop/icon-*.png`, `drop/favicon-32.png`, `drop/manifest.webmanifest` | ホーム画面アイコン（iPhone 180・Android 192/512・まるく切りぬく Android 用の maskable-512）と タブのアイコン、ホーム画面に追加したときの 名前や色の設定 |
 | `drop/sw.js` | 以前の サービスワーカーを とりのぞく ための もの（ホーム画面アプリで ページが とちゅうまでしか よめなく なる 原因だった ので やめた）。スマホに のこった 古い ものが これに いれかわると、キャッシュを けして 登録解除する |
 | `drop/check.html` | しんだんページ。スマホで うまく ひらけない ときに ひらくと、ページが さいごまで とどいて いるか・プログラムの エラー などを 表示する（https://shirobuncho-bit.github.io/my-first-project/drop/check.html） |
 | `drop/tools/make_icons.py` | てるしのくんの絵を切りぬいて 海辺の背景に のせ、アイコンを作るスクリプト |
-| `drop/tools/make_assets.py` | キャラの一覧と、白ふち付きキャラ・背景を作って `index.html` に埋め込むスクリプト |
+| `drop/tools/make_assets.py` | キャラの一覧と、白ふち付きキャラ・背景の画像を `drop/img/` に作り、`index.html` に その ファイル名を 書きこむ スクリプト |
