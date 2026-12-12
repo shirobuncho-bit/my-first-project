@@ -4,7 +4,7 @@
 
 - キャラ 2 人（白ふちのシール風。画面下で VS で向かい合ってパタパタ動く・タイトル画面）
 - 背景（試合ごとにランダム）
-を WebP / JPEG にして drop/img/ に書き出し、index.html の /*ASSETS*/ ... /*/ASSETS*/ の間に
+を WebP / JPEG にして drop/img/ に書き出し、index.html の /*ASSETS*/ ... /*/ASSETS*/（キャラ）と /*BG*/ ... /*/BG*/（背景）の間に
 その ファイル名（?v=中身の ハッシュ。絵を かえると かわるので、スマホに 古い絵が のこらない）を 書きこむ。
 （前は 画像を index.html の中に うめこんで いたが、ページが 約 880KB に なり、スマホの 回線では
  よみこみが おわらず プログラムが うごかない ことが あったので、べつの ファイルに した）
@@ -103,10 +103,14 @@ for cid, name, file, hp, *hurt in CHARS:
         assets[cid + "-hurt"] = h
         extra = f",hurt:'{h}'"
     chars.append(f"{{id:'{cid}',name:'{name}',hp:{hp},img:'{assets[cid]}'{extra}}}")
-js = ("/*ASSETS*/const BGS=[" + ",".join(f"'{b}'" for b in bgs) + "];const BGC=[" + ",".join(f"'{c}'" for c in bgc) + "];const CHARS=[" + ",".join(chars) + "];/*/ASSETS*/")
+js = "/*ASSETS*/const CHARS=[" + ",".join(chars) + "];/*/ASSETS*/"
+# 背景は head の /*BG*/ に 書く（ページを かきはじめる まえに 背景と 帯の 色を きめるため）
+bg = ("/*BG*/var BGS=[" + ",".join(f"'{b}'" for b in bgs) + "],BGC=[" + ",".join(f"'{c}'" for c in bgc) + "];/*/BG*/")
 
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 html, n = re.subn(r"/\*ASSETS\*/.*?/\*/ASSETS\*/", lambda m: js, html, flags=re.S)
 assert n == 1, "marker not found"
+html, n = re.subn(r"/\*BG\*/.*?/\*/BG\*/", lambda m: bg, html, flags=re.S)
+assert n == 1, "BG marker not found"
 (ROOT / "index.html").write_text(html, encoding="utf-8")
 print(len(html), "bytes html;", sum(f.stat().st_size for f in IMG.glob("*")), "bytes in img/")

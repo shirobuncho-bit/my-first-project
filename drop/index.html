@@ -22,6 +22,17 @@ try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="てるしのくん">
 <meta name="theme-color" content="#5bc0eb">
+<script>
+/* 背景は ページを かきはじめる まえに きめる。iOS の Safari は 上と下の 帯の 色を ページを ひらいた ときに きめるので、
+   さいしょから 背景の 絵の 上の 色（BGC）に して おく（よみこみ画面・ページの 下地・theme-color） */
+/*BG*/var BGS=['img/bg-seaside.jpg?v=203db0a7','img/bg-school.jpg?v=375e04b8','img/bg-town.jpg?v=0724d9a5'],BGC=['#5cbfed','#f3eed2','#37a9e9'];/*/BG*/
+var bgNow=-1;try{var v=localStorage.getItem('koro-drop-bg');if(v!==null)bgNow=+v}catch(e){}
+function showBg(i){var d=document.documentElement,c=BGC[i];d.style.setProperty('--bgimg','url('+BGS[i]+')');
+  if(c){d.style.setProperty('--bgc',c);var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c)}}
+function pickBg(){var i=Math.random()*BGS.length|0;if(BGS.length>1&&i===bgNow)i=(i+1+(Math.random()*(BGS.length-1)|0))%BGS.length;
+  bgNow=i;try{localStorage.setItem('koro-drop-bg',String(i))}catch(e){}showBg(i)}
+pickBg();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
@@ -202,11 +213,11 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .trow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #rotate{display:none}
 @media (orientation:landscape) and (max-height:500px){
- #rotate{display:flex;position:fixed;inset:0;z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#4cb6e8;color:#1d1a14;font-weight:800;font-size:22px}
+ #rotate{display:flex;position:fixed;inset:0;z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bgc);color:#1d1a14;font-weight:800;font-size:22px}
  #rotate p{margin:0}#rotate b{color:#e83a6a}
  .rt-phone{width:44px;height:76px;border:5px solid #1d1a14;border-radius:10px;background:#fff8e6;animation:rtturn 1.6s ease-in-out infinite}
  @keyframes rtturn{0%,25%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}}
-#loading{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;background:#4cb6e8 radial-gradient(80% 60% at 50% 40%,rgba(255,248,230,.6),rgba(255,248,230,0) 70%);color:#1d1a14;font-weight:800;text-align:center;transition:opacity .4s}
+#loading{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;background:var(--bgc) radial-gradient(80% 60% at 50% 40%,rgba(255,248,230,.6),rgba(255,248,230,0) 70%);color:#1d1a14;font-weight:800;text-align:center;transition:opacity .4s}
 #loading.done{opacity:0;pointer-events:none}
 .ld-logo{line-height:1.15}.ld-logo span{display:inline-block;font-size:18px;color:#fff;background:#d93a2b;border:3px solid #1d1a14;border-radius:10px;padding:2px 12px;transform:rotate(-3deg)}
 .ld-logo b{display:block;margin-top:8px;font-size:clamp(24px,7.5vw,34px);color:#ffcc1a;-webkit-text-stroke:7px #1d1a14;paint-order:stroke fill;white-space:nowrap}
@@ -385,15 +396,8 @@ function seed(n){seedState=n|0}
 // ゲームの 時計：1/60びょう ずつ すすめる（tick）。リプレイの 操作は この ばんごうで きろく する
 const DT=1/60;let tick=0,gt=0,jobs=[],replay=null,rec=null,rpSpeed=1,chainT=[];
 function later(sec,fn){jobs.push({at:tick+Math.round(sec/DT),fn})}
-/*ASSETS*/const BGS=['img/bg-seaside.jpg?v=203db0a7','img/bg-school.jpg?v=375e04b8','img/bg-town.jpg?v=0724d9a5'];const BGC=['#5cbfed','#f3eed2','#37a9e9'];const CHARS=[{id:'teru',name:'てるしのくん',hp:4000,img:'img/teru.webp?v=2f0d7abb',hurt:'img/teru-hurt.webp?v=eccbdc05'},{id:'wani',name:'ワニ',hp:4000,img:'img/wani.webp?v=2ea4484f',hurt:'img/wani-hurt.webp?v=8e56d8c9'},{id:'mongoose',name:'マングース',hp:4000,img:'img/mongoose.webp?v=6af1e2a5',hurt:'img/mongoose-hurt.webp?v=d4632b2f'},{id:'tv',name:'テレビ',hp:4000,img:'img/tv.webp?v=494fe755',hurt:'img/tv-hurt.webp?v=3c930caa'},{id:'girl',name:'女の子',hp:4000,img:'img/girl.webp?v=268b7be1',hurt:'img/girl-hurt.webp?v=565ec0a3'},{id:'cactus',name:'サボテン',hp:4000,img:'img/cactus.webp?v=8bd81178',hurt:'img/cactus-hurt.webp?v=7b2efadc'}];/*/ASSETS*/
+/*ASSETS*/const CHARS=[{id:'teru',name:'てるしのくん',hp:4000,img:'img/teru.webp?v=2f0d7abb',hurt:'img/teru-hurt.webp?v=eccbdc05'},{id:'wani',name:'ワニ',hp:4000,img:'img/wani.webp?v=2ea4484f',hurt:'img/wani-hurt.webp?v=8e56d8c9'},{id:'mongoose',name:'マングース',hp:4000,img:'img/mongoose.webp?v=6af1e2a5',hurt:'img/mongoose-hurt.webp?v=d4632b2f'},{id:'tv',name:'テレビ',hp:4000,img:'img/tv.webp?v=494fe755',hurt:'img/tv-hurt.webp?v=3c930caa'},{id:'girl',name:'女の子',hp:4000,img:'img/girl.webp?v=268b7be1',hurt:'img/girl-hurt.webp?v=565ec0a3'},{id:'cactus',name:'サボテン',hp:4000,img:'img/cactus.webp?v=8bd81178',hurt:'img/cactus-hurt.webp?v=7b2efadc'}];/*/ASSETS*/
 // 背景：まえに 見せた 背景は つぎに つづけない（ページを ひらきなおしても おぼえておく）
-let bgNow=-1;try{const v=localStorage.getItem('koro-drop-bg');if(v!==null)bgNow=+v}catch(e){}
-function pickBg(){let i=Math.random()*BGS.length|0;if(BGS.length>1&&i===bgNow)i=(i+1+(Math.random()*(BGS.length-1)|0))%BGS.length;
-  bgNow=i;try{localStorage.setItem('koro-drop-bg',String(i))}catch(e){}showBg(i)}
-// 背景を だす。ホーム画面アプリの いちばん上の 帯（時刻や電池）は ページの 土台の 色に なるので、絵の 上の 色に そろえる
-function showBg(i){document.body.style.setProperty('--bgimg',`url(${BGS[i]})`);const c=BGC[i];
-  if(c){document.documentElement.style.setProperty('--bgc',c);document.querySelector('meta[name=theme-color]')?.setAttribute('content',c)}}
-pickBg();
 // 画像は べつファイル。さきに ぜんぶ よみこんでおく（いたい顔に クルッと かわるとき 白く ならないように）
 // ぜんぶ そろうまで「よみこみちゅう」を だす（20びょう たっても おわらなければ そのまま ひらく）
 const preload=[];{
