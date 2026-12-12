@@ -867,9 +867,16 @@ $('repBack').onclick=()=>{$('report').hidden=true;$('rank').hidden=false;$('repB
 const BK_HEAD='TERUSHINO-OMAJINAI-1:';
 function bkData(){return{app:'koro-drop',v:1,at:new Date().toISOString(),top5:top,total,replays:loadReplays(),medals:med,report:rep}}
 function bkText(){const j=JSON.stringify(bkData());return BK_HEAD+btoa(unescape(encodeURIComponent(j)))}
-function bkParse(t){t=String(t||'').trim();let j=t;
-  if(t.startsWith(BK_HEAD)){try{j=decodeURIComponent(escape(atob(t.slice(BK_HEAD.length).replace(/\s+/g,''))))}catch(e){return null}}
-  try{const o=JSON.parse(j);return o&&o.app==='koro-drop'?o:null}catch(e){return null}}
+// よみこみは ゆるめに：まえや うしろに ほかの もじが あっても、とちゅうに 空白・改行が はいっても、
+// 「-」や「:」が 全角や ちがう 記号に かわっても よめる ように する。よめない ときは その わけを かえす
+function bkParse(t){t=String(t||'').normalize('NFKC').trim();
+  if(!t)return{err:'empty'};
+  const m=t.match(/TERUSHINO\W{0,3}OMAJINAI\W{0,3}1\W{0,3}/i);
+  if(!m){try{const o=JSON.parse(t);if(o&&o.app==='koro-drop')return o}catch(e){}return{err:'nohead'}}
+  const raw=t.slice(m.index+m[0].length).replace(/[^A-Za-z0-9+/=]/g,''),len=raw.length;let b=raw.replace(/=+$/,'');
+  if(b.length%4===1)return{err:'cut',len};while(b.length%4)b+='=';
+  let j;try{j=decodeURIComponent(escape(atob(b)))}catch(e){return{err:'cut',len}}
+  try{const o=JSON.parse(j);return o&&o.app==='koro-drop'?o:{err:'bad',len}}catch(e){return{err:'cut',len}}}
 function bkSay(t){$('bkMsg').textContent=t}
 // よみこみ：いまの きろくと あわせる（おなじ おまじないを 2かい となえても ふえすぎない ように、かいすうは 大きいほう）
 function bkMerge(o){
@@ -891,15 +898,20 @@ function bkMerge(o){
   catch(e){bkSay('ほぞん できなかった…');return}
   bkSay('おまじない せいこう！ きろくが もどったよ');setTimeout(()=>location.reload(),1500);
 }
-function bkLoad(t){const o=bkParse(t);if(!o){bkSay('おまじないが ちがうみたい… コピーした もじを ぜんぶ はってね');return}bkMerge(o)}
+function bkLoad(t){const o=bkParse(t);
+  if(o.err==='empty'){bkSay('おまじないを はりつけてから おしてね');return}
+  if(o.err==='nohead'){bkSay('おまじないが みつからない… 「TERUSHINO-OMAJINAI-1:」から はじまる もじを はってね');return}
+  if(o.err){bkSay(`おまじないが とちゅうで きれて いるみたい（${o.len.toLocaleString()}もじ）。コピーした ときの もじの かずと くらべてみてね`);return}
+  bkMerge(o)}
 // コピーできたら ボタンを みどりに して「コピー したよ！」、すぐ下に つぎに する ことを だす
 function bkCopied(ok,msg){const b=$('bkCopy'),m=$('bkCopyMsg');clearTimeout(bkCopied.t);m.textContent=msg;m.classList.toggle('ng',!ok);
   if(!ok)return;b.classList.remove('done');void b.offsetWidth;b.classList.add('done');b.textContent='✓ コピー したよ！';
   [1047,1319,1568].forEach((f,i)=>tone(f,.12,'triangle',.12,i*.07));
   bkCopied.t=setTimeout(()=>{b.classList.remove('done');b.textContent='おまじないを コピー'},2500)}
-$('bkCopy').onclick=async()=>{const t=bkText(),ta=$('bkText'),ok='メモなどに はって とっておいてね';
+$('bkCopy').onclick=async()=>{const t=bkText(),ta=$('bkText'),ok=`メモなどに はって とっておいてね（${(t.length-BK_HEAD.length).toLocaleString()}もじ）`;
   try{await navigator.clipboard.writeText(t);bkCopied(true,ok);return}catch(e){}
-  ta.value=t;ta.focus();ta.select();try{if(document.execCommand('copy')){ta.value='';ta.blur();bkCopied(true,ok);return}}catch(e){}
+  ta.value=t;ta.readOnly=true;ta.focus();ta.select();try{ta.setSelectionRange(0,t.length)}catch(e){}
+  try{if(document.execCommand('copy')){ta.value='';ta.readOnly=false;ta.blur();bkCopied(true,ok);return}}catch(e){}ta.readOnly=false;
   bkCopied(false,'うまく コピー できなかった… 下の もじを ぜんぶ えらんで コピーしてね')};
 $('bkPaste').onclick=async()=>{let t=$('bkText').value;
   if(!t.trim()){try{t=await navigator.clipboard.readText();$('bkText').value=t}catch(e){}}
