@@ -305,6 +305,11 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .a2card h2{font-size:min(26px,7vw);white-space:nowrap}.a2card ol li::before{content:none}.a2card ol li{margin:6px 0}.a2card ol b{background:#ffd23f;border-radius:6px;padding:0 4px}
 .a2note{font-size:12.5px;margin-bottom:14px;opacity:.8}
 .bbtn{display:flex;gap:6px}
+#pauseBtn[hidden]{display:none}
+#pause{position:fixed;z-index:15;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+.pausecard .btns{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.pausecard .btns button{width:100%}
+.pausecard p{color:#7a6a50}
 #rpbar{display:flex;align-items:center;gap:6px}#rpbar[hidden]{display:none}
 #rpbar b{background:#e83a6a;color:#fff;border:2px solid #1d1a14;border-radius:99px;padding:3px 10px;font-size:13px;text-shadow:none;animation:rpblink 1.2s steps(1) infinite}
 @keyframes rpblink{50%{opacity:.55}}
@@ -458,6 +463,13 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
     </div>
     <div class="ov" id="count" hidden>3</div>
     <div class="ov" id="last" hidden></div>
+    <div class="ov" id="pause" hidden>
+      <div class="card pausecard">
+        <h2>いちじていし</h2>
+        <p>ひとやすみ ちゅう</p>
+        <div class="btns"><button class="go" id="resume">つづける</button><button class="sub" id="retry">やりなおす</button><button class="sub" id="quit">タイトルへ</button></div>
+      </div>
+    </div>
     <div class="ov" id="result" hidden>
       <div class="card">
         <h2 id="rtitle">かち！</h2>
@@ -478,7 +490,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
     </div>
   </div>
   <div id="fx"></div>
-  <div id="bottom"><span id="cbadge" class="off"><span class="n">2</span><span class="t">コンボ</span><span class="x">スコア ×1.2</span><span class="w"><i></i></span></span><span id="rpbar" hidden><b>リプレイ</b><button class="ghost" id="rpFast">×1</button><button class="ghost" id="rpStop">やめる</button></span><span class="bbtn"><button class="ghost" id="snd">おと：オン</button></span></div>
+  <div id="bottom"><span id="cbadge" class="off"><span class="n">2</span><span class="t">コンボ</span><span class="x">スコア ×1.2</span><span class="w"><i></i></span></span><span id="rpbar" hidden><b>リプレイ</b><button class="ghost" id="rpFast">×1</button><button class="ghost" id="rpStop">やめる</button></span><span class="bbtn"><button class="ghost" id="pauseBtn" hidden aria-label="いちじていし">Ⅱ ていし</button><button class="ghost" id="snd">おと：オン</button></span></div>
 </div>
 <script>
 {
@@ -751,6 +763,22 @@ function openMedals(from){medalFrom=from;showMedals();if(from==='title')$('title
 medalCount();
 
 
+/* ---------- いちじていし ---------- */
+let paused=false;
+function pauseGame(){if(state!=='play'||replay||paused)return;paused=true;pointerDown=false;activeId=null;chain=[];
+  $('pause').hidden=false;$('resume').focus({preventScroll:true})}
+function resumeGame(){if(!paused)return;paused=false;$('pause').hidden=true;prevT=performance.now()}
+// しあいを とちゅうで やめる（きろくには のこさない）
+function abortGame(){paused=false;$('pause').hidden=true;matchId++;jobs=[];calm(1);calm(2);chain=[];pointerDown=false;
+  document.body.classList.remove('fever','last');for(const id of['count','last'])$(id).hidden=true}
+$('pauseBtn').onclick=()=>paused?resumeGame():pauseGame();
+$('resume').onclick=resumeGame;
+$('retry').onclick=()=>{abortGame();start()};
+$('quit').onclick=()=>{abortGame();state='title';pickBg();$('title').hidden=false;$('start').focus()};
+// ほかの アプリに いったら とめておく。Esc でも とめる・つづける
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state==='play'&&!replay)paused?resumeGame():pauseGame()});
+
 /* ---------- プレイレポート ---------- */
 // この きのうが はいってからの しあいを くわしく きろくする（リプレイは かぞえない）
 const REP0=()=>({v:1,since:'',dg:0,sec:0,count:0,clears:0,hist:{},bombs:0,megas:0,ext:0,col:[0,0,0,0,0],ch:{},recent:[]});
@@ -968,7 +996,7 @@ function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*DPR
 // なぞるのは 1本の 指だけ。ほかの 指で ボムを タップしたら、ブロックが ずれるので なぞりかけは とりけす
 let activeId=null;
 cv.addEventListener('pointerdown',e=>{
-  if(state!=='play'||replay)return;e.preventDefault();ac?.resume?.();
+  if(state!=='play'||replay||paused)return;e.preventDefault();ac?.resume?.();
   const h=cellAt(...pos(e),false);if(!h)return;
   if(h.g.bomb){if(pointerDown){pointerDown=false;activeId=null;chain=[]}rec?.ev.push([tick,'b',h.x,h.y]);explode(h.x,h.y);return}
   if(pointerDown&&!e.isPrimary)return; // 2本めの 指は むし（isPrimary の 指は あたらしい タッチなので やりなおし）
@@ -1201,7 +1229,7 @@ function step(){
 }
 function frame(ts){
   const dt=Math.min(.05,Math.max(0,(ts-prevT)/1000));prevT=ts;now+=dt;
-  if(!(state==='play'&&sideways.matches)){ // スマホを よこに して いる あいだは とめる
+  if(!(state==='play'&&(sideways.matches||paused))){ // スマホを よこに して いる あいだと いちじていし ちゅうは とめる
     acc+=dt*(replay?rpSpeed:1);let n=0;while(acc>=DT&&n++<40){acc-=DT;step()}if(acc>=DT)acc=0}
   parts=parts.filter(p=>(p.x+=p.vx*DPR*.6,p.y+=p.vy*DPR*.6,p.vy+=.35,p.life-=dt*1.6)>0);
   pops=pops.filter(p=>(p.y-=dt*40*DPR,p.life-=dt*.9)>0);
@@ -1210,6 +1238,7 @@ function frame(ts){
 }
 let lastSec=99;
 function hud(){
+  {const show=state==='play'&&!replay;if($('pauseBtn').hidden===show)$('pauseBtn').hidden=!show}
   $('score').textContent=Math.round(dispScore).toLocaleString();
   const s=Math.ceil(timeLeft);$('time').textContent=s;$('time').classList.toggle('low',state==='play'&&s<=10);
   if(state==='play'&&s<=5&&s!==lastSec&&s>0){ // ラスト5びょう：大きな数字と 赤くひかる画面のふち
