@@ -275,7 +275,9 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .bkcard .bknote{font-size:12px;color:#7a6a50;line-height:1.5}
 .bkrow{display:flex;gap:8px;margin:8px 0}
 .bkrow .sub{flex:1;min-height:46px;font-size:14px;padding:0 8px;white-space:nowrap}
-#bkText{width:100%;box-sizing:border-box;border:2px solid #1d1a14;border-radius:12px;padding:8px;font:12px/1.4 ui-monospace,monospace;resize:none;background:#fff;color:#1d1a14;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:manipulation}
+#bkPaste{min-height:54px;font-size:15px;background:#ffd23f;white-space:normal;line-height:1.3;padding:6px 12px}
+#bkPaste span{display:inline-block;white-space:nowrap}
+#bkText{width:100%;box-sizing:border-box;border:2px dashed #1d1a14;min-height:56px;border-radius:12px;padding:8px;font:16px/1.4 ui-monospace,monospace;resize:none;background:#fff;color:#1d1a14;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:manipulation}
 #bkCopy{transition:background .2s,color .2s}
 #bkCopy.done{background:#4caf50;color:#fff;animation:bkpop .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes bkpop{0%{transform:scale(.85)}100%{transform:none}}
@@ -409,8 +411,9 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
     <p class="bkcmsg" id="bkCopyMsg" role="status" aria-live="polite"></p>
     <h3>おまじないを となえる</h3>
     <p class="bknote">いまの きろくと あわせるよ（きえない）</p>
-    <textarea id="bkText" rows="3" placeholder="おまじないを ここに はりつけ" spellcheck="false" autocomplete="off"></textarea>
-    <div class="bkrow"><button class="sub" id="bkPaste">となえる</button></div>
+    <div class="bkrow"><button class="sub" id="bkPaste"><span>📋 コピーした おまじないを</span> <span>となえる</span></button></div>
+    <p class="bknote">だめな ときは 下の わくに ペーストしてね</p>
+    <textarea id="bkText" rows="2" placeholder="ながおし → ペースト" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
     <p class="bkmsg" id="bkMsg" role="status" aria-live="polite"></p>
     <button class="go" id="bkBack">もどる</button>
   </div>
@@ -915,7 +918,10 @@ $('bkCopy').onclick=async()=>{const t=bkText(),ta=$('bkText'),ok=`メモなど�
   bkCopied(false,'うまく コピー できなかった… 下の もじを ぜんぶ えらんで コピーしてね')};
 $('bkPaste').onclick=async()=>{let t=$('bkText').value;
   if(!t.trim()){try{t=await navigator.clipboard.readText();$('bkText').value=t}catch(e){}}
-  if(!t.trim()){bkSay('おまじないを はりつけてから おしてね');return}bkLoad(t)};
+  if(!t.trim()){bkSay('コピーした もじが よめなかった… 下の わくを ながおしして「ペースト」してね');$('bkText').focus();return}bkLoad(t)};
+/* はりつけたら すぐ となえる */
+$('bkText').addEventListener('paste',()=>setTimeout(()=>{const t=$('bkText').value;if(t.trim()){$('bkText').blur();bkLoad(t)}},0));
+$('bkText').addEventListener('input',e=>{if(e.inputType==='insertFromPaste')return;const t=$('bkText').value;if(t.length>200&&/OMAJINAI/i.test(t)){$('bkText').blur();bkLoad(t)}});
 $('bkBtn').onclick=()=>{$('rank').hidden=true;$('backup').hidden=false;bkSay('');$('bkText').value='';clearTimeout(bkCopied.t);$('bkCopy').classList.remove('done');$('bkCopy').textContent='おまじないを コピー';$('bkCopyMsg').textContent='';$('bkBack').focus({preventScroll:true});$('backup').querySelector('.card').scrollTop=0};
 $('bkBack').onclick=()=>{$('backup').hidden=true;$('rank').hidden=false;$('bkBtn').focus()};
 
