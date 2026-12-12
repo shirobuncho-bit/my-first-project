@@ -512,7 +512,7 @@ function seed(n){seedState=n|0}
 // ゲームの 時計：1/60びょう ずつ すすめる（tick）。リプレイの 操作は この ばんごうで きろく する
 const DT=1/60;let tick=0,gt=0,jobs=[],replay=null,rec=null,rpSpeed=1,chainT=[];
 function later(sec,fn){jobs.push({at:tick+Math.round(sec/DT),fn})}
-/*ASSETS*/const CHARS=[{id:'teru',name:'てるしのくん',hp:4000,img:'img/teru.webp?v=2f0d7abb',hurt:'img/teru-hurt.webp?v=eccbdc05'},{id:'wani',name:'ワニ',hp:4000,img:'img/wani.webp?v=ef6c986a',hurt:'img/wani-hurt.webp?v=35693c58'},{id:'mongoose',name:'マングース',hp:4000,img:'img/mongoose.webp?v=6af1e2a5',hurt:'img/mongoose-hurt.webp?v=d4632b2f'},{id:'tv',name:'テレビ',hp:4000,img:'img/tv.webp?v=494fe755',hurt:'img/tv-hurt.webp?v=3c930caa'},{id:'girl',name:'女の子',hp:4000,img:'img/girl.webp?v=268b7be1',hurt:'img/girl-hurt.webp?v=565ec0a3'},{id:'cactus',name:'サボテン',hp:4000,img:'img/cactus.webp?v=8bd81178',hurt:'img/cactus-hurt.webp?v=7b2efadc'}];/*/ASSETS*/
+/*ASSETS*/const CHARS=[{id:'teru',name:'てるしのくん',hp:4000,img:'img/teru.webp?v=2f0d7abb',hurt:'img/teru-hurt.webp?v=eccbdc05'},{id:'wani',name:'ワニ',hp:4000,img:'img/wani.webp?v=ef6c986a',hurt:'img/wani-hurt.webp?v=35693c58'},{id:'mongoose',name:'マングース',hp:4000,img:'img/mongoose.webp?v=6af1e2a5',hurt:'img/mongoose-hurt.webp?v=d4632b2f'},{id:'tv',name:'テレビ',hp:4000,img:'img/tv.webp?v=494fe755',hurt:'img/tv-hurt.webp?v=3c930caa'},{id:'girl',name:'女の子',hp:4000,img:'img/girl.webp?v=df6a1743',hurt:'img/girl-hurt.webp?v=543deb3a'},{id:'cactus',name:'サボテン',hp:4000,img:'img/cactus.webp?v=597da64e',hurt:'img/cactus-hurt.webp?v=cd76a97a'}];/*/ASSETS*/
 // 背景：まえに 見せた 背景は つぎに つづけない（ページを ひらきなおしても おぼえておく）
 // 画像は べつファイル。さきに ぜんぶ よみこんでおく（いたい顔に クルッと かわるとき 白く ならないように）
 // ぜんぶ そろうまで「よみこみちゅう」を だす（20びょう たっても おわらなければ そのまま ひらく）
