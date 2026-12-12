@@ -65,7 +65,7 @@ body{position:fixed;inset:0;width:100%;overflow:hidden}
 #result .btns button{min-height:clamp(40px,6.6vh,54px);font-size:clamp(14px,2.4vh,18px);padding:0 14px}
 #result .btns .go{padding:0 24px}
 #result .link{margin-top:4px}
-.howcard,.rankcard,.medalcard,#result .card{touch-action:pan-y;overscroll-behavior:contain}
+.howcard,.rankcard,.medalcard,.bkcard,#result .card{touch-action:pan-y;overscroll-behavior:contain}
 #app{position:relative}
 #app{height:100%;display:flex;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));gap:8px}
 #hud{width:100%;max-width:520px;background:#fff8e6;color:#1d1a14;border:3px solid #1d1a14;box-shadow:0 4px 0 #1d1a14;border-radius:20px;padding:8px 14px 10px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:end}
@@ -238,6 +238,15 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #rmedal .next{color:#7a6a50;font-weight:500}
 #result .links{display:flex;justify-content:center;gap:clamp(6px,4vw,18px)}
 #result .links .link{white-space:nowrap;font-size:clamp(12px,3.6vw,14px)}
+/* きろくの ほぞん */
+.bkcard{max-height:100%;overflow:auto}
+.bkcard h3{font-size:18px;margin:16px 0 0;padding-top:12px;border-top:2px dashed #d8c9a8}
+.bkcard .bknote{font-size:12px;color:#7a6a50;line-height:1.5}
+.bkrow{display:flex;gap:8px;margin:8px 0}
+.bkrow .sub{flex:1;min-height:46px;font-size:14px;padding:0 8px;white-space:nowrap}
+#bkText{width:100%;box-sizing:border-box;border:2px solid #1d1a14;border-radius:12px;padding:8px;font:12px/1.4 ui-monospace,monospace;resize:none;background:#fff;color:#1d1a14;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:manipulation}
+.bkmsg{min-height:1.4em;font-weight:800;color:#e83a6a;font-size:14px}
+#rank .link{display:block;margin:6px auto 0}
 #rotate{display:none}
 @media (orientation:landscape) and (max-height:500px){
  #rotate{display:flex;position:fixed;inset:0;z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bgc);color:#1d1a14;font-weight:800;font-size:22px}
@@ -329,6 +338,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
     <ol id="rankList"></ol>
     <div class="total">これまでの るいけいスコア<b id="total">0</b></div>
     <button class="go" id="rankBack">もどる</button>
+    <button class="link" id="bkBtn">きおくの おまじない</button>
   </div>
 </section>
 <section id="medals" class="screen" hidden aria-label="メダル">
@@ -337,6 +347,19 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
     <p class="mnote"><b id="medalN">0</b>/ <span id="medalAll">0</span> こ あつめた</p>
     <ul id="medalList"></ul>
     <button class="go" id="medalBack">もどる</button>
+  </div>
+</section>
+<section id="backup" class="screen" hidden aria-label="きおくの おまじない">
+  <div class="card bkcard">
+    <h2>きおくの おまじない</h2>
+    <p class="bknote">ランキング・リプレイ・メダル・るいけいスコアを「おまじない」の もじに して とっておけるよ。メモなどに はって おけば、きろくが きえても、スマホを かえても、Safari と ホーム画面の アプリの あいだでも もどせる</p>
+    <div class="bkrow"><button class="sub" id="bkCopy">おまじないを コピー</button></div>
+    <h3>おまじないを となえる</h3>
+    <p class="bknote">いまの きろくと あわせるよ（きえない）</p>
+    <textarea id="bkText" rows="3" placeholder="おまじないを ここに はりつけ" spellcheck="false" autocomplete="off"></textarea>
+    <div class="bkrow"><button class="sub" id="bkPaste">となえる</button></div>
+    <p class="bkmsg" id="bkMsg" role="status" aria-live="polite"></p>
+    <button class="go" id="bkBack">もどる</button>
   </div>
 </section>
 <section id="a2hsHelp" class="screen" hidden aria-label="ホーム画面に ついか">
@@ -681,6 +704,41 @@ function showMedals(){
 let medalFrom='title';
 function openMedals(from){medalFrom=from;showMedals();if(from==='title')$('title').hidden=true;$('medals').hidden=false;$('medalBack').focus({preventScroll:true});$('medalList').parentNode.scrollTop=0}
 medalCount();
+
+/* ---------- きおくの おまじない（きろくを もじで 書き出し・よみこみ） ---------- */
+// おまじない：TERUSHINO-OMAJINAI-1: の あとに JSON を base64 に したもの
+const BK_HEAD='TERUSHINO-OMAJINAI-1:';
+function bkData(){return{app:'koro-drop',v:1,at:new Date().toISOString(),top5:top,total,replays:loadReplays(),medals:med}}
+function bkText(){const j=JSON.stringify(bkData());return BK_HEAD+btoa(unescape(encodeURIComponent(j)))}
+function bkParse(t){t=String(t||'').trim();let j=t;
+  if(t.startsWith(BK_HEAD)){try{j=decodeURIComponent(escape(atob(t.slice(BK_HEAD.length).replace(/\s+/g,''))))}catch(e){return null}}
+  try{const o=JSON.parse(j);return o&&o.app==='koro-drop'?o:null}catch(e){return null}}
+function bkSay(t){$('bkMsg').textContent=t}
+// よみこみ：いまの きろくと あわせる（おなじ おまじないを 2かい となえても ふえすぎない ように、かいすうは 大きいほう）
+function bkMerge(o){
+  const rows=[...top,...(Array.isArray(o.top5)?o.top5:[])].filter(r=>r&&typeof r.s==='number');
+  const seen=new Set(),uniq=[];for(const r of rows){const k=r.rid||`${r.s}|${r.d}|${r.id}`;if(seen.has(k))continue;seen.add(k);uniq.push(r)}
+  uniq.sort((a,b)=>b.s-a.s);const nt=uniq.slice(0,5);
+  const rp={...loadReplays(),...(o.replays&&typeof o.replays==='object'?o.replays:{})},keep=new Set(nt.map(r=>r.rid).filter(Boolean));
+  for(const k of Object.keys(rp))if(!keep.has(k))delete rp[k];
+  const m=o.medals&&typeof o.medals==='object'?o.medals:{};
+  const nm={got:{...(m.got||{}),...med.got},n:Math.max(med.n,+m.n||0),k:Math.max(med.k,+m.k||0),dn:Math.max(med.dn,+m.dn||0),day:med.day||m.day||'',ch:{...(m.ch||{}),...med.ch}};
+  const ntot=Math.max(total,+o.total||0);
+  try{localStorage.setItem('koro-drop-top5',JSON.stringify(nt));localStorage.setItem('koro-drop-best',nt[0]?.s||0);
+    localStorage.setItem('koro-drop-replays',JSON.stringify(rp));localStorage.setItem('koro-drop-medals',JSON.stringify(nm));localStorage.setItem('koro-drop-total',ntot)}
+  catch(e){bkSay('ほぞん できなかった…');return}
+  bkSay('おまじない せいこう！ きろくが もどったよ');setTimeout(()=>location.reload(),1500);
+}
+function bkLoad(t){const o=bkParse(t);if(!o){bkSay('おまじないが ちがうみたい… コピーした もじを ぜんぶ はってね');return}bkMerge(o)}
+$('bkCopy').onclick=async()=>{const t=bkText(),ta=$('bkText');
+  try{await navigator.clipboard.writeText(t);bkSay('コピー したよ！ メモなどに はって とっておいてね');return}catch(e){}
+  ta.value=t;ta.focus();ta.select();try{if(document.execCommand('copy')){bkSay('コピー したよ！ メモなどに はって とっておいてね');return}}catch(e){}
+  bkSay('下の もじを ぜんぶ えらんで コピーしてね')};
+$('bkPaste').onclick=async()=>{let t=$('bkText').value;
+  if(!t.trim()){try{t=await navigator.clipboard.readText();$('bkText').value=t}catch(e){}}
+  if(!t.trim()){bkSay('おまじないを はりつけてから おしてね');return}bkLoad(t)};
+$('bkBtn').onclick=()=>{$('rank').hidden=true;$('backup').hidden=false;bkSay('');$('bkText').value='';$('bkBack').focus({preventScroll:true});$('backup').querySelector('.card').scrollTop=0};
+$('bkBack').onclick=()=>{$('backup').hidden=true;$('rank').hidden=false;$('bkBtn').focus()};
 
 /* ---------- sound ---------- */
 let ac=null,soundOn=true;
@@ -1144,7 +1202,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=D
 addEventListener('pageshow',e=>{if(e.persisted&&state==='title'&&!$('title').hidden)pickBg()});
 $('toTitle').onclick=()=>{$('result').hidden=true;state='title';endReplay();pickBg();$('title').hidden=false;$('start').focus()};
 document.addEventListener('touchmove',e=>{
-  const sc=e.target.closest&&e.target.closest('.howcard,.rankcard,.medalcard,#result .card');
+  const sc=e.target.closest&&e.target.closest('.howcard,.rankcard,.medalcard,.bkcard,#result .card');
   if(!sc||sc.scrollHeight<=sc.clientHeight)e.preventDefault();
 },{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault()); // iOS のピンチズーム
