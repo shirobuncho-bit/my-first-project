@@ -10,7 +10,7 @@
  よみこみが おわらず プログラムが うごかない ことが あったので、べつの ファイルに した）
 """
 import hashlib, io, pathlib, re
-from PIL import Image, ImageFilter
+from PIL import Image, ImageEnhance, ImageFilter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = ROOT / "assets"
@@ -75,6 +75,31 @@ CHARS = [
     ("cactus", "サボテン", "cactus-original.png", 4000, "cactus-sad-original.png"),
 ]
 
+# 絵が くらく 見える キャラは 明るさを 上げる（1.0 が そのまま。白い ふちは かわらない）
+BRIGHT = {"wani": 1.15}
+# 1まいの 絵だけ 色味が ちがう ときは 赤・緑・青を べつべつに かける（ふつうの顔を いたい顔の 緑に そろえる）
+TINT = {"wani-original.png": (73 / 80, 119 / 108, 65 / 66)}
+
+
+def tint(im, file):
+    k = TINT.get(file)
+    if not k:
+        return im
+    r, g, b, a = im.split()
+    r, g, b = (ch.point(lambda v, m=m: min(255, round(v * m))) for ch, m in zip((r, g, b), k))
+    return Image.merge("RGBA", (r, g, b, a))
+
+
+def bright(im, cid):
+    k = BRIGHT.get(cid, 1.0)
+    if k == 1.0:
+        return im
+    a = im.getchannel("A")
+    im = ImageEnhance.Brightness(im.convert("RGB")).enhance(k).convert("RGBA")
+    im.putalpha(a)
+    return im
+
+
 # 背景もファイルを assets/ に入れて 1 行たすと、試合ごとのランダムに入る
 BGS = ["bg-seaside-original.png", "bg-school-original.png", "bg-town-original.png"]
 
@@ -95,11 +120,11 @@ def top_color(path):
 bgc = [top_color(A / f) for f in BGS]
 chars = []
 for cid, name, file, hp, *hurt in CHARS:
-    im = Image.open(A / file).convert("RGBA")
+    im = bright(tint(Image.open(A / file).convert("RGBA"), file), cid)
     assets[cid] = uri(sticker(im, 300), 320, cid)
     extra = ""
     if hurt:
-        h = uri(sticker(Image.open(A / hurt[0]).convert("RGBA"), 300), 320, cid + "-hurt")
+        h = uri(sticker(bright(Image.open(A / hurt[0]).convert("RGBA"), cid), 300), 320, cid + "-hurt")
         assets[cid + "-hurt"] = h
         extra = f",hurt:'{h}'"
     chars.append(f"{{id:'{cid}',name:'{name}',hp:{hp},img:'{assets[cid]}'{extra}}}")
