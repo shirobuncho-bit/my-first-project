@@ -162,6 +162,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
 .pick button{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;color:#1d1a14;border:2px solid #1d1a14;border-radius:18px;padding:8px 2px;min-height:0;font-size:13px;line-height:1.2;box-shadow:0 4px 0 #1d1a14}
 .pick button:hover{background:#ffe7ef}
+.selback{margin-top:10px;min-width:120px;font-size:15px}
 /* キャラ名は 折り返さない（てるしのくん も 1 行に） */
 .pick .nm{white-space:nowrap;font-size:min(13px,3.3vw);letter-spacing:-.02em}
 #hp>span{white-space:nowrap}
@@ -331,6 +332,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
         <h2>キャラを えらんでね</h2>
         <p>あいては ほかのキャラから ランダム</p>
         <div class="pick" id="pick"></div>
+        <button class="ghost selback" id="selBack">もどる</button>
       </div>
     </div>
     <div class="ov" id="count" hidden>3</div>
@@ -865,7 +867,9 @@ function hud(){
 
 /* ---------- flow ---------- */
 function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}ac?.resume?.()}
-function choose(){audio();$('title').hidden=$('result').hidden=true;$('select').hidden=false;$('pick').querySelector('button')?.focus()}
+// キャラえらびに きた ところ（タイトル か けっか）を おぼえて、「もどる」で そこへ かえる
+let chooseFrom='title';
+function choose(from){chooseFrom=from;audio();$('title').hidden=$('result').hidden=true;$('select').hidden=false;$('pick').querySelector('button')?.focus()}
 $('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;me=CHARS[+b.dataset.i];$('select').hidden=true;start()};
 function start(){
   audio();$('title').hidden=$('result').hidden=$('select').hidden=true;
@@ -910,7 +914,8 @@ function finish(){
   },1300);
 }
 let matchId=0;
-$('start').onclick=choose;$('again').onclick=start;$('rechoose').onclick=choose;
+$('start').onclick=()=>choose('title');$('again').onclick=start;$('rechoose').onclick=()=>choose('result');
+$('selBack').onclick=()=>{$('select').hidden=true;if(chooseFrom==='result'){$('result').hidden=false;$('rechoose').focus()}else{$('title').hidden=false;$('start').focus()}};
 const sndLabel=()=>{for(const id of['snd','snd2'])$(id).textContent='おと：'+(soundOn?'オン':'オフ')};sndLabel();
 $('snd').onclick=$('snd2').onclick=()=>{soundOn=!soundOn;sndLabel();try{localStorage.setItem('koro-drop-snd',soundOn?'1':'0')}catch(e){}};
 $('rankBtn').onclick=()=>openRank('title');$('rankBtn2').onclick=()=>openRank('result');
