@@ -1,9 +1,10 @@
-// ホーム画面に追加（インストール）できるように するための サービスワーカー。
-// いつも ネットの さいしんばんを つかい、つながらない ときだけ まえに よんだ ものを だす。
-const C='teru-v1';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon-192.png'])).catch(()=>{}))});
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
-  e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})));
-});
+// 以前の サービスワーカーを とりのぞく ための もの（もう つかって いない）。
+// スマホに のこって いる 古い サービスワーカーが これに いれかわると、
+// キャッシュを ぜんぶ けして じぶんを 登録解除し、ひらいて いる 画面を よみなおす。
+// （fetch は いっさい さわらない）
+self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  try{for(const k of await caches.keys())await caches.delete(k)}catch(err){}
+  await self.registration.unregister();
+  for(const c of await self.clients.matchAll({type:'window'}))try{c.navigate(c.url)}catch(err){}
+})()));
