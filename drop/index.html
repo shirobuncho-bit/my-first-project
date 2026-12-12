@@ -11,9 +11,23 @@
 <meta name="twitter:card" content="summary">
 <meta name="claude:search" content="「なぞって消すてるしのくんのゲーム」は、キャラクターと同じ太い黒線とベタぬりで描かれた、顔つきのテレビ・おひさま・サボテン・しずく・マングースのブロックを指やマウスでなぞって3つ以上つなげて消す、60秒の対戦パズルゲーム。最初に自分のキャラを選ぶと相手がランダムで決まり、消すたびに自分のキャラが攻撃して相手の体力を減らす。倒すと次の相手が出てきて、時間切れまでに何体倒せるかを競う。海辺の港町・学校のろうか・街の交差点から試合ごとにランダムで選ばれる背景に、白ふちのシール風キャラがVSで向かい合ってパタパタ動く、つなげて消す系のパズル対戦。">
 <script>
-/* ページが とちゅうまでしか よみこめず プログラムが うごかなかったら、1回だけ よみなおす */
-addEventListener('load',()=>{try{if(window.__teruOk){sessionStorage.removeItem('teru-retry');return}
-  if(!sessionStorage.getItem('teru-retry')){sessionStorage.setItem('teru-retry','1');location.reload()}}catch(e){}});
+/* ページが とちゅうまでしか よみこめず プログラムが うごかなかったら、
+   うらで うごく しくみ（サービスワーカー）を いったん とめてから よみなおす（2回まで）。
+   それでも だめなら、なにが おきたかを 画面に だす */
+(()=>{const errs=[];addEventListener('error',e=>{errs.push((e.message||'error')+(e.lineno?' @'+e.lineno+':'+e.colno:''))});
+addEventListener('load',()=>{let n=0;try{n=+(sessionStorage.getItem('teru-retry')||0)}catch(e){}
+  if(window.__teruOk){try{sessionStorage.removeItem('teru-retry')}catch(e){}return}
+  if(n<2){try{sessionStorage.setItem('teru-retry',n+1)}catch(e){}
+    const go=()=>location.reload();
+    if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)
+      navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))).then(()=>caches&&caches.keys?caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))):0).then(go,go);
+    else go();return}
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#fff8e6;color:#1d1a14;border:3px solid #1d1a14;border-radius:16px;padding:12px;font:13px/1.5 sans-serif;word-break:break-all';
+  d.innerHTML='<b>うまく よみこめませんでした</b><br>アプリを とじて、もういちど ひらいてみてね<br><small></small><br><button style="margin-top:8px;font:inherit;font-weight:bold;padding:6px 14px;border-radius:99px;border:2px solid #1d1a14;background:#ffd23f">よみなおす</button>';
+  d.querySelector('small').textContent='[ '+(errs.join(' / ')||'エラーなし（とちゅうまで しか とどいて いない かも）')+' / '+document.documentElement.outerHTML.length+' ]';
+  d.querySelector('button').onclick=()=>{try{sessionStorage.removeItem('teru-retry')}catch(e){}location.reload()};
+  document.body.append(d)})})();
 </script>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
