@@ -78,7 +78,11 @@ CHARS = [
 # 絵が くらく 見える キャラは 明るさを 上げる（1.0 が そのまま。白い ふちは かわらない）
 BRIGHT = {"wani": 1.15, "girl": 1.12, "cactus": 1.12}
 # 1まいの 絵だけ 色味が ちがう ときは 赤・緑・青を べつべつに かける（ふつうの顔を いたい顔の 緑に そろえる）
-TINT = {"wani-original.png": (73 / 80, 119 / 108, 65 / 66)}
+TINT = {
+    "wani-original.png": (73 / 80, 119 / 108, 65 / 66),
+    # サボテンの いたい顔を ふつうの顔の 緑と 砂に そろえる（2色で いちばん あう かけ算）
+    "cactus-sad-original.png": (1.11, 1.044, 1.528),
+}
 
 
 def tint(im, file):
@@ -124,7 +128,7 @@ for cid, name, file, hp, *hurt in CHARS:
     assets[cid] = uri(sticker(im, 300), 320, cid)
     extra = ""
     if hurt:
-        h = uri(sticker(bright(Image.open(A / hurt[0]).convert("RGBA"), cid), 300), 320, cid + "-hurt")
+        h = uri(sticker(bright(tint(Image.open(A / hurt[0]).convert("RGBA"), hurt[0]), cid), 300), 320, cid + "-hurt")
         assets[cid + "-hurt"] = h
         extra = f",hurt:'{h}'"
     chars.append(f"{{id:'{cid}',name:'{name}',hp:{hp},img:'{assets[cid]}'{extra}}}")
