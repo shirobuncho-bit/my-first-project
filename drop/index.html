@@ -10,6 +10,11 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <meta name="claude:search" content="「なぞって消すてるしのくんのゲーム」は、キャラクターと同じ太い黒線とベタぬりで描かれた、顔つきのテレビ・おひさま・サボテン・しずく・マングースのブロックを指やマウスでなぞって3つ以上つなげて消す、60秒の対戦パズルゲーム。最初に自分のキャラを選ぶと相手がランダムで決まり、消すたびに自分のキャラが攻撃して相手の体力を減らす。倒すと次の相手が出てきて、時間切れまでに何体倒せるかを競う。海辺の港町・学校のろうか・街の交差点から試合ごとにランダムで選ばれる背景に、白ふちのシール風キャラがVSで向かい合ってパタパタ動く、つなげて消す系のパズル対戦。">
+<script>
+/* 以前の サービスワーカー（ホーム画面アプリで ページが とちゅうまでしか よめない 原因）を とりのぞく */
+try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=>{for(const r of rs)r.unregister()}).catch(()=>{});
+  window.caches&&caches.keys().then(ks=>{for(const k of ks)caches.delete(k)}).catch(()=>{})}catch(e){}
+</script>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -870,7 +875,6 @@ $('rankBack').onclick=()=>{$('rank').hidden=true;if(rankFrom==='title'){$('title
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const touch=matchMedia('(pointer: coarse)').matches;
   const show=()=>{btn.hidden=standalone||framed||!(ask||touch)};
-  if(location.protocol.startsWith('http')&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;show()});
   addEventListener('appinstalled',()=>{ask=null;btn.hidden=true});
   show();
