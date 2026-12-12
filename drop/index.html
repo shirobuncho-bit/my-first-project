@@ -65,7 +65,7 @@ body{position:fixed;inset:0;width:100%;overflow:hidden}
 #result .btns button{min-height:clamp(40px,6.6vh,54px);font-size:clamp(14px,2.4vh,18px);padding:0 14px}
 #result .btns .go{padding:0 24px}
 #result .link{margin-top:4px}
-.howcard,.rankcard,#result .card{touch-action:pan-y;overscroll-behavior:contain}
+.howcard,.rankcard,.medalcard,#result .card{touch-action:pan-y;overscroll-behavior:contain}
 #app{position:relative}
 #app{height:100%;display:flex;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));gap:8px}
 #hud{width:100%;max-width:520px;background:#fff8e6;color:#1d1a14;border:3px solid #1d1a14;box-shadow:0 4px 0 #1d1a14;border-radius:20px;padding:8px 14px 10px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:end}
@@ -207,10 +207,37 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .pup .stick{margin-top:-8%}
 #demo{width:min(300px,80vw);height:clamp(44px,9vh,64px);flex:none}
 .menu{display:flex;flex-direction:column;gap:10px;width:min(300px,80vw)}
+.mrow{display:flex;gap:8px}.mrow .sub{flex:1;padding:0 8px;white-space:nowrap}#medalBtn b{font-variant-numeric:tabular-nums}
 .menu .go{font-size:24px;min-height:clamp(48px,8.5vh,60px)}
 .hs{margin:0;font-weight:800;color:#1d1a14;background:#fff8e6;border:2px solid #1d1a14;border-radius:99px;padding:2px 14px;font-size:14px}
 .tsnd{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
 .trow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+/* メダル */
+.medalcard{max-height:100%;overflow:auto}
+.medalcard .mnote{font-weight:800}
+.medalcard .mnote b{font-family:"Lilita One",sans-serif;font-size:24px;color:#e83a6a;font-weight:400;margin:0 2px}
+#medalList{list-style:none;padding:0;margin:10px 0 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#medalList li{text-align:center;background:#fff;border:2px solid #1d1a14;border-radius:14px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:3px}
+#medalList li::before{content:none}
+#medalList li.no{background:#fffdf6;border-style:dashed;color:#9a8c72}
+#medalList .mn{font-size:12px;font-weight:800;line-height:1.2}
+#medalList .mc{font-size:10px;line-height:1.25;color:#7a6a50}
+#medalList .mp{font-size:10px;font-weight:800;color:#e83a6a}
+.md{--m1:#f0b27a;--m2:#b0683a;width:52px;height:52px;flex:none;border-radius:50%;border:3px solid #1d1a14;background:radial-gradient(circle at 35% 30%,#fff 0 8%,var(--m1) 30%,var(--m2));display:grid;place-items:center;box-shadow:0 3px 0 #1d1a14;font-family:"Lilita One","M PLUS Rounded 1c",sans-serif;font-size:15px;color:#fff;-webkit-text-stroke:3px #1d1a14;paint-order:stroke;letter-spacing:.02em;overflow:hidden;position:relative}
+.md.t2{--m1:#f4f6f8;--m2:#9aa3ad}.md.t3{--m1:#ffe680;--m2:#d9a400}
+.md .face{width:100%;height:100%;border-radius:50%;overflow:hidden;display:block;background:#fff}
+.md .face img{width:100%;height:100%;object-fit:cover;object-position:50% 6%;display:block;scale:1.25;transform-origin:50% 0}
+.no .md{filter:grayscale(1);opacity:.35;box-shadow:none}
+#rmedal{margin:2px 0 4px;font-size:clamp(11px,2.1vh,14px);font-weight:800}
+#rmedal .got{color:#e83a6a}
+#rmedal .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;margin-top:3px}
+#rmedal .chip{display:inline-flex;align-items:center;gap:5px}
+#rmedal .md{width:32px;height:32px;border-width:2px;font-size:9px;letter-spacing:0;-webkit-text-stroke:2px #1d1a14;box-shadow:0 2px 0 #1d1a14}
+#rmedal .md.pop{animation:mpop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes mpop{from{transform:scale(0) rotate(-40deg)}}
+#rmedal .next{color:#7a6a50;font-weight:500}
+#result .links{display:flex;justify-content:center;gap:clamp(6px,4vw,18px)}
+#result .links .link{white-space:nowrap;font-size:clamp(12px,3.6vw,14px)}
 #rotate{display:none}
 @media (orientation:landscape) and (max-height:500px){
  #rotate{display:flex;position:fixed;inset:0;z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bgc);color:#1d1a14;font-weight:800;font-size:22px}
@@ -253,10 +280,10 @@ button.hs{cursor:pointer;min-height:36px}
 #rankList .no{font-family:"Lilita One",sans-serif;font-size:24px;text-align:center}
 #rankList li:nth-child(1) .no{color:#d9a400}#rankList li:nth-child(2) .no{color:#8a8a8a}#rankList li:nth-child(3) .no{color:#b0683a}
 #rankList .face{width:52px;height:52px;border-radius:14px;border:2px solid #1d1a14;background:#fff;overflow:hidden;display:block}
-#rankList .face img{width:100%;height:100%;object-fit:cover;object-position:50% 6%;display:block;scale:1.25;transform-origin:50% 0}
+#rankList .face img,.md .face img{width:100%;height:100%;object-fit:cover;object-position:50% 6%;display:block;scale:1.25;transform-origin:50% 0}
 /* ワニは からだが よこに ながいので 顔（あたま）に ぐっと よせる */
-#rankList .face[data-id=wani] img{scale:1.8;transform-origin:24% 20%}
-#rankList .face[data-id=mongoose] img{scale:1.8;transform-origin:30% 8%}
+#rankList .face[data-id=wani] img,.md .face[data-id=wani] img{scale:1.8;transform-origin:24% 20%}
+#rankList .face[data-id=mongoose] img,.md .face[data-id=mongoose] img{scale:1.8;transform-origin:30% 8%}
 #rankList li:not(.empty) .face:empty{background:#f1e8d4}
 #rankList .sc{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
 #rankList .who{font-size:12px;color:#7a6a50;text-align:right;line-height:1.3}
@@ -290,7 +317,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
   <canvas id="demo" aria-hidden="true"></canvas>
   <div class="menu">
     <button class="go" id="start">スタート</button>
-    <button class="sub" id="howBtn">あそびかた</button>
+    <div class="mrow"><button class="sub" id="howBtn">あそびかた</button><button class="sub" id="medalBtn">メダル <b id="medal0">0</b></button></div>
   </div>
   <button class="hs" id="rankBtn">ランキング　ハイスコア <b id="best0">0</b></button>
   <div class="trow"><button class="ghost" id="snd2">おと：オン</button><button class="ghost" id="a2hs" hidden>ホーム画面に ついか</button></div>
@@ -302,6 +329,14 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
     <ol id="rankList"></ol>
     <div class="total">これまでの るいけいスコア<b id="total">0</b></div>
     <button class="go" id="rankBack">もどる</button>
+  </div>
+</section>
+<section id="medals" class="screen" hidden aria-label="メダル">
+  <div class="card medalcard">
+    <h2>メダル</h2>
+    <p class="mnote"><b id="medalN">0</b>/ <span id="medalAll">0</span> こ あつめた</p>
+    <ul id="medalList"></ul>
+    <button class="go" id="medalBack">もどる</button>
   </div>
 </section>
 <section id="a2hsHelp" class="screen" hidden aria-label="ホーム画面に ついか">
@@ -362,6 +397,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
         <div class="big" id="rscore">0</div>
         <div class="rank" id="rrank">C</div>
         <p id="rbest"></p>
+        <div id="rmedal"></div>
         <div class="stats">
           <div>最大チェーン<b id="rchain">0</b></div>
           <div>最大コンボ<b id="rcombo">0</b></div>
@@ -369,7 +405,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
           <div>フィーバー<b id="rfever">0</b></div>
         </div>
         <div class="btns"><button class="go" id="again">もういちど</button><button class="sub" id="rechoose">キャラをえらぶ</button><button class="sub" id="toTitle">タイトルへ</button></div>
-        <button class="link" id="rankBtn2">ランキングを見る</button>
+        <div class="links"><button class="link" id="rankBtn2">ランキングを見る</button><button class="link" id="medalBtn2">メダルを見る</button></div>
       </div>
     </div>
   </div>
@@ -521,7 +557,7 @@ const demo=$('demo'),dctx=demo.getContext('2d');
 let W=0,H=0,S=0,OX=0,OY=0,DPR=1;
 let grid=[],chain=[],parts=[],pops=[];
 let state='title',score=0,dispScore=0,timeLeft=GAME_T,combo=0,lastClear=-9,fever=0,feverT=0,now=0;
-let st={chain:0,combo:0,count:0,fever:0},pointerDown=false,shake=0;
+let st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0},pointerDown=false,shake=0;
 // ランキング（この端末の 5いまで）。むかしの「ハイスコア」1けんも ひきつぐ
 let top=[];
 try{top=JSON.parse(localStorage.getItem('koro-drop-top5')||'null')||[];if(!Array.isArray(top))top=[]}catch(e){top=[]}
@@ -561,6 +597,90 @@ function showRank(){
 }
 let rankFrom='title';
 function openRank(from){rankFrom=from;showRank();if(from==='title')$('title').hidden=true;$('rank').hidden=false;$('rankBack').focus()}
+
+/* ---------- メダル（ミッション） ---------- */
+// f: 1しあいの けっか g で とれるか。p: あそんだ かいすう など つみかさねの メダルの [いま, めあて]
+const MEDALS=[
+  {id:'play1',t:1,ic:'1',name:'はじめの いっぽ',cond:'1かい あそぶ',f:g=>true},
+  {id:'ko1',t:1,ic:'K.O.',name:'はじめての K.O.',cond:'あいてを たおす',f:g=>g.kos>=1},
+  {id:'ko5',t:1,ic:'5',name:'5にん ぬき',cond:'1かいで 5にん たおす',f:g=>g.kos>=5},
+  {id:'ko10',t:2,ic:'10',name:'10にん ぬき',cond:'1かいで 10にん たおす',f:g=>g.kos>=10},
+  {id:'ko15',t:3,ic:'15',name:'15にん ぬき',cond:'1かいで 15にん たおす',f:g=>g.kos>=15},
+  {id:'ko20',t:3,ic:'20',name:'20にん ぬき',cond:'1かいで 20にん たおす',f:g=>g.kos>=20},
+  {id:'sA',t:1,ic:'A',name:'ランク A',cond:'25,000てん とる',f:g=>g.score>=25000},
+  {id:'sS',t:2,ic:'S',name:'ランク S',cond:'50,000てん とる',f:g=>g.score>=50000},
+  {id:'s15',t:2,ic:'15万',name:'15まんてん',cond:'150,000てん とる',f:g=>g.score>=15e4},
+  {id:'s30',t:3,ic:'30万',name:'30まんてん',cond:'300,000てん とる',f:g=>g.score>=3e5},
+  {id:'ch6',t:1,ic:'6',name:'+1びょう',cond:'6こ つないで 消す',f:g=>g.chain>=6},
+  {id:'ch7',t:1,ic:'7',name:'ボム できた',cond:'7こ つないで ボムを だす',f:g=>g.chain>=7},
+  {id:'ch10',t:2,ic:'10',name:'メガボム できた',cond:'10こ つないで メガボムを だす',f:g=>g.chain>=10},
+  {id:'ch13',t:3,ic:'13',name:'ながーい チェーン',cond:'13こ つないで 消す',f:g=>g.chain>=13},
+  {id:'cb5',t:1,ic:'5',name:'5コンボ',cond:'5コンボ する',f:g=>g.combo>=5},
+  {id:'cb15',t:2,ic:'15',name:'15コンボ',cond:'15コンボ する',f:g=>g.combo>=15},
+  {id:'cb30',t:3,ic:'30',name:'30コンボ',cond:'30コンボ する',f:g=>g.combo>=30},
+  {id:'fv1',t:1,ic:'FEVER',name:'フィーバー',cond:'フィーバーに する',f:g=>g.fever>=1},
+  {id:'fv3',t:3,ic:'×3',name:'フィーバー 3かい',cond:'1かいで フィーバー 3かい',f:g=>g.fever>=3},
+  {id:'bm1',t:1,ic:'ボム',name:'ドカン！',cond:'ボムを タップする',f:g=>g.bomb>=1},
+  {id:'mg1',t:2,ic:'メガ',name:'ドッカーン！',cond:'メガボムを タップする',f:g=>g.mega>=1},
+  {id:'bm5',t:3,ic:'×5',name:'ボム 5れんぱつ',cond:'1かいで ボムを 5かい つかう',f:g=>g.bomb>=5},
+  {id:'cnt400',t:2,ic:'400',name:'400こ 消し',cond:'1かいで 400こ 消す',f:g=>g.count>=400},
+  {id:'n10',t:1,ic:'10',name:'10かい あそんだ',cond:'ぜんぶで 10かい あそぶ',p:m=>[m.n,10]},
+  {id:'n30',t:2,ic:'30',name:'30かい あそんだ',cond:'ぜんぶで 30かい あそぶ',p:m=>[m.n,30]},
+  {id:'n100',t:3,ic:'100',name:'100かい あそんだ',cond:'ぜんぶで 100かい あそぶ',p:m=>[m.n,100]},
+  {id:'tk100',t:2,ic:'100',name:'100にん たおした',cond:'ぜんぶで 100にん たおす',p:m=>[m.k,100]},
+  {id:'tk500',t:3,ic:'500',name:'500にん たおした',cond:'ぜんぶで 500にん たおす',p:m=>[m.k,500]},
+  {id:'d3',t:1,ic:'3日',name:'3にち あそんだ',cond:'3にち あそぶ',p:m=>[m.dn,3]},
+  {id:'d7',t:2,ic:'7日',name:'7にち あそんだ',cond:'7にち あそぶ',p:m=>[m.dn,7]},
+  {id:'all',t:2,ic:'ALL',name:'みんなと なかよし',cond:'ぜんぶの キャラで あそぶ',p:m=>[CHARS.filter(c=>m.ch[c.id]).length,CHARS.length]},
+  ...CHARS.map(c=>({id:'c_'+c.id,t:2,ch:c,name:c.name+' マスター',cond:c.name+'で 1かいに 10にん たおす',f:g=>g.me===c.id&&g.kos>=10}))
+];
+let med={got:{},n:0,k:0,dn:0,day:'',ch:{}};
+try{const o=JSON.parse(localStorage.getItem('koro-drop-medals')||'null');if(o&&typeof o==='object')med={...med,...o}}catch(e){}
+const medalDone=m=>!!med.got[m.id];
+function medalIcon(m,cls=''){const d=document.createElement('span');d.className='md t'+m.t+cls;
+  if(m.ch){const f=document.createElement('span');f.className='face';f.dataset.id=m.ch.id;const im=document.createElement('img');im.src=m.ch.img;im.alt='';f.append(im);d.append(f)}
+  else d.textContent=m.ic;return d}
+function medalCount(){$('medal0').textContent=`${MEDALS.filter(medalDone).length}/${MEDALS.length}`}
+// しあいが おわったら よぶ。あたらしく とれた メダルを かえす
+function checkMedals(g){
+  const nd=new Date(),day=`${nd.getFullYear()}-${nd.getMonth()+1}-${nd.getDate()}`;
+  med.n++;med.k+=g.kos;med.ch[g.me]=1;if(med.day!==day){med.day=day;med.dn++}
+  const got=[];
+  for(const m of MEDALS){if(medalDone(m))continue;
+    const ok=m.f?m.f(g):(([a,b])=>a>=b)(m.p(med));
+    if(ok){med.got[m.id]=day;got.push(m)}}
+  try{localStorage.setItem('koro-drop-medals',JSON.stringify(med))}catch(e){}
+  medalCount();return got;
+}
+// けっか画面：とれた メダル。なければ つぎの めあてを 1つ
+function showMedalResult(got){
+  const box=$('rmedal');box.textContent='';
+  if(got.length){const h=document.createElement('div');h.className='got';h.textContent=`メダル ゲット！（${MEDALS.filter(medalDone).length}/${MEDALS.length}）`;
+    const row=document.createElement('div');row.className='chips';
+    got.forEach((m,i)=>{const c=document.createElement('span');c.className='chip';const ic=medalIcon(m,' pop');ic.style.animationDelay=(.15+i*.12)+'s';
+      c.append(ic);if(got.length<=4)c.append(m.name);else c.title=m.name;row.append(c)});
+    box.append(h,row);
+    [784,988,1175,1568].forEach((f,i)=>tone(f,.14,'triangle',.11,.15+i*.07));return}
+  const left=MEDALS.filter(m=>!medalDone(m)&&!m.ch);const pool=left.length?left:MEDALS.filter(m=>!medalDone(m));
+  if(!pool.length){box.innerHTML='<span class="got">メダル ぜんぶ あつめた！</span>';return}
+  const m=pool[Math.random()*Math.min(3,pool.length)|0];
+  const d=document.createElement('div');d.className='next';
+  let tx='つぎの メダル：'+m.cond;if(m.p){const [a,b]=m.p(med);tx+=`（あと ${b-a}）`}
+  d.textContent=tx;box.append(d);
+}
+function showMedals(){
+  const L=$('medalList');L.textContent='';
+  for(const m of MEDALS){const li=document.createElement('li'),ok=medalDone(m);if(!ok)li.className='no';
+    const n=document.createElement('span');n.className='mn';n.textContent=m.name;
+    const c=document.createElement('span');c.className='mc';c.textContent=m.cond;
+    li.append(medalIcon(m),n,c);
+    if(!ok&&m.p){const [a,b]=m.p(med);const p=document.createElement('span');p.className='mp';p.textContent=`${Math.min(a,b)} / ${b}`;li.append(p)}
+    L.append(li)}
+  $('medalN').textContent=MEDALS.filter(medalDone).length;$('medalAll').textContent=MEDALS.length;
+}
+let medalFrom='title';
+function openMedals(from){medalFrom=from;showMedals();if(from==='title')$('title').hidden=true;$('medals').hidden=false;$('medalBack').focus({preventScroll:true});$('medalList').parentNode.scrollTop=0}
+medalCount();
 
 /* ---------- sound ---------- */
 let ac=null,soundOn=true;
@@ -644,7 +764,7 @@ function explode(x0,y0,depth=0){
     if(h.bomb){n+=explode(x,y,depth+1);continue}
     burst(x,y,h.c);grid[x][y]=null;n++;
   }
-  if(depth===0){addPop(x0,y0-.8,`ドカン！ ${n}こ`,'#ff7a2a',1.4);gain(n*100,x0,y0,'#ffd23f');st.count+=n;addFever(n);sfxBomb();shake=r===2?14:8;collapse()}
+  if(depth===0){st.bomb++;if(r===2)st.mega++;addPop(x0,y0-.8,`ドカン！ ${n}こ`,'#ff7a2a',1.4);gain(n*100,x0,y0,'#ffd23f');st.count+=n;addFever(n);sfxBomb();shake=r===2?14:8;collapse()}
   return n;
 }
 
@@ -930,7 +1050,7 @@ function start(opts){
   rec=replay?null:{v:1,seed:sd,me:me.id,bg:bgNow,ev:[]};
   document.body.classList.remove('last');$('last').hidden=true;
   showChars();resetPoses();hp=hpShown=hpMax=foe.hp;kos=0;switching=false;
-  score=dispScore=0;timeLeft=GAME_T;combo=0;fever=0;feverT=0;lastClear=-9;st={chain:0,combo:0,count:0,fever:0};
+  score=dispScore=0;timeLeft=GAME_T;combo=0;fever=0;feverT=0;lastClear=-9;st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0};
   document.body.classList.remove('fever');newBoard();chain=[];state='count';
   let n=3;const c=$('count'),gen=matchId;
   const num=()=>{c.innerHTML=`<div class="burst"></div><div class="cd">${n}</div>`;tone(660,.1,'square',.1)};
@@ -960,13 +1080,14 @@ function finish(){
   },0);
   (win?[523,659,784,1047]:[784,659,523,392]).forEach((f,i)=>tone(f,.2,'triangle',.14,i*.12));
   const now_=new Date(),entry={s:score,k:kos,id:me.id,c:me.name,d:`${now_.getFullYear()}/${now_.getMonth()+1}/${now_.getDate()}`};
-  let place=0;const wasReplay=replay;
+  let place=0,newMedals=[];const wasReplay=replay;
   if(wasReplay){if(wasReplay.s!==undefined&&wasReplay.s!==score)console.warn('replay mismatch',wasReplay.s,score)}
   else{
     total+=Math.max(0,score);try{localStorage.setItem('koro-drop-total',total)}catch(e){}
     if(score>0&&rec){entry.rid=Date.now().toString(36)+(Math.random()*1e6|0).toString(36)}
     place=score>0?addRank(entry):0;lastEntry=place?entry:null;
     if(place&&entry.rid)saveReplay(entry.rid,{...rec,s:score});
+    newMedals=checkMedals({me:me.id,score,kos,...st});
   }
   rec=null;if(wasReplay){$('rpbar').hidden=true}
   setTimeout(()=>{
@@ -975,6 +1096,7 @@ function finish(){
     $('rscore').textContent=score.toLocaleString();$('rrank').textContent='ランク '+rankOf(score);
     $('rbest').innerHTML=wasReplay?'ランキングの「▶ みる」で また 見られるよ':place===1?'<span class="rankin">ハイスコア こうしん！ 1位</span>':place?`<span class="rankin">${place}位 に ランクイン！</span>`:'ハイスコア '+best.toLocaleString();
     $('rchain').textContent=st.chain;$('rcombo').textContent=st.combo;$('rcount').textContent=st.count;$('rfever').textContent=st.fever+'かい';
+    if(wasReplay)$('rmedal').textContent='';else showMedalResult(newMedals);
     $('best0').textContent=best.toLocaleString();$('result').hidden=false;
   },1300);
 }
@@ -991,7 +1113,9 @@ $('rpStop').onclick=()=>{
 $('selBack').onclick=()=>{$('select').hidden=true;if(chooseFrom==='result'){$('result').hidden=false;$('rechoose').focus()}else{$('title').hidden=false;$('start').focus()}};
 const sndLabel=()=>{for(const id of['snd','snd2'])$(id).textContent='おと：'+(soundOn?'オン':'オフ')};sndLabel();
 $('snd').onclick=$('snd2').onclick=()=>{soundOn=!soundOn;sndLabel();try{localStorage.setItem('koro-drop-snd',soundOn?'1':'0')}catch(e){}};
-$('rankBtn').onclick=()=>openRank('title');$('rankBtn2').onclick=()=>openRank('result');
+$('rankBtn').onclick=()=>openRank('title');
+$('medalBtn').onclick=()=>openMedals('title');$('medalBtn2').onclick=()=>openMedals('result');
+$('medalBack').onclick=()=>{$('medals').hidden=true;if(medalFrom==='title'){$('title').hidden=false;$('medalBtn').focus()}else $('medalBtn2').focus()};$('rankBtn2').onclick=()=>openRank('result');
 $('rankBack').onclick=()=>{$('rank').hidden=true;if(rankFrom==='title'){$('title').hidden=false;$('rankBtn').focus()}else $('again').focus()};
 /* ---------- ホーム画面に ついか ---------- */
 (()=>{
@@ -1020,7 +1144,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=D
 addEventListener('pageshow',e=>{if(e.persisted&&state==='title'&&!$('title').hidden)pickBg()});
 $('toTitle').onclick=()=>{$('result').hidden=true;state='title';endReplay();pickBg();$('title').hidden=false;$('start').focus()};
 document.addEventListener('touchmove',e=>{
-  const sc=e.target.closest&&e.target.closest('.howcard,.rankcard,#result .card');
+  const sc=e.target.closest&&e.target.closest('.howcard,.rankcard,.medalcard,#result .card');
   if(!sc||sc.scrollHeight<=sc.clientHeight)e.preventDefault();
 },{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault()); // iOS のピンチズーム
