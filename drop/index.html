@@ -10,6 +10,11 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <meta name="claude:search" content="「なぞって消すてるしのくんのゲーム」は、キャラクターと同じ太い黒線とベタぬりで描かれた、顔つきのテレビ・おひさま・サボテン・しずく・マングースのブロックを指やマウスでなぞって3つ以上つなげて消す、60秒の対戦パズルゲーム。最初に自分のキャラを選ぶと相手がランダムで決まり、消すたびに自分のキャラが攻撃して相手の体力を減らす。倒すと次の相手が出てきて、時間切れまでに何体倒せるかを競う。海辺の港町・学校のろうか・街の交差点から試合ごとにランダムで選ばれる背景に、白ふちのシール風キャラがVSで向かい合ってパタパタ動く、つなげて消す系のパズル対戦。">
+<script>
+/* ページが とちゅうまでしか よみこめず プログラムが うごかなかったら、1回だけ よみなおす */
+addEventListener('load',()=>{try{if(window.__teruOk){sessionStorage.removeItem('teru-retry');return}
+  if(!sessionStorage.getItem('teru-retry')){sessionStorage.setItem('teru-retry','1');location.reload()}}catch(e){}});
+</script>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -25,7 +30,7 @@
    PICTURE: 顔のついたつやつやのドロップがびっしり詰まった盤面そのもの
    COLOUR and TYPE: 深いソーダ色の夜空に、いちご・レモン・メロン・ソーダ・ぶどうの5色。M PLUS Rounded 1c
    LAYOUT: 上にラベル（スコア・タイム・フィーバー）、その下にびん。縦一列、スマホ優先 */
-:root{color-scheme:dark;--bg:#0d3b4f;--bg2:#082636;--ink:#fff8ec;--sub:#9fd3e3;--acc:#ffd23f;--hot:#ff4f7b}
+:root{--bgimg:none;color-scheme:dark;--bg:#0d3b4f;--bg2:#082636;--ink:#fff8ec;--sub:#9fd3e3;--acc:#ffd23f;--hot:#ff4f7b}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#4cb6e8 var(--bgimg) center 70%/cover no-repeat;color:var(--ink);font:16px/1.4 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(8,40,60,.15),rgba(8,40,60,.05) 60%,rgba(8,40,60,.25));transition:background .4s}
@@ -900,6 +905,7 @@ document.addEventListener('dblclick',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){pointerDown=false;chain=[]}});
 newBoard();resize();requestAnimationFrame(frame);
 }
+window.__teruOk=1;
 </script>
 </body>
 </html>
