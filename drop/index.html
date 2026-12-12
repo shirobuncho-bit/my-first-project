@@ -65,7 +65,7 @@ body{position:fixed;inset:0;width:100%;overflow:hidden}
 #result .btns button{min-height:clamp(40px,6.6vh,54px);font-size:clamp(14px,2.4vh,18px);padding:0 14px}
 #result .btns .go{padding:0 24px}
 #result .link{margin-top:4px}
-.howcard,.rankcard,.medalcard,.bkcard,#result .card{touch-action:pan-y;overscroll-behavior:contain}
+.howcard,.rankcard,.medalcard,.bkcard,.repcard,#result .card{touch-action:pan-y;overscroll-behavior:contain}
 #app{position:relative}
 #app{height:100%;display:flex;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));gap:8px}
 #hud{width:100%;max-width:520px;background:#fff8e6;color:#1d1a14;border:3px solid #1d1a14;box-shadow:0 4px 0 #1d1a14;border-radius:20px;padding:8px 14px 10px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:end}
@@ -238,6 +238,37 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #rmedal .next{color:#7a6a50;font-weight:500}
 #result .links{display:flex;justify-content:center;gap:clamp(6px,4vw,18px)}
 #result .links .link{white-space:nowrap;font-size:clamp(12px,3.6vw,14px)}
+/* プレイレポート */
+.repcard{max-height:100%;overflow:auto;text-align:left}
+.repcard h2{text-align:center}
+.repcard h3{font-size:16px;margin:16px 0 6px;padding-top:10px;border-top:2px dashed #d8c9a8}
+.repcard .rnote2{font-size:11px;color:#7a6a50;text-align:center;margin:2px 0 6px}
+.repgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.repgrid div{background:#fff;border:2px solid #1d1a14;border-radius:12px;padding:5px 8px;font-size:11px;font-weight:800;color:#7a6a50}
+.repgrid b{display:block;font-size:clamp(15px,4.6vw,18px);color:#1d1a14;font-variant-numeric:tabular-nums}
+.repfav{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #1d1a14;border-radius:12px;padding:6px 10px;font-weight:800}
+.repfav canvas{width:48px;height:48px;flex:none}
+.repfav small{display:block;font-size:11px;color:#7a6a50;font-weight:500}
+.reptab{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border:2px solid #1d1a14;border-radius:12px;overflow:hidden}
+.reptab th,.reptab td{padding:5px 6px;border-bottom:1px solid #eadfc6;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.reptab th:first-child,.reptab td:first-child{text-align:left;white-space:normal}
+.reptab thead th{background:#ffe9a8;font-size:11px}
+.reptab tr:last-child td{border-bottom:none}
+.reptab .up{color:#2e7d32}.reptab .down{color:#c0392b}
+.rephist{display:grid;grid-template-columns:4.2em 1fr 4em;white-space:nowrap;gap:3px 6px;align-items:center;font-size:12px;font-weight:800}
+.rephist i{display:block;height:14px;border-radius:7px;background:#e83a6a;border:2px solid #1d1a14;min-width:2px}
+.rephist span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:#7a6a50}
+.repspark{display:block;width:100%;height:90px;background:#fff;border:2px solid #1d1a14;border-radius:12px}
+.repch{display:grid;grid-template-columns:40px 1fr auto;gap:4px 8px;align-items:center;background:#fff;border:2px solid #1d1a14;border-radius:12px;padding:5px 8px;margin-bottom:5px;font-size:11px;color:#7a6a50}
+.repch b{color:#1d1a14;font-size:13px}
+.repch .face{width:40px;height:40px;border-radius:10px;border:2px solid #1d1a14;overflow:hidden;display:block;background:#fff}
+.repch .face img{width:100%;height:100%;object-fit:cover;object-position:50% 6%;display:block;scale:1.25;transform-origin:50% 0}
+.repch .face[data-id=wani] img{scale:1.8;transform-origin:24% 20%}
+.repch .face[data-id=mongoose] img{scale:1.8;transform-origin:30% 8%}
+.repch .num{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;line-height:1.35}
+.repcard>.go{display:block;margin:16px auto 0}
+@media(max-width:360px){.reptab{font-size:11px}.reptab th,.reptab td{padding:4px 3px}.repcard{padding-left:14px;padding-right:14px}}
+.repempty{text-align:center;color:#7a6a50;font-size:13px;margin:10px 0}
 /* きろくの ほぞん */
 .bkcard{max-height:100%;overflow:auto}
 .bkcard h3{font-size:18px;margin:16px 0 0;padding-top:12px;border-top:2px dashed #d8c9a8}
@@ -343,6 +374,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
     <ol id="rankList"></ol>
     <div class="total">これまでの るいけいスコア<b id="total">0</b></div>
     <button class="go" id="rankBack">もどる</button>
+    <button class="link" id="repBtn">プレイレポート</button>
     <button class="link" id="bkBtn">データの かきだしと よみこみ</button>
   </div>
 </section>
@@ -354,10 +386,17 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
     <button class="go" id="medalBack">もどる</button>
   </div>
 </section>
+<section id="report" class="screen" hidden aria-label="プレイレポート">
+  <div class="card repcard">
+    <h2>プレイレポート</h2>
+    <div id="repBody"></div>
+    <button class="go" id="repBack">もどる</button>
+  </div>
+</section>
 <section id="backup" class="screen" hidden aria-label="きおくの おまじない">
   <div class="card bkcard">
     <h2>きおくの おまじない</h2>
-    <p class="bknote">ランキング・リプレイ・メダル・るいけいスコアを「おまじない」の もじに して とっておけるよ。メモなどに はって おけば、きろくが きえても、スマホを かえても、Safari と ホーム画面の アプリの あいだでも もどせる</p>
+    <p class="bknote">ランキング・リプレイ・メダル・るいけいスコア・プレイレポートを「おまじない」の もじに して とっておけるよ。メモなどに はって おけば、きろくが きえても、スマホを かえても、Safari と ホーム画面の アプリの あいだでも もどせる</p>
     <div class="bkrow"><button class="sub" id="bkCopy">おまじないを コピー</button></div>
     <p class="bkcmsg" id="bkCopyMsg" role="status" aria-live="polite"></p>
     <h3>おまじないを となえる</h3>
@@ -586,7 +625,7 @@ const demo=$('demo'),dctx=demo.getContext('2d');
 let W=0,H=0,S=0,OX=0,OY=0,DPR=1;
 let grid=[],chain=[],parts=[],pops=[];
 let state='title',score=0,dispScore=0,timeLeft=GAME_T,combo=0,lastClear=-9,fever=0,feverT=0,now=0;
-let st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0},pointerDown=false,shake=0;
+let st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0,col:[0,0,0,0,0]},pointerDown=false,shake=0;
 // ランキング（この端末の 5いまで）。むかしの「ハイスコア」1けんも ひきつぐ
 let top=[];
 try{top=JSON.parse(localStorage.getItem('koro-drop-top5')||'null')||[];if(!Array.isArray(top))top=[]}catch(e){top=[]}
@@ -711,10 +750,92 @@ let medalFrom='title';
 function openMedals(from){medalFrom=from;showMedals();if(from==='title')$('title').hidden=true;$('medals').hidden=false;$('medalBack').focus({preventScroll:true});$('medalList').parentNode.scrollTop=0}
 medalCount();
 
+
+/* ---------- プレイレポート ---------- */
+// この きのうが はいってからの しあいを くわしく きろくする（リプレイは かぞえない）
+const REP0=()=>({v:1,since:'',dg:0,sec:0,count:0,clears:0,hist:{},bombs:0,megas:0,ext:0,col:[0,0,0,0,0],ch:{},recent:[]});
+let rep=REP0();
+try{const o=JSON.parse(localStorage.getItem('koro-drop-report')||'null');if(o&&o.v===1)rep={...REP0(),...o}}catch(e){}
+const med_=a=>{if(!a.length)return 0;const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+// 1しあいの きろく（rec の 操作の じかんから はかる）
+function addReport(r,sec){
+  const ev=r.ev,ts=ev.map(e=>e[0]),cl=ev.filter(e=>e[1]==='c'),L=cl.map(e=>e[2].length);
+  const gaps=ts.slice(1).map((t,i)=>(t-ts[i])/60);
+  const tr=cl.filter(e=>e[2].length>1).map(e=>(e[2][e[2].length-1][2]-e[2][0][2])/60/(e[2].length-1));
+  let prev=0;const sr=[];for(const e of ev){if(e[1]==='c')sr.push(Math.max(0,(e[2][0][2]-prev)/60));prev=e[0]}
+  const g={t:Date.now(),me:me.id,s:score,k:kos,sec:Math.round(sec),cl:cl.length,len:avg(L),gap:med_(gaps),srch:med_(sr),tr:avg(tr),
+    p6:L.length?L.filter(x=>x>=6).length/L.length:0,p7:L.length?L.filter(x=>x>=7).length/L.length:0,bm:st.bomb,cb:st.combo,ext:Math.max(0,sec-GAME_T),n:st.count};
+  if(!rep.since){const d=new Date();rep.since=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`}
+  rep.dg++;rep.sec+=sec;rep.count+=st.count;rep.clears+=cl.length;rep.bombs+=st.bomb;rep.megas+=st.mega;rep.ext+=g.ext;
+  for(const x of L){const k=x>=10?'10':String(x);rep.hist[k]=(rep.hist[k]||0)+1}
+  st.col.forEach((v,i)=>rep.col[i]=(rep.col[i]||0)+v);
+  const c=rep.ch[me.id]||(rep.ch[me.id]={n:0,s:0,best:0,k:0});c.n++;c.s+=score;c.k+=kos;c.best=Math.max(c.best,score);
+  // うでまえの ぜんたいの へいきん（しあいごとの あたいの へいきん）
+  for(const key of['gap','srch','tr','len','p6','p7','bm','cb','ext']){rep['sum_'+key]=(rep['sum_'+key]||0)+g[key]}
+  rep.recent.push(g);rep.recent=rep.recent.slice(-20);
+  try{localStorage.setItem('koro-drop-report',JSON.stringify(rep))}catch(e){}
+}
+function fmtTime(sec){sec=Math.round(sec);const h=sec/3600|0,m=(sec%3600)/60|0,s=sec%60;return h?`${h}じかん ${m}ふん`:m?`${m}ふん ${s}びょう`:`${s}びょう`}
+function blockIcon(c){const cv2=document.createElement('canvas'),px=96;cv2.width=cv2.height=px;const keep=ctx;
+  try{ctx=cv2.getContext('2d');drawDrop({c,bomb:0},px/2,px/2,px*.4,false,0)}catch(e){}finally{ctx=keep}return cv2}
+function showReport(){
+  const B=$('repBody');B.textContent='';const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+  const h3=t=>B.append(el('h3',null,t));
+  // そうごう
+  h3('そうごう');const gr=el('div','repgrid');
+  const tile=(lab,val)=>{const d=el('div',null,lab),b=el('b');for(const part of String(val).split(' ')){const sp=el('span',null,part+' ');sp.style.whiteSpace='nowrap';sp.style.display='inline-block';b.append(sp)}d.append(b);gr.append(d)};
+  tile('あそんだ かいすう',`${Math.max(med.n,rep.dg).toLocaleString()}かい`);
+  tile('あそんだ じかん',rep.dg?fmtTime(rep.sec):'―');
+  tile('るいけいスコア',total.toLocaleString());
+  tile('たおした ごうけい',`${med.k.toLocaleString()}にん`);
+  tile('けした ブロック',rep.dg?`${rep.count.toLocaleString()}こ`:'―');
+  tile('1かい あたり',rep.dg?`${Math.round(Object.values(rep.ch).reduce((a,c)=>a+c.s,0)/rep.dg).toLocaleString()}てん`:'―');
+  B.append(gr);
+  if(!rep.dg){B.append(el('p','repempty','くわしい レポートは、これから あそぶと できるよ！'));return}
+  B.append(el('p','rnote2',`じかん・うでまえ などは ${rep.since} から ${rep.dg}かいぶん`));
+  // すきな ブロック
+  const ci=rep.col.indexOf(Math.max(...rep.col));
+  if(rep.col[ci]>0){h3('すきな ブロック');const f=el('div','repfav');f.append(blockIcon(ci));const t=el('div',null,COLORS[ci].name);
+    t.append(el('small',null,`${rep.col[ci].toLocaleString()}こ けした（ぜんぶの ${Math.round(rep.col[ci]/rep.col.reduce((a,b)=>a+b,0)*100)}%）`));f.append(t);B.append(f)}
+  // うでまえ
+  h3('うでまえ');const R10=rep.recent.slice(-10),n=rep.dg;
+  const rows=[['けす かんかく','gap',v=>v.toFixed(2)+'びょう',-1],['みつける まで','srch',v=>v.toFixed(2)+'びょう',-1],['なぞる（1こ）','tr',v=>v.toFixed(2)+'びょう',-1],
+    ['へいきん つなぎ','len',v=>v.toFixed(1)+'こ',1],['6こ いじょう','p6',v=>Math.round(v*100)+'%',1],['7こ いじょう','p7',v=>Math.round(v*100)+'%',1],
+    ['ボム / 1かい','bm',v=>v.toFixed(1)+'かい',1],['のびた じかん','ext',v=>v.toFixed(0)+'びょう',1],['さいだい コンボ','cb',v=>v.toFixed(0),1]];
+  const tb=el('table','reptab'),th=el('thead');th.innerHTML='<tr><th></th><th>ぜんたい</th><th>さいきん<br>10かい</th></tr>';tb.append(th);const bd=el('tbody');
+  for(const [lab,key,fmt,dir] of rows){const all=(rep['sum_'+key]||0)/n,rc=avg(R10.map(g=>g[key]));const tr=el('tr');
+    tr.append(el('td',null,lab),el('td',null,fmt(all)));const td=el('td',null,fmt(rc));
+    if(R10.length>=3&&n>R10.length){const d=(rc-all)*dir;if(Math.abs(d)>Math.abs(all)*.03)td.className=d>0?'up':'down'}tr.append(td);bd.append(tr)}
+  tb.append(bd);B.append(tb);B.append(el('p','rnote2','みどりは さいきん よくなった、あかは さがった ところ'));
+  // つなぎの かず
+  h3('つなぎの かず');const hs=el('div','rephist'),ks=['3','4','5','6','7','8','9','10'],mx=Math.max(1,...ks.map(k=>rep.hist[k]||0));
+  for(const k of ks){const v=rep.hist[k]||0,bar=el('i');bar.style.width=(v/mx*100)+'%';const w=el('span');w.append(bar);
+    if(+k>=7)bar.style.background=k==='10'?'linear-gradient(90deg,#ff4f7b,#ffd23f,#4fe0b6,#5aa8ff,#c77dff)':'#ffd23f';
+    hs.append(el('span',null,k==='10'?'10こ〜':k+'こ'),w,el('span',null,v+'かい'))}
+  B.append(hs);
+  // スコアの うつりかわり
+  h3('スコアの うつりかわり');B.append(el('p','rnote2','さいきん 20かいぶん。きいろが いちばん たかい スコア'));const sc=rep.recent.map(g=>g.s),W=300,H=90,top_=Math.max(1,...sc),bw=W/20;
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('class','repspark');svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',`さいきんの スコア ${sc.map(v=>v.toLocaleString()).join('、')}`);
+  sc.forEach((v,i)=>{const r=document.createElementNS(ns,'rect'),h=Math.max(2,(v/top_)*(H-22));r.setAttribute('x',i*bw+3);r.setAttribute('width',bw-6);r.setAttribute('y',H-6-h);r.setAttribute('height',h);r.setAttribute('rx',3);
+    r.setAttribute('fill',v===top_?'#ffd23f':'#e83a6a');r.setAttribute('stroke','#1d1a14');r.setAttribute('stroke-width',1.5);svg.append(r)});
+  const lt=document.createElementNS(ns,'text');lt.setAttribute('x',6);lt.setAttribute('y',14);lt.setAttribute('font-size',11);lt.setAttribute('font-weight',800);lt.setAttribute('fill','#7a6a50');
+  lt.textContent=`さいこう ${top_.toLocaleString()}`;svg.append(lt);B.append(svg);
+  // キャラべつ
+  h3('キャラべつ');
+  for(const c of CHARS){const d=rep.ch[c.id];if(!d)continue;const row=el('div','repch'),f=el('span','face');f.dataset.id=c.id;const im=document.createElement('img');im.src=c.img;im.alt='';f.append(im);
+    const nm=el('div');nm.append(el('b',null,c.name),document.createElement('br'),document.createTextNode(`${d.n}かい・${(d.k/d.n).toFixed(1)}にん`));
+    const nu=el('div','num');nu.append(document.createTextNode(`へいきん ${Math.round(d.s/d.n).toLocaleString()}`),document.createElement('br'),document.createTextNode('さいこう '+d.best.toLocaleString()));
+    row.append(f,nm,nu);B.append(row)}
+}
+$('repBtn').onclick=()=>{$('rank').hidden=true;showReport();$('report').hidden=false;$('repBack').focus({preventScroll:true});$('report').querySelector('.card').scrollTop=0};
+$('repBack').onclick=()=>{$('report').hidden=true;$('rank').hidden=false;$('repBtn').focus()};
+
 /* ---------- きおくの おまじない（きろくを もじで 書き出し・よみこみ） ---------- */
 // おまじない：TERUSHINO-OMAJINAI-1: の あとに JSON を base64 に したもの
 const BK_HEAD='TERUSHINO-OMAJINAI-1:';
-function bkData(){return{app:'koro-drop',v:1,at:new Date().toISOString(),top5:top,total,replays:loadReplays(),medals:med}}
+function bkData(){return{app:'koro-drop',v:1,at:new Date().toISOString(),top5:top,total,replays:loadReplays(),medals:med,report:rep}}
 function bkText(){const j=JSON.stringify(bkData());return BK_HEAD+btoa(unescape(encodeURIComponent(j)))}
 function bkParse(t){t=String(t||'').trim();let j=t;
   if(t.startsWith(BK_HEAD)){try{j=decodeURIComponent(escape(atob(t.slice(BK_HEAD.length).replace(/\s+/g,''))))}catch(e){return null}}
@@ -730,8 +851,13 @@ function bkMerge(o){
   const m=o.medals&&typeof o.medals==='object'?o.medals:{};
   const nm={got:{...(m.got||{}),...med.got},n:Math.max(med.n,+m.n||0),k:Math.max(med.k,+m.k||0),dn:Math.max(med.dn,+m.dn||0),day:med.day||m.day||'',ch:{...(m.ch||{}),...med.ch}};
   const ntot=Math.max(total,+o.total||0);
+  // レポート：しあいの かずが おおい ほうを のこし、さいきんの しあいは 1つに まとめる
+  const orp=o.report&&o.report.v===1?o.report:null;let nrep=rep;
+  if(orp){nrep={...REP0(),...((+orp.dg||0)>rep.dg?orp:rep)};const seenT=new Set(),rc=[];
+    for(const g of[...(rep.recent||[]),...(orp.recent||[])].sort((a,b)=>a.t-b.t))if(g&&!seenT.has(g.t)){seenT.add(g.t);rc.push(g)}
+    nrep.recent=rc.slice(-20)}
   try{localStorage.setItem('koro-drop-top5',JSON.stringify(nt));localStorage.setItem('koro-drop-best',nt[0]?.s||0);
-    localStorage.setItem('koro-drop-replays',JSON.stringify(rp));localStorage.setItem('koro-drop-medals',JSON.stringify(nm));localStorage.setItem('koro-drop-total',ntot)}
+    localStorage.setItem('koro-drop-replays',JSON.stringify(rp));localStorage.setItem('koro-drop-medals',JSON.stringify(nm));localStorage.setItem('koro-drop-total',ntot);localStorage.setItem('koro-drop-report',JSON.stringify(nrep))}
   catch(e){bkSay('ほぞん できなかった…');return}
   bkSay('おまじない せいこう！ きろくが もどったよ');setTimeout(()=>location.reload(),1500);
 }
@@ -821,7 +947,7 @@ function clearChain(){
   const n=chain.length,last=chain[n-1],color=grid[last.x][last.y].c;
   chain.forEach(({x,y})=>{burst(x,y,color);grid[x][y]=null});
   const base=n*n*10+(n>=5?n*20:0);
-  gain(base,last.x,last.y,COLORS[color].b);st.chain=Math.max(st.chain,n);st.count+=n;addFever(n);
+  gain(base,last.x,last.y,COLORS[color].b);st.chain=Math.max(st.chain,n);st.count+=n;st.col[color]+=n;addFever(n);
   if(n>=6){timeLeft=Math.min(timeLeft+1,99);addPop(last.x,last.y-.7,'+1びょう','#9ef06b');timeBonus()}
   if(n>=7){const b=cell(color,last.y);b.bomb=n>=10?2:1;grid[last.x][last.y]=b;addPop(last.x,last.y+.6,n>=10?'メガボム！ タップ!':'ボム！ タップ!','#ffd23f')}
   sfxClear(n);collapse();
@@ -831,7 +957,7 @@ function explode(x0,y0,depth=0){
   for(let x=x0-r;x<=x0+r;x++)for(let y=y0-r;y<=y0+r;y++){
     if(x<0||y<0||x>=COLS||y>=ROWS)continue;const h=grid[x][y];if(!h)continue;
     if(h.bomb){n+=explode(x,y,depth+1);continue}
-    burst(x,y,h.c);grid[x][y]=null;n++;
+    burst(x,y,h.c);grid[x][y]=null;n++;st.col[h.c]++;
   }
   if(depth===0){st.bomb++;if(r===2)st.mega++;addPop(x0,y0-.8,`ドカン！ ${n}こ`,'#ff7a2a',1.4);gain(n*100,x0,y0,'#ffd23f');st.count+=n;addFever(n);sfxBomb();shake=r===2?14:8;collapse()}
   return n;
@@ -1119,7 +1245,7 @@ function start(opts){
   rec=replay?null:{v:1,seed:sd,me:me.id,bg:bgNow,ev:[]};
   document.body.classList.remove('last');$('last').hidden=true;
   showChars();resetPoses();hp=hpShown=hpMax=foe.hp;kos=0;switching=false;
-  score=dispScore=0;timeLeft=GAME_T;combo=0;fever=0;feverT=0;lastClear=-9;st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0};
+  score=dispScore=0;timeLeft=GAME_T;combo=0;fever=0;feverT=0;lastClear=-9;st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0,col:[0,0,0,0,0]};
   document.body.classList.remove('fever');newBoard();chain=[];state='count';
   let n=3;const c=$('count'),gen=matchId;
   const num=()=>{c.innerHTML=`<div class="burst"></div><div class="cd">${n}</div>`;tone(660,.1,'square',.1)};
@@ -1157,6 +1283,7 @@ function finish(){
     place=score>0?addRank(entry):0;lastEntry=place?entry:null;
     if(place&&entry.rid)saveReplay(entry.rid,{...rec,s:score});
     newMedals=checkMedals({me:me.id,score,kos,...st});
+    if(rec)try{addReport(rec,gt)}catch(e){}
   }
   rec=null;if(wasReplay){$('rpbar').hidden=true}
   setTimeout(()=>{
@@ -1213,7 +1340,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=D
 addEventListener('pageshow',e=>{if(e.persisted&&state==='title'&&!$('title').hidden)pickBg()});
 $('toTitle').onclick=()=>{$('result').hidden=true;state='title';endReplay();pickBg();$('title').hidden=false;$('start').focus()};
 document.addEventListener('touchmove',e=>{
-  const sc=e.target.closest&&e.target.closest('.howcard,.rankcard,.medalcard,.bkcard,#result .card');
+  const sc=e.target.closest&&e.target.closest('.howcard,.rankcard,.medalcard,.bkcard,.repcard,#result .card');
   if(!sc||sc.scrollHeight<=sc.clientHeight)e.preventDefault();
 },{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault()); // iOS のピンチズーム
