@@ -80,6 +80,19 @@ BGS = ["bg-seaside-original.png", "bg-school-original.png", "bg-town-original.pn
 
 assets = {}
 bgs = [jpg(Image.open(A / f), 1365, f.replace("-original.png", "")) for f in BGS]
+
+
+def top_color(path):
+    """絵の いちばん上（スマホで 見える まんなか あたり）の 色。
+    ホーム画面アプリの 時刻や電池の 帯を この色に して、背景と つなげる"""
+    im = Image.open(path).convert("RGB")
+    w, h = im.size
+    band = im.crop((int(w * .3), 0, int(w * .7), max(2, h // 60))).resize((1, 1), Image.BOX)
+    r, g, b = band.getpixel((0, 0))
+    return f"#{r:02x}{g:02x}{b:02x}"
+
+
+bgc = [top_color(A / f) for f in BGS]
 chars = []
 for cid, name, file, hp, *hurt in CHARS:
     im = Image.open(A / file).convert("RGBA")
@@ -90,7 +103,7 @@ for cid, name, file, hp, *hurt in CHARS:
         assets[cid + "-hurt"] = h
         extra = f",hurt:'{h}'"
     chars.append(f"{{id:'{cid}',name:'{name}',hp:{hp},img:'{assets[cid]}'{extra}}}")
-js = ("/*ASSETS*/const BGS=[" + ",".join(f"'{b}'" for b in bgs) + "];const CHARS=[" + ",".join(chars) + "];/*/ASSETS*/")
+js = ("/*ASSETS*/const BGS=[" + ",".join(f"'{b}'" for b in bgs) + "];const BGC=[" + ",".join(f"'{c}'" for c in bgc) + "];const CHARS=[" + ",".join(chars) + "];/*/ASSETS*/")
 
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 html, n = re.subn(r"/\*ASSETS\*/.*?/\*/ASSETS\*/", lambda m: js, html, flags=re.S)

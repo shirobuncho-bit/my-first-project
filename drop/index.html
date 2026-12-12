@@ -385,11 +385,14 @@ function seed(n){seedState=n|0}
 // ゲームの 時計：1/60びょう ずつ すすめる（tick）。リプレイの 操作は この ばんごうで きろく する
 const DT=1/60;let tick=0,gt=0,jobs=[],replay=null,rec=null,rpSpeed=1,chainT=[];
 function later(sec,fn){jobs.push({at:tick+Math.round(sec/DT),fn})}
-/*ASSETS*/const BGS=['img/bg-seaside.jpg?v=203db0a7','img/bg-school.jpg?v=375e04b8','img/bg-town.jpg?v=0724d9a5'];const CHARS=[{id:'teru',name:'てるしのくん',hp:4000,img:'img/teru.webp?v=2f0d7abb',hurt:'img/teru-hurt.webp?v=eccbdc05'},{id:'wani',name:'ワニ',hp:4000,img:'img/wani.webp?v=2ea4484f',hurt:'img/wani-hurt.webp?v=8e56d8c9'},{id:'mongoose',name:'マングース',hp:4000,img:'img/mongoose.webp?v=6af1e2a5',hurt:'img/mongoose-hurt.webp?v=d4632b2f'},{id:'tv',name:'テレビ',hp:4000,img:'img/tv.webp?v=494fe755',hurt:'img/tv-hurt.webp?v=3c930caa'},{id:'girl',name:'女の子',hp:4000,img:'img/girl.webp?v=268b7be1',hurt:'img/girl-hurt.webp?v=565ec0a3'},{id:'cactus',name:'サボテン',hp:4000,img:'img/cactus.webp?v=8bd81178',hurt:'img/cactus-hurt.webp?v=7b2efadc'}];/*/ASSETS*/
+/*ASSETS*/const BGS=['img/bg-seaside.jpg?v=203db0a7','img/bg-school.jpg?v=375e04b8','img/bg-town.jpg?v=0724d9a5'];const BGC=['#5cbfed','#f3eed2','#37a9e9'];const CHARS=[{id:'teru',name:'てるしのくん',hp:4000,img:'img/teru.webp?v=2f0d7abb',hurt:'img/teru-hurt.webp?v=eccbdc05'},{id:'wani',name:'ワニ',hp:4000,img:'img/wani.webp?v=2ea4484f',hurt:'img/wani-hurt.webp?v=8e56d8c9'},{id:'mongoose',name:'マングース',hp:4000,img:'img/mongoose.webp?v=6af1e2a5',hurt:'img/mongoose-hurt.webp?v=d4632b2f'},{id:'tv',name:'テレビ',hp:4000,img:'img/tv.webp?v=494fe755',hurt:'img/tv-hurt.webp?v=3c930caa'},{id:'girl',name:'女の子',hp:4000,img:'img/girl.webp?v=268b7be1',hurt:'img/girl-hurt.webp?v=565ec0a3'},{id:'cactus',name:'サボテン',hp:4000,img:'img/cactus.webp?v=8bd81178',hurt:'img/cactus-hurt.webp?v=7b2efadc'}];/*/ASSETS*/
 // 背景：まえに 見せた 背景は つぎに つづけない（ページを ひらきなおしても おぼえておく）
 let bgNow=-1;try{const v=localStorage.getItem('koro-drop-bg');if(v!==null)bgNow=+v}catch(e){}
 function pickBg(){let i=Math.random()*BGS.length|0;if(BGS.length>1&&i===bgNow)i=(i+1+(Math.random()*(BGS.length-1)|0))%BGS.length;
-  bgNow=i;try{localStorage.setItem('koro-drop-bg',String(i))}catch(e){}document.body.style.setProperty('--bgimg',`url(${BGS[i]})`)}
+  bgNow=i;try{localStorage.setItem('koro-drop-bg',String(i))}catch(e){}showBg(i)}
+// 背景を だす。ホーム画面アプリの いちばん上の 帯（時刻や電池）は ページの 土台の 色に なるので、絵の 上の 色に そろえる
+function showBg(i){document.body.style.setProperty('--bgimg',`url(${BGS[i]})`);const c=BGC[i];
+  if(c){document.documentElement.style.backgroundColor=c;document.querySelector('meta[name=theme-color]')?.setAttribute('content',c)}}
 pickBg();
 // 画像は べつファイル。さきに ぜんぶ よみこんでおく（いたい顔に クルッと かわるとき 白く ならないように）
 // ぜんぶ そろうまで「よみこみちゅう」を だす（20びょう たっても おわらなければ そのまま ひらく）
@@ -919,7 +922,7 @@ function start(opts){
   document.body.classList.toggle('replaying',!!replay);$('rpbar').hidden=!replay;rpSpeedSet(1);
   for(const id of['again','rechoose'])$(id).hidden=!!replay;
   foe=pickFoe(true);matchId++;
-  if(replay&&BGS[replay.bg]){bgNow=replay.bg;document.body.style.setProperty('--bgimg',`url(${BGS[replay.bg]})`)}else pickBg();
+  if(replay&&BGS[replay.bg]){bgNow=replay.bg;showBg(replay.bg)}else pickBg();
   rec=replay?null:{v:1,seed:sd,me:me.id,bg:bgNow,ev:[]};
   document.body.classList.remove('last');$('last').hidden=true;
   showChars();resetPoses();hp=hpShown=hpMax=foe.hp;kos=0;switching=false;
