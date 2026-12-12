@@ -199,6 +199,17 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .hs{margin:0;font-weight:800;color:#1d1a14;background:#fff8e6;border:2px solid #1d1a14;border-radius:99px;padding:2px 14px;font-size:14px}
 .tsnd{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
 .trow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#loading{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;background:#4cb6e8 radial-gradient(80% 60% at 50% 40%,rgba(255,248,230,.6),rgba(255,248,230,0) 70%);color:#1d1a14;font-weight:800;text-align:center;transition:opacity .4s}
+#loading.done{opacity:0;pointer-events:none}
+.ld-logo{line-height:1.15}.ld-logo span{display:inline-block;font-size:18px;color:#fff;background:#d93a2b;border:3px solid #1d1a14;border-radius:10px;padding:2px 12px;transform:rotate(-3deg)}
+.ld-logo b{display:block;margin-top:8px;font-size:clamp(24px,7.5vw,34px);color:#ffcc1a;-webkit-text-stroke:7px #1d1a14;paint-order:stroke fill;white-space:nowrap}
+.ld-dots{display:flex;gap:10px}.ld-dots i{width:22px;height:22px;border-radius:7px;border:3px solid #1d1a14;animation:ldhop .9s ease-in-out infinite}
+.ld-dots i:nth-child(1){background:#d93a2b}.ld-dots i:nth-child(2){background:#ffcc1a;animation-delay:.12s}.ld-dots i:nth-child(3){background:#5e9a32;animation-delay:.24s}.ld-dots i:nth-child(4){background:#3c9be0;animation-delay:.36s}.ld-dots i:nth-child(5){background:#cf9f55;animation-delay:.48s}
+@keyframes ldhop{0%,60%,100%{transform:none}30%{transform:translateY(-12px)}}
+.ld-bar{width:min(260px,70vw);height:16px;border:3px solid #1d1a14;border-radius:99px;background:#fff8e6;overflow:hidden}
+.ld-bar i{display:block;height:100%;width:0;background:#e83a6a;transition:width .2s}
+.ld-txt{margin:0;font-size:16px}
+.ld-help{margin:0;font-size:13px;opacity:0;animation:ldhelp .3s 15s forwards}@keyframes ldhelp{to{opacity:.85}}
 .a2icon{width:72px;height:72px;border-radius:18px;border:3px solid #1d1a14;display:block;margin:0 auto 8px}
 .a2card ol{text-align:left;margin:12px 0 8px;padding-left:1.4em;font-size:15px;line-height:1.6}
 .a2card h2{font-size:min(26px,7vw);white-space:nowrap}.a2card ol li::before{content:none}.a2card ol li{margin:6px 0}.a2card ol b{background:#ffd23f;border-radius:6px;padding:0 4px}
@@ -240,6 +251,13 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
 </style>
 </head>
 <body>
+<div id="loading" role="status" aria-live="polite">
+  <div class="ld-logo"><span>なぞって消す</span><b>てるしのくんのゲーム</b></div>
+  <div class="ld-dots"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="ld-bar"><i id="ldBar"></i></div>
+  <p class="ld-txt">よみこみちゅう… <span id="ldPct">0</span>%</p>
+  <p class="ld-help">なかなか ひらかない ときは、ページを よみなおしてね</p>
+</div>
 <section id="title" class="screen" aria-label="タイトル">
   <h1 class="logo"><span class="l1">なぞって消す</span><span class="l2">てるしのくんの</span><span class="l3">ゲーム</span></h1>
   <div class="hero" id="hero"></div>
@@ -345,11 +363,23 @@ const COLORS=[
 ];
 const $=id=>document.getElementById(id);
 /*ASSETS*/const BGS=['img/bg-seaside.jpg?v=203db0a7','img/bg-school.jpg?v=375e04b8','img/bg-town.jpg?v=0724d9a5'];const CHARS=[{id:'teru',name:'てるしのくん',hp:4000,img:'img/teru.webp?v=2f0d7abb',hurt:'img/teru-hurt.webp?v=eccbdc05'},{id:'wani',name:'ワニ',hp:4000,img:'img/wani.webp?v=2ea4484f',hurt:'img/wani-hurt.webp?v=8e56d8c9'},{id:'mongoose',name:'マングース',hp:4000,img:'img/mongoose.webp?v=6af1e2a5',hurt:'img/mongoose-hurt.webp?v=d4632b2f'},{id:'tv',name:'テレビ',hp:4000,img:'img/tv.webp?v=494fe755',hurt:'img/tv-hurt.webp?v=3c930caa'},{id:'girl',name:'女の子',hp:4000,img:'img/girl.webp?v=268b7be1',hurt:'img/girl-hurt.webp?v=565ec0a3'},{id:'cactus',name:'サボテン',hp:4000,img:'img/cactus.webp?v=8bd81178',hurt:'img/cactus-hurt.webp?v=7b2efadc'}];/*/ASSETS*/
-let bgNow=-1;
-function pickBg(){let i=Math.random()*BGS.length|0;if(BGS.length>1&&i===bgNow)i=(i+1)%BGS.length;bgNow=i;document.body.style.setProperty('--bgimg',`url(${BGS[i]})`)}
+// 背景：まえに 見せた 背景は つぎに つづけない（ページを ひらきなおしても おぼえておく）
+let bgNow=-1;try{const v=localStorage.getItem('koro-drop-bg');if(v!==null)bgNow=+v}catch(e){}
+function pickBg(){let i=Math.random()*BGS.length|0;if(BGS.length>1&&i===bgNow)i=(i+1+(Math.random()*(BGS.length-1)|0))%BGS.length;
+  bgNow=i;try{localStorage.setItem('koro-drop-bg',String(i))}catch(e){}document.body.style.setProperty('--bgimg',`url(${BGS[i]})`)}
 pickBg();
 // 画像は べつファイル。さきに ぜんぶ よみこんでおく（いたい顔に クルッと かわるとき 白く ならないように）
-const preload=[];for(const u of[...BGS,...CHARS.flatMap(c=>[c.img,c.hurt].filter(Boolean))]){const im=new Image();im.src=u;preload.push(im)}
+// ぜんぶ そろうまで「よみこみちゅう」を だす（20びょう たっても おわらなければ そのまま ひらく）
+const preload=[];{
+  const urls=[...BGS,...CHARS.flatMap(c=>[c.img,c.hurt].filter(Boolean))],total=urls.length+1;let got=0,shown=false;
+  const finish=()=>{if(shown)return;shown=true;$('ldBar').style.width='100%';$('ldPct').textContent=100;
+    setTimeout(()=>{$('loading').classList.add('done');setTimeout(()=>$('loading').remove(),450)},150)};
+  const one=()=>{got++;const p=Math.round(got/total*100);$('ldBar').style.width=p+'%';$('ldPct').textContent=p;if(got>=total)finish()};
+  for(const u of urls){const im=new Image();im.onload=im.onerror=one;im.src=u;preload.push(im)}
+  // 文字（フォント）も まつ。まちすぎないよう 5びょうまで
+  Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,5000))]).then(one,one);
+  setTimeout(finish,20000);
+}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 { // タイトル：てるしのくんを まんなかに大きく、ほかのキャラは左右に（左がわは右向きに反転）
   const star=CHARS.find(c=>c.id==='teru')||CHARS[0],rest=CHARS.filter(c=>c!==star),half=Math.ceil(rest.length/2);
@@ -890,6 +920,10 @@ $('rankBack').onclick=()=>{$('rank').hidden=true;if(rankFrom==='title'){$('title
 })();
 $('howBtn').onclick=()=>{$('title').hidden=true;$('how').hidden=false;$('howBack').focus()};
 $('howBack').onclick=()=>{$('how').hidden=true;$('title').hidden=false;$('howBtn').focus()};
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}
+  if(hiddenAt&&state==='title'&&!$('title').hidden&&Date.now()-hiddenAt>30000)pickBg()});
+addEventListener('pageshow',e=>{if(e.persisted&&state==='title'&&!$('title').hidden)pickBg()});
 $('toTitle').onclick=()=>{$('result').hidden=true;state='title';pickBg();$('title').hidden=false;$('start').focus()};
 document.addEventListener('touchmove',e=>{
   const sc=e.target.closest&&e.target.closest('.howcard,.rankcard,#result .card');
