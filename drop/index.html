@@ -278,6 +278,15 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #bkPaste{min-height:54px;font-size:15px;background:#ffd23f;white-space:normal;line-height:1.3;padding:6px 12px}
 #bkPaste span{display:inline-block;white-space:nowrap}
 #bkText{width:100%;box-sizing:border-box;border:2px dashed #1d1a14;min-height:56px;border-radius:12px;padding:8px;font:16px/1.4 ui-monospace,monospace;resize:none;background:#fff;color:#1d1a14;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:manipulation}
+#bkAsk{position:fixed;z-index:15;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+.bkask{max-width:360px}.bkask h2{font-size:22px}
+.bkcmp{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:13px}
+.bkcmp th{font-size:11px;color:#7a6a50;font-weight:800;padding:2px 4px}
+.bkcmp td{padding:5px 4px;border-top:1px dashed #d8c9a8;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bkcmp td:first-child{text-align:left;color:#7a6a50;font-size:12px}
+.bkcmp td.up{color:#2e7d32}
+#bkAskNote{font-size:12px;line-height:1.5;margin:6px 0 0}
+@media (max-width:360px){.bkcmp{font-size:12px}.bkcmp td{padding:5px 2px}.bkcmp td:first-child{font-size:11px}.bkask{padding-left:14px;padding-right:14px}}
 #bkCopy{transition:background .2s,color .2s}
 #bkCopy.done{background:#4caf50;color:#fff;animation:bkpop .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes bkpop{0%{transform:scale(.85)}100%{transform:none}}
@@ -416,6 +425,14 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
     <textarea id="bkText" rows="2" placeholder="ながおし → ペースト" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
     <p class="bkmsg" id="bkMsg" role="status" aria-live="polite"></p>
     <button class="go" id="bkBack">もどる</button>
+  </div>
+  <div class="ov" id="bkAsk" hidden role="dialog" aria-modal="true" aria-labelledby="bkAskT">
+    <div class="card pausecard bkask">
+      <h2 id="bkAskT">ほんとうに となえる？</h2>
+      <table class="bkcmp"><thead><tr><th></th><th>いまの きろく</th><th>おまじない</th></tr></thead><tbody id="bkAskBody"></tbody></table>
+      <p id="bkAskNote"></p>
+      <div class="btns"><button class="go" id="bkAskYes">となえる</button><button class="sub" id="bkAskNo">やめる</button></div>
+    </div>
   </div>
 </section>
 <section id="a2hsHelp" class="screen" hidden aria-label="ホーム画面に ついか">
@@ -905,7 +922,19 @@ function bkLoad(t){const o=bkParse(t);
   if(o.err==='empty'){bkSay('おまじないを はりつけてから おしてね');return}
   if(o.err==='nohead'){bkSay('おまじないが みつからない… 「TERUSHINO-OMAJINAI-1:」から はじまる もじを はってね');return}
   if(o.err){bkSay(`おまじないが とちゅうで きれて いるみたい（${o.len.toLocaleString()}もじ）。コピーした ときの もじの かずと くらべてみてね`);return}
-  bkMerge(o)}
+  bkAsk(o)}
+// となえる まえに、いまの きろくと おまじないの なかみを ならべて 見せて たしかめる
+function bkSum(d){const t5=Array.isArray(d.top5)?d.top5:[],m=d.medals&&typeof d.medals==='object'?d.medals:{},r=d.report&&typeof d.report==='object'?d.report:{};
+  return{best:Math.max(0,...t5.map(x=>+x?.s||0)),medal:Object.keys(m.got||{}).length,games:Math.max(+m.n||0,+r.dg||0),total:+d.total||0}}
+function bkAsk(o){const a=bkSum(bkData()),b=bkSum(o),f=n=>n.toLocaleString();
+  const rows=[['1いの スコア','best','てん'],['メダル','medal','こ'],['あそんだ かず','games','かい'],['るいけいスコア','total','てん']];
+  $('bkAskBody').innerHTML=rows.map(([l,k,u])=>`<tr><td>${l}</td><td>${f(a[k])}${u}</td><td class="${b[k]>a[k]?'up':''}">${f(b[k])}${u}</td></tr>`).join('');
+  const at=Date.parse(o.at);
+  $('bkAskNote').textContent=(isNaN(at)?'':`${new Date(at).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}に つくった おまじない。`)+'いまの きろくと あわせて、いい ほうを のこすよ。となえたら もとには もどせないよ';
+  bkAsk.o=o;$('bkAsk').hidden=false;$('bkAskNo').focus({preventScroll:true})}
+function bkAskClose(){$('bkAsk').hidden=true;bkAsk.o=null;$('bkPaste').focus({preventScroll:true})}
+$('bkAskYes').onclick=()=>{const o=bkAsk.o;if(!o)return;$('bkAsk').hidden=true;bkAsk.o=null;bkMerge(o)};
+$('bkAskNo').onclick=()=>{bkAskClose();$('bkText').value='';bkSay('となえるのを やめたよ')};
 // コピーできたら ボタンを みどりに して「コピー したよ！」、すぐ下に つぎに する ことを だす
 function bkCopied(ok,msg){const b=$('bkCopy'),m=$('bkCopyMsg');clearTimeout(bkCopied.t);m.textContent=msg;m.classList.toggle('ng',!ok);
   if(!ok)return;b.classList.remove('done');void b.offsetWidth;b.classList.add('done');b.textContent='✓ コピー したよ！';
@@ -923,7 +952,7 @@ $('bkPaste').onclick=async()=>{let t=$('bkText').value;
 $('bkText').addEventListener('paste',()=>setTimeout(()=>{const t=$('bkText').value;if(t.trim()){$('bkText').blur();bkLoad(t)}},0));
 $('bkText').addEventListener('input',e=>{if(e.inputType==='insertFromPaste')return;const t=$('bkText').value;if(t.length>200&&/OMAJINAI/i.test(t)){$('bkText').blur();bkLoad(t)}});
 $('bkBtn').onclick=()=>{$('rank').hidden=true;$('backup').hidden=false;bkSay('');$('bkText').value='';clearTimeout(bkCopied.t);$('bkCopy').classList.remove('done');$('bkCopy').textContent='おまじないを コピー';$('bkCopyMsg').textContent='';$('bkBack').focus({preventScroll:true});$('backup').querySelector('.card').scrollTop=0};
-$('bkBack').onclick=()=>{$('backup').hidden=true;$('rank').hidden=false;$('bkBtn').focus()};
+$('bkBack').onclick=()=>{$('bkAsk').hidden=true;$('backup').hidden=true;$('rank').hidden=false;$('bkBtn').focus()};
 
 /* ---------- sound ---------- */
 let ac=null,soundOn=true;
