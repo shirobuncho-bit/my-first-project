@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>しんだん</title>
+<style>
+body{margin:0;padding:14px;font:14px/1.6 system-ui,sans-serif;background:#fff8e6;color:#1d1a14}
+h1{font-size:18px;margin:0 0 8px}
+ul{padding-left:1.2em;margin:0}li{margin:4px 0;word-break:break-all}
+.ok{color:#2a8a3a;font-weight:bold}.ng{color:#d93a2b;font-weight:bold}
+iframe{width:100%;height:300px;border:2px solid #1d1a14;border-radius:10px;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>てるしのくんのゲーム しんだん</h1>
+<p>この画面を スクリーンショットして おくってね</p>
+<ul id="out"><li>しらべています…</li></ul>
+<script>
+(async()=>{
+  const out=document.getElementById('out');out.innerHTML='';
+  const say=(t,c)=>{const li=document.createElement('li');li.textContent=t;if(c)li.className=c;out.append(li)};
+  say('ブラウザ: '+navigator.userAgent);
+  say('ホーム画面アプリ: '+(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches?'はい':'いいえ'));
+  try{const rs=navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[];say('サービスワーカー: '+rs.length+'こ'+(navigator.serviceWorker&&navigator.serviceWorker.controller?'（うごいている）':''))}catch(e){say('サービスワーカー: しらべられない '+e.message)}
+  try{say('キャッシュ: '+((await caches.keys()).join(', ')||'なし'))}catch(e){say('キャッシュ: しらべられない')}
+  let html='';
+  try{const r=await fetch('index.html?check='+Date.now(),{cache:'no-store'});html=await r.text();
+    say('index.html: '+r.status+' / '+html.length+'もじ / content-length '+(r.headers.get('content-length')||'-'));
+    say('さいごまで とどいた: '+(html.trimEnd().endsWith('</html>')?'はい':'いいえ'),html.trimEnd().endsWith('</html>')?'ok':'ng');
+  }catch(e){say('index.html を よめない: '+e.message,'ng');return}
+  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+  scripts.forEach((js,i)=>{try{new Function(js);say('プログラム'+(i+1)+'（'+js.length+'もじ）: ぶんぽう OK','ok')}catch(e){say('プログラム'+(i+1)+': ぶんぽう エラー '+e.message,'ng')}});
+  // ほんとうに うごかして エラーを あつめる
+  const f=document.createElement('iframe');
+  f.srcdoc=html.replace('<head>','<head><base href="'+new URL('./',location.href).href+'"><script>window.__errs=[];addEventListener("error",e=>__errs.push((e.message||"error")+" @"+e.lineno+":"+e.colno));addEventListener("unhandledrejection",e=>__errs.push("promise: "+(e.reason&&e.reason.message||e.reason)))<\/script>');
+  document.body.append(f);
+  setTimeout(()=>{try{const w=f.contentWindow,d=w.document;
+    const hero=d.getElementById('hero');
+    say('うごかした けっか: キャラ '+(hero?hero.children.length:'?')+'こ / 背景 '+(d.body.style.getPropertyValue('--bgimg')?'あり':'なし'),hero&&hero.children.length?'ok':'ng');
+    say('エラー: '+(w.__errs.length?w.__errs.join(' / '):'なし'),w.__errs.length?'ng':'ok');
+  }catch(e){say('うごかした けっかを よめない: '+e.message,'ng')}},5000);
+})();
+</script>
+</body>
+</html>

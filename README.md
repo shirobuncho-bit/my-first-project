@@ -53,5 +53,6 @@
 | `drop/assets/` | キャラ（てるしのくん・ワニ・マングース・テレビ・女の子・サボテン。それぞれ `*-sad-original.png` がダメージ顔）と背景（海辺・学校・街）の元イラスト |
 | `drop/icon-*.png`, `drop/favicon-32.png`, `drop/manifest.webmanifest` | ホーム画面アイコン（iPhone 180・Android 192/512・まるく切りぬく Android 用の maskable-512）と タブのアイコン、ホーム画面に追加したときの 名前や色の設定 |
 | `drop/sw.js` | 以前の サービスワーカーを とりのぞく ための もの（ホーム画面アプリで ページが とちゅうまでしか よめなく なる 原因だった ので やめた）。スマホに のこった 古い ものが これに いれかわると、キャッシュを けして 登録解除する |
+| `drop/check.html` | しんだんページ。スマホで うまく ひらけない ときに ひらくと、ページが さいごまで とどいて いるか・プログラムの エラー などを 表示する（https://shirobuncho-bit.github.io/my-first-project/drop/check.html） |
 | `drop/tools/make_icons.py` | てるしのくんの絵を切りぬいて 海辺の背景に のせ、アイコンを作るスクリプト |
 | `drop/tools/make_assets.py` | キャラの一覧と、白ふち付きキャラ・背景を作って `index.html` に埋め込むスクリプト |
