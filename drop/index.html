@@ -30,9 +30,9 @@ try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=
    PICTURE: 顔のついたつやつやのドロップがびっしり詰まった盤面そのもの
    COLOUR and TYPE: 深いソーダ色の夜空に、いちご・レモン・メロン・ソーダ・ぶどうの5色。M PLUS Rounded 1c
    LAYOUT: 上にラベル（スコア・タイム・フィーバー）、その下にびん。縦一列、スマホ優先 */
-:root{--bgimg:none;color-scheme:dark;--bg:#0d3b4f;--bg2:#082636;--ink:#fff8ec;--sub:#9fd3e3;--acc:#ffd23f;--hot:#ff4f7b}
+:root{--bgimg:none;--bgc:#4cb6e8;color-scheme:dark;--bg:#0d3b4f;--bg2:#082636;--ink:#fff8ec;--sub:#9fd3e3;--acc:#ffd23f;--hot:#ff4f7b}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#4cb6e8 var(--bgimg) center 70%/cover no-repeat;color:var(--ink);font:16px/1.4 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bgc) var(--bgimg) center 70%/cover no-repeat;color:var(--ink);font:16px/1.4 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(8,40,60,.15),rgba(8,40,60,.05) 60%,rgba(8,40,60,.25));transition:background .4s}
 body.fever::before{background:rgba(160,30,120,.35)}
 /* スマホのブラウザで、ブロック以外をなぞっても ページが スクロール・ひっぱり更新・ズームしないように固定 */
@@ -177,7 +177,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .win{color:#e83a6a}.lose{color:#4a6b78}
 
 
-.screen{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:6px;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:#4cb6e8 var(--bgimg) center 70%/cover no-repeat;overflow:hidden}
+.screen{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:6px;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:var(--bgc) var(--bgimg) center 70%/cover no-repeat;overflow:hidden}
 .screen[hidden]{display:none}
 .screen::before{content:'';position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 40%,rgba(255,248,230,.55),rgba(255,248,230,.15) 70%);pointer-events:none}
 .screen>*{position:relative}
@@ -392,7 +392,7 @@ function pickBg(){let i=Math.random()*BGS.length|0;if(BGS.length>1&&i===bgNow)i=
   bgNow=i;try{localStorage.setItem('koro-drop-bg',String(i))}catch(e){}showBg(i)}
 // 背景を だす。ホーム画面アプリの いちばん上の 帯（時刻や電池）は ページの 土台の 色に なるので、絵の 上の 色に そろえる
 function showBg(i){document.body.style.setProperty('--bgimg',`url(${BGS[i]})`);const c=BGC[i];
-  if(c){document.documentElement.style.backgroundColor=c;document.querySelector('meta[name=theme-color]')?.setAttribute('content',c)}}
+  if(c){document.documentElement.style.setProperty('--bgc',c);document.querySelector('meta[name=theme-color]')?.setAttribute('content',c)}}
 pickBg();
 // 画像は べつファイル。さきに ぜんぶ よみこんでおく（いたい顔に クルッと かわるとき 白く ならないように）
 // ぜんぶ そろうまで「よみこみちゅう」を だす（20びょう たっても おわらなければ そのまま ひらく）
