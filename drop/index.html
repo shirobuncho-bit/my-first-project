@@ -245,6 +245,11 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .bkrow{display:flex;gap:8px;margin:8px 0}
 .bkrow .sub{flex:1;min-height:46px;font-size:14px;padding:0 8px;white-space:nowrap}
 #bkText{width:100%;box-sizing:border-box;border:2px solid #1d1a14;border-radius:12px;padding:8px;font:12px/1.4 ui-monospace,monospace;resize:none;background:#fff;color:#1d1a14;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:manipulation}
+#bkCopy{transition:background .2s,color .2s}
+#bkCopy.done{background:#4caf50;color:#fff;animation:bkpop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bkpop{0%{transform:scale(.85)}100%{transform:none}}
+.bkcmsg{min-height:1.4em;margin:2px 0 0;font-weight:800;color:#2e7d32;font-size:14px}
+.bkcmsg.ng{color:#e83a6a}
 .bkmsg{min-height:1.4em;font-weight:800;color:#e83a6a;font-size:14px}
 #rank .link{display:block;margin:6px auto 0}
 #rotate{display:none}
@@ -338,7 +343,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
     <ol id="rankList"></ol>
     <div class="total">これまでの るいけいスコア<b id="total">0</b></div>
     <button class="go" id="rankBack">もどる</button>
-    <button class="link" id="bkBtn">きおくの おまじない</button>
+    <button class="link" id="bkBtn">データの かきだしと よみこみ</button>
   </div>
 </section>
 <section id="medals" class="screen" hidden aria-label="メダル">
@@ -354,6 +359,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
     <h2>きおくの おまじない</h2>
     <p class="bknote">ランキング・リプレイ・メダル・るいけいスコアを「おまじない」の もじに して とっておけるよ。メモなどに はって おけば、きろくが きえても、スマホを かえても、Safari と ホーム画面の アプリの あいだでも もどせる</p>
     <div class="bkrow"><button class="sub" id="bkCopy">おまじないを コピー</button></div>
+    <p class="bkcmsg" id="bkCopyMsg" role="status" aria-live="polite"></p>
     <h3>おまじないを となえる</h3>
     <p class="bknote">いまの きろくと あわせるよ（きえない）</p>
     <textarea id="bkText" rows="3" placeholder="おまじないを ここに はりつけ" spellcheck="false" autocomplete="off"></textarea>
@@ -730,14 +736,19 @@ function bkMerge(o){
   bkSay('おまじない せいこう！ きろくが もどったよ');setTimeout(()=>location.reload(),1500);
 }
 function bkLoad(t){const o=bkParse(t);if(!o){bkSay('おまじないが ちがうみたい… コピーした もじを ぜんぶ はってね');return}bkMerge(o)}
-$('bkCopy').onclick=async()=>{const t=bkText(),ta=$('bkText');
-  try{await navigator.clipboard.writeText(t);bkSay('コピー したよ！ メモなどに はって とっておいてね');return}catch(e){}
-  ta.value=t;ta.focus();ta.select();try{if(document.execCommand('copy')){bkSay('コピー したよ！ メモなどに はって とっておいてね');return}}catch(e){}
-  bkSay('下の もじを ぜんぶ えらんで コピーしてね')};
+// コピーできたら ボタンを みどりに して「コピー したよ！」、すぐ下に つぎに する ことを だす
+function bkCopied(ok,msg){const b=$('bkCopy'),m=$('bkCopyMsg');clearTimeout(bkCopied.t);m.textContent=msg;m.classList.toggle('ng',!ok);
+  if(!ok)return;b.classList.remove('done');void b.offsetWidth;b.classList.add('done');b.textContent='✓ コピー したよ！';
+  [1047,1319,1568].forEach((f,i)=>tone(f,.12,'triangle',.12,i*.07));
+  bkCopied.t=setTimeout(()=>{b.classList.remove('done');b.textContent='おまじないを コピー'},2500)}
+$('bkCopy').onclick=async()=>{const t=bkText(),ta=$('bkText'),ok='メモなどに はって とっておいてね';
+  try{await navigator.clipboard.writeText(t);bkCopied(true,ok);return}catch(e){}
+  ta.value=t;ta.focus();ta.select();try{if(document.execCommand('copy')){ta.value='';ta.blur();bkCopied(true,ok);return}}catch(e){}
+  bkCopied(false,'うまく コピー できなかった… 下の もじを ぜんぶ えらんで コピーしてね')};
 $('bkPaste').onclick=async()=>{let t=$('bkText').value;
   if(!t.trim()){try{t=await navigator.clipboard.readText();$('bkText').value=t}catch(e){}}
   if(!t.trim()){bkSay('おまじないを はりつけてから おしてね');return}bkLoad(t)};
-$('bkBtn').onclick=()=>{$('rank').hidden=true;$('backup').hidden=false;bkSay('');$('bkText').value='';$('bkBack').focus({preventScroll:true});$('backup').querySelector('.card').scrollTop=0};
+$('bkBtn').onclick=()=>{$('rank').hidden=true;$('backup').hidden=false;bkSay('');$('bkText').value='';clearTimeout(bkCopied.t);$('bkCopy').classList.remove('done');$('bkCopy').textContent='おまじないを コピー';$('bkCopyMsg').textContent='';$('bkBack').focus({preventScroll:true});$('backup').querySelector('.card').scrollTop=0};
 $('bkBack').onclick=()=>{$('backup').hidden=true;$('rank').hidden=false;$('bkBtn').focus()};
 
 /* ---------- sound ---------- */
