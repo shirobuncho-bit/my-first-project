@@ -324,8 +324,12 @@ button.hs{cursor:pointer;min-height:36px}
 #rankList{list-style:none;padding:0;margin:12px 0 18px;display:grid;gap:6px}
 #rankList li{display:grid;grid-template-columns:2em 52px 1fr auto;align-items:center;gap:8px;background:#fff;border:2px solid #1d1a14;border-radius:14px;padding:6px 10px;text-align:left}
 #rankList li::before{content:none}
-.rankcard .total{margin:-4px 0 16px;padding:8px 14px;border:3px solid #1d1a14;border-radius:99px;background:#ffd23f;box-shadow:0 3px 0 #1d1a14;font-size:13px;font-weight:800;color:#1d1a14;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.rankcard .total b{font-family:"Lilita One",sans-serif;font-size:26px;color:#1d1a14;font-weight:400;font-variant-numeric:tabular-nums}
+.repgo{width:100%;margin:-4px 0 16px;padding:8px 14px;border:3px solid #1d1a14;border-radius:18px;background:#ffd23f;box-shadow:0 4px 0 #1d1a14;color:#1d1a14;display:flex;align-items:center;gap:10px;text-align:left;font-size:18px;font-weight:800;cursor:pointer;min-height:56px}
+.repgo:active{transform:translateY(3px);box-shadow:0 1px 0 #1d1a14}
+.repgo small{display:block;font-size:11px;font-weight:500;color:#5a4a30;margin-top:1px}
+.repgo .ri{flex:none;width:30px;height:30px;border:2px solid #1d1a14;border-radius:8px;background:#fff;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:4px 4px 3px;box-sizing:border-box}
+.repgo .ri i{width:5px;border-radius:2px;background:#e83a6a}.repgo .ri i:nth-child(1){height:40%}.repgo .ri i:nth-child(2){height:75%;background:#3c9be0}.repgo .ri i:nth-child(3){height:100%;background:#5e9a32}
+.repgo .ra{margin-left:auto;font-size:28px;line-height:1}
 #rankList li.me{background:#ffe9a8;box-shadow:0 3px 0 #1d1a14}
 #rankList .no{font-family:"Lilita One",sans-serif;font-size:24px;text-align:center}
 #rankList li:nth-child(1) .no{color:#d9a400}#rankList li:nth-child(2) .no{color:#8a8a8a}#rankList li:nth-child(3) .no{color:#b0683a}
@@ -377,9 +381,8 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
     <h2>ランキング</h2>
     <p class="rnote">この たんまつで あそんだ 5位まで</p>
     <ol id="rankList"></ol>
-    <div class="total">これまでの るいけいスコア<b id="total">0</b></div>
+    <button class="repgo" id="repBtn"><span class="ri" aria-hidden="true"><i></i><i></i><i></i></span><span>プレイレポート<small>うでまえ・じかん・るいけいスコア など</small></span><span class="ra">›</span></button>
     <button class="go" id="rankBack">もどる</button>
-    <button class="link" id="repBtn">プレイレポート</button>
     <button class="link" id="bkBtn">データの かきだしと よみこみ</button>
   </div>
 </section>
@@ -673,7 +676,6 @@ function showRank(){
       if(r===lastEntry)li.className='me';}
     else{li.className='empty';sc.textContent='―'}
     li.append(no,face,sc,who);L.append(li)}
-  $('total').textContent=total.toLocaleString();
 }
 let rankFrom='title';
 function openRank(from){rankFrom=from;showRank();if(from==='title')$('title').hidden=true;$('rank').hidden=false;$('rankBack').focus()}
