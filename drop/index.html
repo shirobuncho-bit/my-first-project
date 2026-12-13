@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>なぞって消すてるしのくんのゲーム</title>
 <meta name="description" content="おなじ絵のブロックを なぞって消すと、じぶんのキャラが こうげき！ 60びょうで なんにん たおせるかな？">
 <meta property="og:title" content="なぞって消すてるしのくんのゲーム">
@@ -21,6 +21,8 @@ try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="てるしのくん">
+<!-- ホーム画面アプリでは 上の 帯を なくし、背景の 絵を 時計や 電池の うしろまで のばす（ホーム画面に 追加しなおすと きく） -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#5bc0eb">
 <script>
 /* 背景は ページを かきはじめる まえに きめる。iOS の Safari は 上と下の 帯の 色を ページを ひらいた ときに きめるので、
