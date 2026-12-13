@@ -149,9 +149,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .ko{position:absolute;left:0;top:0;font-family:"Lilita One",sans-serif;font-size:56px;color:#ffd23f;-webkit-text-stroke:3px #fff;paint-order:stroke fill;text-shadow:0 5px 0 #e83a6a;white-space:nowrap}
 #kos{font-size:13px;font-weight:800;color:#ffd23f}
 .kos{font-size:40px;color:#e83a6a;font-weight:800;margin:0 4px}
-#stage{--sh:clamp(120px,22vh,200px);width:100%;max-width:520px;height:var(--sh);margin-bottom:calc(var(--sh)*-.42);position:relative;display:flex;justify-content:space-between;align-items:flex-end;padding:0 4%;flex:none;z-index:3;pointer-events:none}
+#stage{--sh:clamp(120px,22vh,200px);--dn:clamp(12px,1.9vh,16px);width:100%;max-width:520px;height:var(--sh);margin-bottom:calc(var(--sh)*-.42);position:relative;display:flex;justify-content:space-between;align-items:flex-end;padding:0 4%;flex:none;z-index:3;pointer-events:none}
 .wild{height:100%;transform-origin:50% 100%}
-.chr{height:100%;transform-origin:50% 100%}
+.chr{height:100%;transform-origin:50% 100%;position:relative;top:var(--dn)} /* 上に はみださない ように キャラだけ すこし 下に（パネルとの かさなりが ふえる） */
+.vs{position:relative;top:calc(var(--dn) * .5)}
 .chr img{height:70%;max-width:none;display:block;position:relative;z-index:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.28))}
 /* ペープサート（紙人形）の持ち手の棒 */
 .stick{flex:1;width:clamp(7px,1.8vw,10px);margin-top:-10%;background:linear-gradient(90deg,#f0c98e,#c8915a 60%,#a8743f);border:2px solid #1d1a14;border-radius:0 0 5px 5px;box-shadow:2px 3px 0 rgba(0,0,0,.2)}
