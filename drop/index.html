@@ -205,7 +205,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .pup img.mir{scale:-1 1}
 .pup.star{height:100%;width:34%;z-index:1;margin:0 1%}
 .pup .stick{margin-top:-8%}
-#demo{width:min(300px,80vw);height:clamp(44px,9vh,64px);flex:none}
+/* お手本の ブロックが 上下に ゆれたり ふくらんだり しても きれない ように、まわりに よゆうを とって（ならびは そのまま） */
+#demo{--dw:min(300px,80vw);--dh:clamp(44px,9vh,64px);width:calc(var(--dw) * 1.2);height:calc(var(--dh) * 1.8);margin:calc(var(--dh) * -.4) calc(var(--dw) * -.1);flex:none;pointer-events:none}
 .menu{display:flex;flex-direction:column;gap:10px;width:min(300px,80vw)}
 .mrow{display:flex;gap:8px}.mrow .sub{flex:1;padding:0 8px;white-space:nowrap}#medalBtn b{font-variant-numeric:tabular-nums}
 .menu .go{font-size:24px;min-height:clamp(48px,8.5vh,60px)}
@@ -1201,7 +1202,7 @@ function drawDemo(t){
   const dp=DPR||1,w=demo.clientWidth*dp,h=demo.clientHeight*dp;if(!w)return;
   if(demo.width!==Math.round(w)){demo.width=Math.round(w);demo.height=Math.round(h)}
   ctx=dctx;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,demo.width,demo.height);
-  const N=4,cell=Math.min(demo.width/N,demo.height*1.15),ox=(demo.width-cell*N)/2,cy=demo.height/2;
+  const N=4,cell=Math.min(demo.width/1.2/N,demo.height/1.8*1.15),ox=(demo.width-cell*N)/2,cy=demo.height/2;
   const cyc=t%3.2,kind=Math.floor(t/3.2)%COLORS.length,n=Math.min(N,Math.floor(cyc/.45)+1),gone=cyc>2.4;
   if(!gone&&n>1){ctx.lineCap=ctx.lineJoin='round';
     for(const [lw,col] of [[cell*.24,INK],[cell*.12,'#fff']]){ctx.beginPath();ctx.moveTo(ox+cell*.5,cy);ctx.lineTo(ox+cell*(n-.5),cy);ctx.lineWidth=lw;ctx.strokeStyle=col;ctx.stroke()}}
