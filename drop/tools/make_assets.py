@@ -106,9 +106,16 @@ def bright(im, cid):
 
 # 背景もファイルを assets/ に入れて 1 行たすと、試合ごとのランダムに入る
 BGS = ["bg-seaside-original.png", "bg-school-original.png", "bg-town-original.png"]
+# スマホ（たて長の 画面）用の たて長の 背景。ない 背景は たて長の 画面でも 横長の 絵を つかう
+BGT = {
+    "bg-seaside-original.png": "bg-seaside-tall-original.png",
+    "bg-school-original.png": "bg-school-tall-original.png",
+}
 
 assets = {}
 bgs = [jpg(Image.open(A / f), 1365, f.replace("-original.png", "")) for f in BGS]
+# たて長は スマホの 画面 くらいの はば（もとの 絵より 大きく しない）
+bgt = [jpg(Image.open(A / BGT[f]), min(852, Image.open(A / BGT[f]).width), BGT[f].replace("-original.png", "")) if f in BGT else "" for f in BGS]
 
 
 def top_color(path):
@@ -122,6 +129,7 @@ def top_color(path):
 
 
 bgc = [top_color(A / f) for f in BGS]
+bgct = [top_color(A / BGT[f]) if f in BGT else "" for f in BGS]
 chars = []
 for cid, name, file, hp, *hurt in CHARS:
     im = bright(tint(Image.open(A / file).convert("RGBA"), file), cid)
@@ -134,7 +142,8 @@ for cid, name, file, hp, *hurt in CHARS:
     chars.append(f"{{id:'{cid}',name:'{name}',hp:{hp},img:'{assets[cid]}'{extra}}}")
 js = "/*ASSETS*/const CHARS=[" + ",".join(chars) + "];/*/ASSETS*/"
 # 背景は head の /*BG*/ に 書く（ページを かきはじめる まえに 背景と 帯の 色を きめるため）
-bg = ("/*BG*/var BGS=[" + ",".join(f"'{b}'" for b in bgs) + "],BGC=[" + ",".join(f"'{c}'" for c in bgc) + "];/*/BG*/")
+q = lambda a: "[" + ",".join(f"'{x}'" for x in a) + "]"
+bg = f"/*BG*/var BGS={q(bgs)},BGC={q(bgc)},BGT={q(bgt)},BGCT={q(bgct)};/*/BG*/"
 
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 html, n = re.subn(r"/\*ASSETS\*/.*?/\*/ASSETS\*/", lambda m: js, html, flags=re.S)
