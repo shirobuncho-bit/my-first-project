@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- viewport-fit=cover：ホーム画面アプリでは 背景の 絵が 時計や 電池の うしろまで のびる（字の 色は iPhone が きめる） -->
 <title>なぞって消すてるしのくんのゲーム</title>
 <meta name="description" content="おなじ絵のブロックを なぞって消すと、じぶんのキャラが こうげき！ 60びょうで なんにん たおせるかな？">
 <meta property="og:title" content="なぞって消すてるしのくんのゲーム">
@@ -21,8 +22,6 @@ try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="てるしのくん">
-<!-- ホーム画面アプリでは 背景の 絵を 画面の いちばん 上（時計や 電池の うしろ）まで のばす -->
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#5bc0eb">
 <script>
 /* 背景は ページを かきはじめる まえに きめる。iOS の Safari は 上と下の 帯の 色を ページを ひらいた ときに きめるので、
@@ -45,8 +44,6 @@ pickBg();
    LAYOUT: 上にラベル（スコア・タイム・フィーバー）、その下にびん。縦一列、スマホ優先 */
 :root{--bgimg:none;--bgc:#4cb6e8;color-scheme:dark;--bg:#0d3b4f;--bg2:#082636;--ink:#fff8ec;--sub:#9fd3e3;--acc:#ffd23f;--hot:#ff4f7b}
 *{box-sizing:border-box;min-width:0}
-/* ホーム画面アプリで 絵を 上まで のばした とき、白い 時計や 電池の 字が 見えやすい ように 上の はしだけ ほんのり くらく */
-@media (display-mode:standalone){html::after{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 22px);background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.28) 55%,rgba(0,0,0,0));pointer-events:none;z-index:1000}}
 html,body{margin:0;height:100%;background:var(--bgc) var(--bgimg) center 70%/cover no-repeat;color:var(--ink);font:16px/1.4 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(8,40,60,.15),rgba(8,40,60,.05) 60%,rgba(8,40,60,.25));transition:background .4s}
 body.fever::before{background:rgba(160,30,120,.35)}
