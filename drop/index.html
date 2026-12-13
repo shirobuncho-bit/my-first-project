@@ -316,6 +316,14 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .a2card h2{font-size:min(26px,7vw);white-space:nowrap}.a2card ol li::before{content:none}.a2card ol li{margin:6px 0}.a2card ol b{background:#ffd23f;border-radius:6px;padding:0 4px}
 .a2note{font-size:12.5px;margin-bottom:14px;opacity:.8}
 .bbtn{display:flex;gap:6px}
+#pauseBtn{position:relative;display:flex;align-items:center;gap:7px;min-height:48px;padding:0 18px 0 14px;font-size:16px;background:#ffd23f;border-width:3px;box-shadow:0 3px 0 #1d1a14;touch-action:manipulation}
+#pauseBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #1d1a14}
+#pauseBtn .pi{display:flex;gap:4px}#pauseBtn .pi i{width:5px;height:16px;border-radius:2px;background:#1d1a14}
+#pauseBtn::after{content:"";position:absolute;inset:-4px -6px -12px -10px}
+.bbtn{align-items:center}
+.bbtn #snd{margin-left:6px}
+.bbtn button{white-space:nowrap;flex-shrink:0}
+@media(max-width:360px){#pauseBtn{padding:0 13px 0 11px;font-size:15px;gap:6px}.bbtn #snd{padding:0 9px;font-size:12px;margin-left:2px}}
 #pauseBtn[hidden]{display:none}
 #pause{position:fixed;z-index:15;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
 .pausecard .btns{display:flex;flex-direction:column;gap:10px;margin-top:14px}
@@ -513,7 +521,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
     </div>
   </div>
   <div id="fx"></div>
-  <div id="bottom"><span id="cbadge" class="off"><span class="n">2</span><span class="t">コンボ</span><span class="x">スコア ×1.2</span><span class="w"><i></i></span></span><span id="rpbar" hidden><b>リプレイ</b><button class="ghost" id="rpFast">×1</button><button class="ghost" id="rpStop">やめる</button></span><span class="bbtn"><button class="ghost" id="pauseBtn" hidden aria-label="いちじていし">Ⅱ ていし</button><button class="ghost" id="snd">おと：オン</button></span></div>
+  <div id="bottom"><span id="cbadge" class="off"><span class="n">2</span><span class="t">コンボ</span><span class="x">スコア ×1.2</span><span class="w"><i></i></span></span><span id="rpbar" hidden><b>リプレイ</b><button class="ghost" id="rpFast">×1</button><button class="ghost" id="rpStop">やめる</button></span><span class="bbtn"><button class="ghost" id="pauseBtn" hidden aria-label="いちじていし"><span class="pi" aria-hidden="true"><i></i><i></i></span>ていし</button><button class="ghost" id="snd">おと：オン</button></span></div>
 </div>
 <script>
 {
