@@ -469,6 +469,8 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
       <li>6こ以上つなぐと のこり時間 <b>+1びょう</b></li>
       <li>7こ以上で <b>ボム</b>。タップすると まわり 3×3 を まとめて消して 大ダメージ</li>
       <li>10こ以上で にじいろの <b>メガボム</b>。まわり 5×5 を まとめて消す</li>
+      <li>13こ以上で <b>にじボム</b>（+2びょう）。色が じゅんばんに かわるので、消したい 色の ときに タップすると その 色の ブロックを ぜんぶ 消す</li>
+      <li>ボムが ほかの ボムを まきこむと <b>れんさ</b>。2こで 点が ×1.5、3こで ×2…</li>
       <li>2びょう いないに つぎを消すと <b>コンボ</b>。コンボが つづくほど スコアアップ（10コンボで ×2）</li>
       <li>ブロックを 40こ 消すと <b>フィーバー</b>。8びょうかん スコア ×3</li>
     </ul>
@@ -674,6 +676,8 @@ const demo=$('demo'),dctx=demo.getContext('2d');
 let W=0,H=0,S=0,OX=0,OY=0,DPR=1;
 let grid=[],chain=[],parts=[],pops=[];
 let state='title',score=0,dispScore=0,timeLeft=GAME_T,combo=0,lastClear=-9,fever=0,feverT=0,now=0;
+/* ルールの はん：1＝さいしょ、2＝ボムの れんさボーナス・13こ いじょうで にじボム（リプレイは とった ときの はんで さいせい） */
+let RULES=2;
 let st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0,col:[0,0,0,0,0]},pointerDown=false,shake=0;
 // ランキング（この端末の 5いまで）。むかしの「ハイスコア」1けんも ひきつぐ
 let top=[];
@@ -705,7 +709,7 @@ function showRank(){
       const ch=CHARS.find(c=>c.id===r.id)||CHARS.find(c=>c.name===r.c);
       if(ch){face.dataset.id=ch.id;const im=document.createElement('img');im.src=ch.img;im.alt=ch.name;face.append(im)}who.style.whiteSpace='pre-line';
       const rp=r.rid&&rps[r.rid];
-      if(rp&&rp.v===1){const bt=document.createElement('button');bt.className='rpbtn';bt.textContent='▶ みる';bt.setAttribute('aria-label',`${i+1}位の リプレイを みる`);
+      if(rp&&(rp.v===1||rp.v===2)){const bt=document.createElement('button');bt.className='rpbtn';bt.textContent='▶ みる';bt.setAttribute('aria-label',`${i+1}位の リプレイを みる`);
         bt.onclick=()=>{rankFrom='title';start({replay:rp})};who.append(document.createElement('br'),bt)}
       if(r===lastEntry)li.className='me';}
     else{li.className='empty';sc.textContent='―'}
@@ -1027,9 +1031,9 @@ function gain(base,x,y,col){
 function addFever(n){if(feverT>0)return;fever+=n;if(fever>=FEVER_NEED){fever=0;feverT=FEVER_T;st.fever++;document.body.classList.add('fever');sfxFever();showFever()}}
 function showFever(){const f=$('fevban');f.classList.remove('out');f.hidden=false;clearTimeout(showFever.t);
   showFever.t=setTimeout(()=>{f.classList.add('out');setTimeout(()=>{f.hidden=true;f.classList.remove('out')},340)},1300)}
-function timeBonus(){
+function timeBonus(sec=1){
   const t=$('time');t.classList.remove('plus');void t.offsetWidth;t.classList.add('plus');clearTimeout(timeBonus.t);timeBonus.t=setTimeout(()=>t.classList.remove('plus'),650);
-  const e=document.createElement('span');e.className='tplus';e.textContent='+1びょう';t.parentNode.style.position='relative';t.parentNode.append(e);setTimeout(()=>e.remove(),900);
+  const e=document.createElement('span');e.className='tplus';e.textContent=`+${sec}びょう`;t.parentNode.style.position='relative';t.parentNode.append(e);setTimeout(()=>e.remove(),900);
   tone(1319,.1,'sine',.12);tone(1760,.14,'sine',.1,.08);
 }
 function burst(x,y,c){const col=c<0?'#fff':COLORS[c].b;for(let i=0;i<9;i++){const a=Math.random()*6.28,v=2+Math.random()*5;parts.push({x:OX+(x+.5)*S,y:OY+(y+.5)*S,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:1,col,r:S*(.06+Math.random()*.08)})}}
@@ -1039,18 +1043,29 @@ function clearChain(){
   chain.forEach(({x,y})=>{burst(x,y,color);grid[x][y]=null});
   const base=n*n*10+(n>=5?n*20:0);
   gain(base,last.x,last.y,COLORS[color].b);st.chain=Math.max(st.chain,n);st.count+=n;st.col[color]+=n;addFever(n);
-  if(n>=6){timeLeft=Math.min(timeLeft+1,99);addPop(last.x,last.y-.7,'+1びょう','#9ef06b');timeBonus()}
-  if(n>=7){const b=cell(color,last.y);b.bomb=n>=10?2:1;grid[last.x][last.y]=b;addPop(last.x,last.y+.6,n>=10?'メガボム！ タップ!':'ボム！ タップ!','#ffd23f')}
+  const rain=RULES>=2&&n>=13,sec=rain?2:1;
+  if(n>=6){timeLeft=Math.min(timeLeft+sec,99);addPop(last.x,last.y-.7,`+${sec}びょう`,'#9ef06b');timeBonus(sec)}
+  if(n>=7){const b=cell(color,last.y);b.bomb=rain?3:n>=10?2:1;if(rain)b.t0=tick;grid[last.x][last.y]=b;addPop(last.x,last.y+.6,rain?'にじボム！ 色を えらんで タップ!':n>=10?'メガボム！ タップ!':'ボム！ タップ!','#ffd23f')}
   sfxClear(n);collapse();
 }
+// にじボムの 色は じかんで かわる（RAIN_T びょうごと）。リプレイでも おなじに なる ように tick で きめる
+const RAIN_T=.75;
+function rainColor(g){return(g.c+Math.floor((tick-(g.t0||0))*DT/RAIN_T))%COLORS.length}
+// ボム：ふつう（bomb=1）は まわり 1マス、メガ（2）は 2マス、にじ（3）は おなじ 色の ブロックを ぜんぶ けす。
+// ほかの ボムを まきこむと れんさ。ルール2では れんさ した ボムの かずで 点が ふえる（2こ ×1.5、3こ ×2 …）
+let boomK=0;
 function explode(x0,y0,depth=0){
-  const g=grid[x0][y0];if(!g)return 0;const r=g.bomb;grid[x0][y0]=null;burst(x0,y0,-1);let n=1;
-  for(let x=x0-r;x<=x0+r;x++)for(let y=y0-r;y<=y0+r;y++){
-    if(x<0||y<0||x>=COLS||y>=ROWS)continue;const h=grid[x][y];if(!h)continue;
-    if(h.bomb){n+=explode(x,y,depth+1);continue}
-    burst(x,y,h.c);grid[x][y]=null;n++;st.col[h.c]++;
-  }
-  if(depth===0){st.bomb++;if(r===2)st.mega++;addPop(x0,y0-.8,`ドカン！ ${n}こ`,'#ff7a2a',1.4);gain(n*100,x0,y0,'#ffd23f');st.count+=n;addFever(n);sfxBomb();shake=r===2?14:8;collapse()}
+  const g=grid[x0][y0];if(!g)return 0;const r=g.bomb;grid[x0][y0]=null;burst(x0,y0,-1);let n=1;if(depth===0)boomK=0;boomK++;
+  const hit=(x,y)=>{const h=grid[x][y];if(!h)return;
+    if(h.bomb){n+=explode(x,y,depth+1);return}
+    burst(x,y,h.c);grid[x][y]=null;n++;st.col[h.c]++;};
+  if(r===3){const rc=rainColor(g);for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++){const h=grid[x][y];if(h&&!h.bomb&&h.c===rc)hit(x,y)}}
+  else for(let x=x0-r;x<=x0+r;x++)for(let y=y0-r;y<=y0+r;y++){if(x<0||y<0||x>=COLS||y>=ROWS)continue;hit(x,y)}
+  if(depth===0){
+    const k=RULES>=2?boomK:1,m=1+(k-1)*.5,per=r===3?250:100;
+    st.bomb++;if(r===2)st.mega++;if(r===3)st.rain=(st.rain||0)+1;
+    addPop(x0,y0-.8,(r===3?`にじ！ ${n}こ`:`ドカン！ ${n}こ`)+(k>1?` れんさ×${m}`:''),r===3?'#c77dff':'#ff7a2a',1.4);
+    gain(Math.round(n*per*m),x0,y0,'#ffd23f');st.count+=n;addFever(n);sfxBomb();shake=r>=2||k>1?14:8;collapse()}
   return n;
 }
 
@@ -1146,6 +1161,11 @@ function drawBomb(mega,cx,cy,r,lw,t){
 }
 function drawDrop(g,cx,cy,r,sel,t){
   const lw=Math.max(2,r*.13);
+  if(g.bomb===3){ // にじボム：いま 消す 色の ブロックの まわりに にじの わ（色は じかんで かわる）
+    ctx.save();ctx.translate(cx,cy);const gl=ctx.createRadialGradient(0,0,r*.5,0,0,r*1.45);gl.addColorStop(0,'rgba(255,255,255,.85)');gl.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(0,0,r*1.45*(1+Math.sin(t*7)*.06),0,7);ctx.fill();ctx.rotate(t*2);ctx.lineWidth=r*.26;
+    for(let i=0;i<12;i++){ctx.strokeStyle=`hsl(${i*30+t*200},95%,60%)`;ctx.beginPath();ctx.arc(0,0,r*1.12,i*Math.PI/6,(i+1)*Math.PI/6+.02);ctx.stroke()}
+    ctx.restore();drawDrop({c:rainColor(g),bomb:0},cx,cy+Math.sin(t*8)*r*.05,r*(1+Math.sin(t*6)*.04),true,t);
+    ctx.save();ctx.translate(cx+r*.62,cy-r*.62);ctx.fillStyle=`hsl(${(t*400)%360},100%,62%)`;star(0,0,r*.34,5,.45);ink(lw*.6);ctx.restore();return}
   if(g.bomb){drawBomb(g.bomb===2,cx,cy,r,lw,t);return}
   const C=COLORS[g.c],blink=(Math.sin(t*.9+g.c*7+cx*.013)>.985);
   ctx.fillStyle='rgba(29,26,20,.14)';ctx.beginPath();ctx.ellipse(cx+r*.08,cy+r*.86,r*.7,r*.16,0,0,7);ctx.fill();
@@ -1243,8 +1263,8 @@ function draw(t){
     ctx.fillStyle='#fff';ctx.strokeStyle=INK;ctx.lineWidth=S*.1;
     ctx.strokeText(chain.length,OX+(l.x+.5)*S,OY+(l.y-.05)*S);ctx.fillText(chain.length,OX+(l.x+.5)*S,OY+(l.y-.05)*S);
     // いま はなすと なにが もらえるか／あと なんこで つぎの ごほうびか
-    const n=chain.length,got=n>=10?'メガボム！':n>=7?'ボム！':n>=6?'+1びょう':'',
-      next=n<6?[6,'+1びょう']:n<7?[7,'ボム']:n<10?[10,'メガボム']:null;
+    const n=chain.length,rb=RULES>=2,got=rb&&n>=13?'にじボム！':n>=10?'メガボム！':n>=7?'ボム！':n>=6?'+1びょう':'',
+      next=n<6?[6,'+1びょう']:n<7?[7,'ボム']:n<10?[10,'メガボム']:rb&&n<13?[13,'にじボム']:null;
     const lx=Math.min(Math.max(OX+(l.x+.5)*S,OX+S*1.6),OX+S*(COLS-1.6)),ly=OY+(l.y-.8)*S<OY+S*.9?OY+(l.y+1.6)*S:OY+(l.y-.8)*S;
     if(got){const w=S*(got.length*.36+.5),h=S*.52;ctx.fillStyle=n>=10?`hsl(${(now*300)%360},90%,50%)`:n>=7?'#ff7a2a':'#2e9e3a';
       rr(lx-w/2,ly-h*.8,w,h,h/2);ctx.fill();ctx.lineWidth=S*.06;ctx.strokeStyle=INK;ctx.stroke();
@@ -1334,7 +1354,8 @@ function start(opts){
   for(const id of['again','rechoose'])$(id).hidden=!!replay;
   foe=pickFoe(true);matchId++;
   if(replay&&BGS[replay.bg]){bgNow=replay.bg;showBg(replay.bg)}else pickBg();
-  rec=replay?null:{v:1,seed:sd,me:me.id,bg:bgNow,ev:[]};
+  RULES=replay?(replay.v||1):2;
+  rec=replay?null:{v:RULES,seed:sd,me:me.id,bg:bgNow,ev:[]};
   document.body.classList.remove('last');$('last').hidden=true;
   showChars();resetPoses();hp=hpShown=hpMax=foe.hp;kos=0;switching=false;
   score=dispScore=0;timeLeft=GAME_T;combo=0;fever=0;feverT=0;lastClear=-9;st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0,col:[0,0,0,0,0]};
