@@ -469,7 +469,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
       <li>6こ以上つなぐと のこり時間 <b>+1びょう</b></li>
       <li>7こ以上で <b>ボム</b>。タップすると まわり 3×3 を まとめて消して 大ダメージ</li>
       <li>10こ以上で にじいろの <b>メガボム</b>。まわり 5×5 を まとめて消す</li>
-      <li>13こ以上で <b>にじボム</b>（+2びょう）。タップすると おなじ 色の ブロックを ぜんぶ 消す</li>
+      <li>13こ以上で <b>にじボム</b>（+2びょう）。色が じゅんばんに かわるので、消したい 色の ときに タップすると その 色の ブロックを ぜんぶ 消す</li>
       <li>ボムが ほかの ボムを まきこむと <b>れんさ</b>。2こで 点が ×1.5、3こで ×2…</li>
       <li>2びょう いないに つぎを消すと <b>コンボ</b>。コンボが つづくほど スコアアップ（10コンボで ×2）</li>
       <li>ブロックを 40こ 消すと <b>フィーバー</b>。8びょうかん スコア ×3</li>
@@ -1045,9 +1045,12 @@ function clearChain(){
   gain(base,last.x,last.y,COLORS[color].b);st.chain=Math.max(st.chain,n);st.count+=n;st.col[color]+=n;addFever(n);
   const rain=RULES>=2&&n>=13,sec=rain?2:1;
   if(n>=6){timeLeft=Math.min(timeLeft+sec,99);addPop(last.x,last.y-.7,`+${sec}びょう`,'#9ef06b');timeBonus(sec)}
-  if(n>=7){const b=cell(color,last.y);b.bomb=rain?3:n>=10?2:1;grid[last.x][last.y]=b;addPop(last.x,last.y+.6,rain?'にじボム！ タップ!':n>=10?'メガボム！ タップ!':'ボム！ タップ!','#ffd23f')}
+  if(n>=7){const b=cell(color,last.y);b.bomb=rain?3:n>=10?2:1;if(rain)b.t0=tick;grid[last.x][last.y]=b;addPop(last.x,last.y+.6,rain?'にじボム！ 色を えらんで タップ!':n>=10?'メガボム！ タップ!':'ボム！ タップ!','#ffd23f')}
   sfxClear(n);collapse();
 }
+// にじボムの 色は じかんで かわる（RAIN_T びょうごと）。リプレイでも おなじに なる ように tick で きめる
+const RAIN_T=.75;
+function rainColor(g){return(g.c+Math.floor((tick-(g.t0||0))*DT/RAIN_T))%COLORS.length}
 // ボム：ふつう（bomb=1）は まわり 1マス、メガ（2）は 2マス、にじ（3）は おなじ 色の ブロックを ぜんぶ けす。
 // ほかの ボムを まきこむと れんさ。ルール2では れんさ した ボムの かずで 点が ふえる（2こ ×1.5、3こ ×2 …）
 let boomK=0;
@@ -1056,7 +1059,7 @@ function explode(x0,y0,depth=0){
   const hit=(x,y)=>{const h=grid[x][y];if(!h)return;
     if(h.bomb){n+=explode(x,y,depth+1);return}
     burst(x,y,h.c);grid[x][y]=null;n++;st.col[h.c]++;};
-  if(r===3){for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++){const h=grid[x][y];if(h&&!h.bomb&&h.c===g.c)hit(x,y)}}
+  if(r===3){const rc=rainColor(g);for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++){const h=grid[x][y];if(h&&!h.bomb&&h.c===rc)hit(x,y)}}
   else for(let x=x0-r;x<=x0+r;x++)for(let y=y0-r;y<=y0+r;y++){if(x<0||y<0||x>=COLS||y>=ROWS)continue;hit(x,y)}
   if(depth===0){
     const k=RULES>=2?boomK:1,m=1+(k-1)*.5,per=r===3?250:100;
@@ -1158,10 +1161,10 @@ function drawBomb(mega,cx,cy,r,lw,t){
 }
 function drawDrop(g,cx,cy,r,sel,t){
   const lw=Math.max(2,r*.13);
-  if(g.bomb===3){ // にじボム：けす 色が わかる ように、その 色の ブロックの まわりに にじの わ
+  if(g.bomb===3){ // にじボム：いま 消す 色の ブロックの まわりに にじの わ（色は じかんで かわる）
     ctx.save();ctx.translate(cx,cy);const gl=ctx.createRadialGradient(0,0,r*.5,0,0,r*1.45);gl.addColorStop(0,'rgba(255,255,255,.85)');gl.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(0,0,r*1.45*(1+Math.sin(t*7)*.06),0,7);ctx.fill();ctx.rotate(t*2);ctx.lineWidth=r*.26;
     for(let i=0;i<12;i++){ctx.strokeStyle=`hsl(${i*30+t*200},95%,60%)`;ctx.beginPath();ctx.arc(0,0,r*1.12,i*Math.PI/6,(i+1)*Math.PI/6+.02);ctx.stroke()}
-    ctx.restore();drawDrop({c:g.c,bomb:0},cx,cy+Math.sin(t*8)*r*.05,r*(1+Math.sin(t*6)*.04),true,t);
+    ctx.restore();drawDrop({c:rainColor(g),bomb:0},cx,cy+Math.sin(t*8)*r*.05,r*(1+Math.sin(t*6)*.04),true,t);
     ctx.save();ctx.translate(cx+r*.62,cy-r*.62);ctx.fillStyle=`hsl(${(t*400)%360},100%,62%)`;star(0,0,r*.34,5,.45);ink(lw*.6);ctx.restore();return}
   if(g.bomb){drawBomb(g.bomb===2,cx,cy,r,lw,t);return}
   const C=COLORS[g.c],blink=(Math.sin(t*.9+g.c*7+cx*.013)>.985);
