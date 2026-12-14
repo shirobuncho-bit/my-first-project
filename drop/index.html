@@ -89,6 +89,9 @@ body{position:fixed;inset:0;width:100%;overflow:hidden}
 #fbar b{position:absolute;inset:0;font-size:11px;line-height:14px;text-align:center;font-weight:800;color:#1d1a14;mix-blend-mode:normal}
 body.fever #fbar i{animation:rb 1s linear infinite;background:linear-gradient(90deg,#ff4f7b,#ffd23f,#4fe0b6,#5aa8ff,#c77dff,#ff4f7b);background-size:200% 100%}
 @keyframes rb{to{background-position:200% 0}}
+body.fnear #fbar{animation:fnear .45s ease-in-out infinite alternate}
+body.fnear #fbar i{background:#ffb000}
+@keyframes fnear{to{box-shadow:0 0 0 3px #ffd23f,0 0 12px #ffb000}}
 #jar{position:relative;flex:1;width:100%;max-width:520px;min-height:0}
 /* コンボ：ブロックに かぶらないよう 盤面の したの 左に。下の バーは つぎを 消すまでの のこり時間 */
 #cbadge{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:6px;row-gap:1px;background:#e83a6a;color:#fff;border:3px solid #1d1a14;border-radius:14px;padding:3px 10px 4px;box-shadow:0 3px 0 #1d1a14;line-height:1;text-shadow:none;transform:rotate(-3deg);text-align:left}
@@ -383,7 +386,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
 @keyframes edge{0%{opacity:1}100%{opacity:.25}}
 .banner.red{background:linear-gradient(90deg,#1d1a14,#d93a2b 40%,#ff7a2a)}
 @media(prefers-reduced-motion:reduce){body.last::after{animation:none}}
-@media(prefers-reduced-motion:reduce){#time.low,body.fever #fbar i,.flip,.vs,#count .burst{animation:none}}
+@media(prefers-reduced-motion:reduce){#time.low,body.fever #fbar i,body.fnear #fbar,.flip,.vs,#count .burst{animation:none}}
 
 /* ---------- アコークロー（たそがれどき）モード：インドネシアの かげえしばい（ワヤン・クリ）ふう ----------
    ランプに てらされた 夕やけの スクリーンに、ぜんぶが かげに なって うつる */
@@ -560,7 +563,7 @@ html.akoo .netgo{background:#f3c27a}
       <li>13こ以上で <b>にじボム</b>（+2びょう）。色が じゅんばんに かわるので、消したい 色の ときに タップすると その 色の ブロックを ぜんぶ 消す</li>
       <li>ボムが ほかの ボムを まきこむと <b>れんさ</b>。2こで 点が ×1.5、3こで ×2…</li>
       <li>2びょう いないに つぎを消すと <b>コンボ</b>。コンボが つづくほど スコアアップ（10コンボで ×2、20コンボで ×3… じょうげんなし）。10こ いじょう つないで いる あいだは コンボの じかんが とまる</li>
-      <li>ブロックを 40こ 消すと <b>フィーバー</b>。8びょうかん スコア ×3</li>
+      <li>ブロックを 40こ 消すと <b>フィーバー</b>。8びょうかん スコア ×3。フィーバー中は ばんめんの ふちが にじいろに ひかって、のこり時間の ぶん だけ みじかく なる</li>
       <li class="ak"><b>アコークロー モード</b>（むずかしい）：タイトルの 右上の 小さな ボタンを おすたびに「通常モード」と きりかわる。「アコークロー」は 沖縄の ことばで たそがれどき（「てるしの」は よあけの ひざし）。インドネシアの かげえしばいの ように ぜんぶが かげに なるので、ブロックを <b>かたちだけ</b>で みわけよう。ランキングや プレイレポートは ふつうの モードと べつ</li>
     </ul>
     <button class="sub tipsgo" id="tipsBtn">💡 高得点の コツ</button>
@@ -1240,7 +1243,7 @@ function gain(base,x,y,col,at=gt){
   if(combo>=2){const c=$('cbadge');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');tone(523*2**(Math.min(combo,12)/12),.08,'triangle',.07,.05)}
   return p;
 }
-function addFever(n){if(feverT>0)return;fever+=n;if(fever>=FEVER_NEED){fever=0;feverT=FEVER_T;st.fever++;document.body.classList.add('fever');sfxFever();showFever()}}
+function addFever(n){if(feverT>0)return;fever+=n;if(fever>=FEVER_NEED){fever=0;feverT=FEVER_T;st.fever++;document.body.classList.add('fever');sfxFever();showFever();addPop((COLS-1)/2,(ROWS-1)/2-.5,'FEVER! スコア×3','#ffd23f',1.5)}}
 function showFever(){const f=$('fevban');f.classList.remove('out');f.hidden=false;clearTimeout(showFever.t);
   showFever.t=setTimeout(()=>{f.classList.add('out');setTimeout(()=>{f.hidden=true;f.classList.remove('out')},340)},1300)}
 function timeBonus(sec=1){
@@ -1461,6 +1464,19 @@ function drawDemo(t){
   }
   ctx=mainCtx;
 }
+// フィーバー中：びんの ふちが にじいろに ひかって、のこり時間の ぶん だけ のびる（さいごの 2びょうは てんめつ）。
+// ブロックには かぶらない ので なぞる じゃまに ならない
+const lessMove=matchMedia('(prefers-reduced-motion: reduce)');
+function drawFever(t){
+  const x=OX-S*.1,y=OY-S*.1,w=S*COLS+S*.2,h=S*ROWS+S*.2,r=S*.4,per=2*(w+h)-(8-2*Math.PI)*r,f=Math.min(1,feverT/FEVER_T),sp=lessMove.matches?0:t*240;
+  const g=ctx.createLinearGradient(x,y,x+w,y+h);
+  for(let i=0;i<=6;i++)g.addColorStop(i/6,AKOO?`hsl(${(20+25*Math.sin((sp/60+i)*.9))|0},95%,${60+i%2*12}%)`:`hsl(${(sp+i*60)%360|0},95%,62%)`);
+  ctx.save();
+  if(!AKOO){rr(x,y,w,h,r);ctx.globalAlpha=.1;ctx.fillStyle=g;ctx.fill();ctx.globalAlpha=1}
+  if(feverT<2&&!lessMove.matches)ctx.globalAlpha=Math.sin(t*18)>0?1:.3;
+  rr(x,y,w,h,r);ctx.setLineDash([per*f,per+1]);ctx.lineCap='round';ctx.lineWidth=Math.max(6,S*.15);ctx.strokeStyle=g;
+  ctx.shadowColor=AKOO?'rgba(255,160,60,.9)':'rgba(255,210,63,.9)';ctx.shadowBlur=S*.35;ctx.stroke();
+  ctx.restore()}
 function draw(t){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
   if(shake>0){ctx.translate((Math.random()-.5)*shake*DPR,(Math.random()-.5)*shake*DPR);shake*=.85;if(shake<.5)shake=0}
@@ -1471,6 +1487,7 @@ function draw(t){
     g.addColorStop(0,'#fff1cc');g.addColorStop(.45,'#ffcf86');g.addColorStop(1,'#d9772f');ctx.fillStyle=g}
   else ctx.fillStyle='rgba(255,248,230,.94)';
   ctx.fill();ctx.lineWidth=Math.max(3,S*.07);ctx.strokeStyle=INK;ctx.stroke();
+  if(feverT>0)drawFever(t);
   ctx.save();rr(OX-S*.15,OY-S*.15,S*COLS+S*.3,S*ROWS+S*.3,S*.45);ctx.clip();
   const inChain=new Set(chain.map(p=>p.x*ROWS+p.y));
   if(chain.length>1){
@@ -1534,7 +1551,7 @@ function step(){
   for(let i=0;i<jobs.length;)if(jobs[i].at<=tick){const j=jobs.splice(i,1)[0];j.fn()}else i++;
   if(state!=='play')return;
   timeLeft-=DT;
-  if(feverT>0){feverT-=DT;if(feverT<=0){feverT=0;document.body.classList.remove('fever')}}
+  if(feverT>0){feverT-=DT;if(feverT<=0){feverT=0;document.body.classList.remove('fever');addPop((COLS-1)/2,(ROWS-1)/2,'フィーバー おわり','#fff',1.1)}}
   if(gt-lastClear>COMBO_WIN&&combo){lastCombo=combo;combo=0}
   tick++;gt=tick*DT;
   if(timeLeft<=0){timeLeft=0;finish()}
@@ -1562,7 +1579,8 @@ function hud(){
   $('tbar').firstElementChild.style.width=Math.min(100,timeLeft/GAME_T*100)+'%';
   $('fbar').firstElementChild.style.width=(feverT>0?feverT/FEVER_T*100:fever/FEVER_NEED*100)+'%';
   $('hbar').firstElementChild.style.width=(hpShown/hpMax*100)+'%';$('kos').textContent=kos?`${nin(kos)} たおした`:'';$('hptxt').textContent=Math.ceil(hpShown).toLocaleString();
-  $('ftxt').textContent=feverT>0?`フィーバー中！ スコア×3 あと${Math.ceil(feverT)}びょう`:`フィーバーまで あと${FEVER_NEED-fever}こ`;
+  const near=state==='play'&&!feverT&&fever>=FEVER_NEED-10;document.body.classList.toggle('fnear',near);
+  $('ftxt').textContent=feverT>0?`フィーバー中！ スコア×3 あと${Math.ceil(feverT)}びょう`:near?`もうすぐ フィーバー！ あと${FEVER_NEED-fever}こ`:`フィーバーまで あと${FEVER_NEED-fever}こ`;
   {// 10こ いじょう なぞって いる あいだは バーが とまる（コンボ キープ）
    const t10=RULES>=3&&state==='play'&&chain.length>=10?(replay?replay.ev[rpI]?.[2]?.[9]?.[2]:chainT[9]):null,keep=t10!=null&&t10*DT-lastClear<COMBO_WIN,cb=combo||(keep?lastCombo:0);
    const c=$('cbadge'),on=state==='play'&&cb>=2;c.classList.toggle('off',!on);
