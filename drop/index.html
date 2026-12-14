@@ -344,33 +344,33 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 @keyframes rpblink{50%{opacity:.55}}
 #rpbar .ghost{min-height:34px;padding:0 12px}
 @media(max-width:360px){#rpbar{gap:4px}#rpbar b{padding:3px 7px;font-size:12px}#rpbar .ghost{padding:0 9px;font-size:12px}}
-#rankList .rpbtn{margin-top:3px;min-height:28px;padding:0 10px;font-size:12px;font-weight:800;color:#fff;background:#e83a6a;border:2px solid #1d1a14;border-radius:99px;box-shadow:0 2px 0 #1d1a14;white-space:nowrap}
+:is(#rankList,#netList) .rpbtn{margin-top:3px;min-height:28px;padding:0 10px;font-size:12px;font-weight:800;color:#fff;background:#e83a6a;border:2px solid #1d1a14;border-radius:99px;box-shadow:0 2px 0 #1d1a14;white-space:nowrap}
 body.replaying .bbtn{display:none}
 .howcard{max-height:100%;overflow:auto}
 button.hs{cursor:pointer;min-height:36px}
 .rankcard{max-height:100%;overflow:auto}
 .rnote{font-size:13px!important;color:#7a6a50}
-#rankList{list-style:none;padding:0;margin:12px 0 18px;display:grid;gap:6px}
-#rankList li{display:grid;grid-template-columns:2em 52px 1fr auto;align-items:center;gap:8px;background:#fff;border:2px solid #1d1a14;border-radius:14px;padding:6px 10px;text-align:left}
-#rankList li::before{content:none}
+:is(#rankList,#netList){list-style:none;padding:0;margin:12px 0 18px;display:grid;gap:6px}
+:is(#rankList,#netList) li{display:grid;grid-template-columns:2em 52px 1fr auto;align-items:center;gap:8px;background:#fff;border:2px solid #1d1a14;border-radius:14px;padding:6px 10px;text-align:left}
+:is(#rankList,#netList) li::before{content:none}
 .repgo{width:100%;margin:-4px 0 16px;padding:8px 14px;border:3px solid #1d1a14;border-radius:18px;background:#ffd23f;box-shadow:0 4px 0 #1d1a14;color:#1d1a14;display:flex;align-items:center;gap:10px;text-align:left;font-size:18px;font-weight:800;cursor:pointer;min-height:56px}
 .repgo:active{transform:translateY(3px);box-shadow:0 1px 0 #1d1a14}
 .repgo small{display:block;font-size:11px;font-weight:500;color:#5a4a30;margin-top:1px}
 .repgo .ri{flex:none;width:30px;height:30px;border:2px solid #1d1a14;border-radius:8px;background:#fff;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:4px 4px 3px;box-sizing:border-box}
 .repgo .ri i{width:5px;border-radius:2px;background:#e83a6a}.repgo .ri i:nth-child(1){height:40%}.repgo .ri i:nth-child(2){height:75%;background:#3c9be0}.repgo .ri i:nth-child(3){height:100%;background:#5e9a32}
 .repgo .ra{margin-left:auto;font-size:28px;line-height:1}
-#rankList li.me{background:#ffe9a8;box-shadow:0 3px 0 #1d1a14}
-#rankList .no{font-family:"Lilita One",sans-serif;font-size:24px;text-align:center}
-#rankList li:nth-child(1) .no{color:#d9a400}#rankList li:nth-child(2) .no{color:#8a8a8a}#rankList li:nth-child(3) .no{color:#b0683a}
-#rankList .face{width:52px;height:52px;border-radius:14px;border:2px solid #1d1a14;background:#fff;overflow:hidden;display:block}
-#rankList .face img,.md .face img{width:100%;height:100%;object-fit:cover;object-position:50% 6%;display:block;scale:1.25;transform-origin:50% 0}
+:is(#rankList,#netList) li.me{background:#ffe9a8;box-shadow:0 3px 0 #1d1a14}
+:is(#rankList,#netList) .no{font-family:"Lilita One",sans-serif;font-size:24px;text-align:center}
+:is(#rankList,#netList) li:nth-child(1) .no{color:#d9a400}:is(#rankList,#netList) li:nth-child(2) .no{color:#8a8a8a}:is(#rankList,#netList) li:nth-child(3) .no{color:#b0683a}
+:is(#rankList,#netList) .face{width:52px;height:52px;border-radius:14px;border:2px solid #1d1a14;background:#fff;overflow:hidden;display:block}
+:is(#rankList,#netList) .face img,.md .face img{width:100%;height:100%;object-fit:cover;object-position:50% 6%;display:block;scale:1.25;transform-origin:50% 0}
 /* ワニは からだが よこに ながいので 顔（あたま）に ぐっと よせる */
-#rankList .face[data-id=wani] img,.md .face[data-id=wani] img{scale:1.8;transform-origin:24% 20%}
-#rankList .face[data-id=mongoose] img,.md .face[data-id=mongoose] img{scale:1.8;transform-origin:30% 8%}
-#rankList li:not(.empty) .face:empty{background:#f1e8d4}
-#rankList .sc{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
-#rankList .who{font-size:12px;color:#7a6a50;text-align:right;line-height:1.3}
-#rankList li.empty{color:#b5a88f;background:#fffdf6;border-style:dashed}
+:is(#rankList,#netList) .face[data-id=wani] img,.md .face[data-id=wani] img{scale:1.8;transform-origin:24% 20%}
+:is(#rankList,#netList) .face[data-id=mongoose] img,.md .face[data-id=mongoose] img{scale:1.8;transform-origin:30% 8%}
+:is(#rankList,#netList) li:not(.empty) .face:empty{background:#f1e8d4}
+:is(#rankList,#netList) .sc{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+:is(#rankList,#netList) .who{font-size:12px;color:#7a6a50;text-align:right;line-height:1.3}
+:is(#rankList,#netList) li.empty{color:#b5a88f;background:#fffdf6;border-style:dashed}
 .link{background:none;color:#1d1a14;text-decoration:underline;font-size:14px;min-height:40px;margin-top:6px}
 .rankin{font-weight:800;color:#e83a6a;font-size:18px}
 .howcard ul{margin-top:8px}
@@ -415,6 +415,25 @@ html.akoo .l1{background:#5e2142}
 html.akoo .how li.ak,html.akoo .howcard li.ak{background:rgba(184,67,47,.12);border-radius:8px}
 .howcard li.ak{padding:4px 6px}
 html.akoo #fevban div{background:linear-gradient(90deg,#5e2142,#c4462e,#f08a35,#ffcf7a,#f08a35,#c4462e,#5e2142);background-size:200% 100%}
+
+/* みんなの ランキング */
+.netgo{background:#9fd8f5;margin-top:-8px}
+.netgo .ri{font-size:18px;align-items:center;padding:0}
+.netjoin{background:#fff;border:2px dashed #1d1a14;border-radius:14px;padding:10px;margin:8px 0;display:grid;gap:6px;text-align:left}
+.netjoin[hidden]{display:none}
+.netjoin .njt{margin:0;font-size:13px;font-weight:800}
+.netjoin label{display:grid;gap:2px;font-size:12px;font-weight:800;color:#7a6a50}
+.netjoin input{font:inherit;font-size:16px;padding:6px 10px;border:2px solid #1d1a14;border-radius:10px;background:#fffdf6;color:#1d1a14;-webkit-user-select:text;user-select:text}
+.netjoin .sub{min-height:44px}
+.njmsg{margin:0!important;font-size:12px!important;font-weight:800;color:#e83a6a;min-height:1em}
+.netme{font-size:13px!important;font-weight:800;margin:4px 0!important}
+.netme .link{min-height:0;padding:0 4px;font-size:12px}
+#netList .sc{display:flex;flex-direction:column;line-height:1.1}
+#netList .sc .nm{font-size:13px;color:#1d1a14;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9em}
+#netList li.msgli{display:block;background:#fffdf6;border:2px dashed #b5a88f;text-align:center;color:#7a6a50;font-weight:800;padding:14px}
+#rnet{margin:0;font-size:clamp(11px,2.1vh,14px);font-weight:800;color:#2a7fc0}
+#rnet:empty{display:none}
+html.akoo .netgo{background:#f3c27a}
 </style>
 </head>
 <body>
@@ -444,8 +463,25 @@ html.akoo #fevban div{background:linear-gradient(90deg,#5e2142,#c4462e,#f08a35,#
     <p class="rnote">この たんまつで あそんだ 5位まで</p>
     <ol id="rankList"></ol>
     <button class="repgo" id="repBtn"><span class="ri" aria-hidden="true"><i></i><i></i><i></i></span><span>プレイレポート<small>うでまえ・じかん・るいけいスコア など</small></span><span class="ra">›</span></button>
+    <button class="repgo netgo" id="netBtn"><span class="ri" aria-hidden="true">🌏</span><span>みんなの ランキング<small>かぞくや ともだちと スコアを くらべる</small></span><span class="ra">›</span></button>
     <button class="go" id="rankBack">もどる</button>
     <button class="link" id="bkBtn">データの かきだしと よみこみ</button>
+  </div>
+</section>
+<section id="net" class="screen" hidden aria-label="みんなの ランキング">
+  <div class="card rankcard netcard">
+    <h2>みんなの ランキング<span class="mtag">アコークロー</span></h2>
+    <p class="rnote" id="netNote">30位まで</p>
+    <div id="netJoin" class="netjoin">
+      <p class="njt">さんか するには、ニックネームと 合言葉を いれてね</p>
+      <label>ニックネーム<input id="netName" maxlength="10" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="10もじ まで"></label>
+      <label>合言葉<input id="netKey" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="おうちの人に きいてね"></label>
+      <button class="sub" id="netSave">とうろく</button>
+      <p class="njmsg" id="netMsg" role="status" aria-live="polite"></p>
+    </div>
+    <p class="netme" id="netMe" hidden><span id="netMeTxt"></span> <button class="link" id="netEdit">かえる</button></p>
+    <ol id="netList"></ol>
+    <button class="go" id="netBack">もどる</button>
   </div>
 </section>
 <section id="medals" class="screen" hidden aria-label="メダル">
@@ -554,6 +590,7 @@ html.akoo #fevban div{background:linear-gradient(90deg,#5e2142,#c4462e,#f08a35,#
         <div class="big" id="rscore">0</div>
         <div class="rank" id="rrank">C</div>
         <p id="rbest"></p>
+        <p id="rnet" role="status" aria-live="polite"></p>
         <div id="rmedal"></div>
         <div class="stats">
           <div>最大チェーン<b id="rchain">0</b></div>
@@ -773,6 +810,59 @@ function showRank(){
 }
 let rankFrom='title';
 function openRank(from){rankFrom=from;showRank();if(from==='title')$('title').hidden=true;$('rank').hidden=false;$('rankBack').focus()}
+
+/* ---------- みんなの ランキング（さくらの サーバーの rank.php。リポジトリの rank-server/） ---------- */
+// ニックネームと 合言葉は この たんまつに おぼえる。合言葉が あって いれば スコアを おくる（モードごとに べつの ランキング）
+const NET_URL=(()=>{try{return localStorage.getItem('koro-drop-neturl')}catch(e){return null}})()||'https://wabi-sabi.sakura.ne.jp/teru-rank/rank.php';
+let net=null;try{const o=JSON.parse(localStorage.getItem('koro-drop-net')||'null');if(o&&o.name&&o.key)net=o}catch(e){}
+const netMode=()=>AKOO?'akoo':'normal';
+// GET は '?mode=…' など、POST は オブジェクト。text/plain で おくると ブラウザの まえぶれの 問いあわせが いらない
+async function netCall(q){const ac=window.AbortController?new AbortController():null,t=setTimeout(()=>ac&&ac.abort(),9000);
+  try{const post=q&&typeof q==='object';
+    const r=await fetch(post?NET_URL:NET_URL+(q||''),post?{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(q),signal:ac?.signal}:{cache:'no-store',signal:ac?.signal});
+    const j=await r.json().catch(()=>null);return j||{ok:false,err:'http'+r.status}}
+  catch(e){return{ok:false,err:'net'}}finally{clearTimeout(t)}}
+// つながらなかった スコアは とっておいて あとで おくる（10こ まで）
+const netRetry=r=>r.err==='net'||/^http5/.test(r.err||'');
+function netQ(){try{const a=JSON.parse(localStorage.getItem('koro-drop-netq')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function netQSave(a){try{localStorage.setItem('koro-drop-netq',JSON.stringify(a.slice(-10)))}catch(e){}}
+async function netFlush(){if(!net)return;const q=netQ();if(!q.length)return;const left=[];
+  for(const it of q){const r=await netCall({...it,op:'add',key:net.key});if(!r.ok&&netRetry(r))left.push(it)}netQSave(left)}
+async function netSend(it){if(!net)return 0;it={...it,name:net.name};await netFlush();
+  const r=await netCall({...it,op:'add',key:net.key});if(r.ok)return r.place||0;if(netRetry(r))netQSave([...netQ(),it]);return 0}
+let netRp=false;
+function netUI(){const join=!net||netUI.edit;$('netJoin').hidden=!join;$('netMe').hidden=join;
+  if(net)$('netMeTxt').textContent=`「${net.name}」で さんか ちゅう`;
+  if(join){$('netName').value=net?.name||'';$('netKey').value=net?.key||''}}
+async function netLoad(){const L=$('netList'),gen=netLoad.g=(netLoad.g||0)+1;
+  const msg=t=>{L.textContent='';const li=document.createElement('li');li.className='msgli';li.textContent=t;L.append(li)};
+  msg('よみこみ ちゅう…');await netFlush();const r=await netCall('?mode='+netMode());if(gen!==netLoad.g)return;
+  if(!r.ok||!Array.isArray(r.list)){msg('つながらなかった… あとで また ためしてね');return}
+  if(!r.list.length){msg('まだ だれも いないよ。いちばんのりを めざそう！');return}
+  L.textContent='';
+  r.list.forEach((e,i)=>{const li=document.createElement('li'),sp=(c,t)=>{const x=document.createElement('span');x.className=c;if(t!=null)x.textContent=t;return x};
+    const face=sp('face'),ch=CHARS.find(c=>c.id===e.id);if(ch){face.dataset.id=ch.id;const im=document.createElement('img');im.src=ch.img;im.alt=ch.name;face.append(im)}
+    const sc=sp('sc');sc.append(sp('nm',e.name),document.createTextNode((+e.s||0).toLocaleString()));
+    const who=sp('who',[typeof e.k==='number'?(e.k?nin(e.k):'0にん'):'',e.d].filter(Boolean).join('\n'));who.style.whiteSpace='pre-line';
+    if(e.rp){const bt=document.createElement('button');bt.className='rpbtn';bt.textContent='▶ みる';bt.setAttribute('aria-label',`${i+1}位 ${e.name}の リプレイを みる`);
+      bt.onclick=async()=>{bt.disabled=true;bt.textContent='…';const x=await netCall('?replay='+encodeURIComponent(e.rid));bt.disabled=false;
+        const rp=x.ok&&x.rec;if(rp&&Array.isArray(rp.ev)&&rp.v>=1&&rp.v<=4){netRp=true;$('net').hidden=true;rankFrom='title';start({replay:rp})}else bt.textContent='みられない'};
+      who.append(document.createElement('br'),bt)}
+    if(net&&e.name===net.name)li.className='me';
+    li.append(sp('no',i+1),face,sc,who);L.append(li)});
+}
+function openNet(){$('rank').hidden=true;$('net').hidden=false;netUI.edit=false;netUI();$('netMsg').textContent='';netLoad();$('net').querySelector('.card').scrollTop=0;$('netBack').focus({preventScroll:true})}
+$('netBtn').onclick=openNet;
+$('netBack').onclick=()=>{$('net').hidden=true;$('rank').hidden=false;$('netBtn').focus()};
+$('netEdit').onclick=()=>{netUI.edit=true;netUI();$('netName').focus()};
+$('netSave').onclick=async()=>{const say=t=>{$('netMsg').textContent=t};
+  const name=$('netName').value.normalize('NFKC').replace(/[\x00-\x1f\x7f]/g,'').trim().replace(/\s+/g,' ').slice(0,10),key=$('netKey').value.trim();
+  if(!name){say('ニックネームを いれてね');return}if(!key){say('合言葉を いれてね');return}
+  say('たしかめ ちゅう…');$('netSave').disabled=true;const r=await netCall({op:'check',key});$('netSave').disabled=false;
+  if(!r.ok){say(r.err==='key'?'合言葉が ちがうみたい。おうちの人に きいてね':'つながらなかった… あとで また ためしてね');return}
+  net={name,key};try{localStorage.setItem('koro-drop-net',JSON.stringify(net))}catch(e){}
+  netUI.edit=false;netUI();say('');[784,988,1175].forEach((f,i)=>tone(f,.12,'triangle',.1,i*.07));netLoad()};
+for(const id of['netName','netKey'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('netSave').click()});
 
 /* ---------- メダル（ミッション） ---------- */
 // f: 1しあいの けっか g で とれるか。p: あそんだ かいすう など つみかさねの メダルの [いま, めあて]
@@ -1450,7 +1540,7 @@ function start(opts){
   if(replay&&BGS[replay.bg]){bgNow=replay.bg;showBg(replay.bg)}else pickBg();
   RULES=replay?(replay.v||1):4;
   rec=replay?null:{v:RULES,seed:sd,me:me.id,bg:bgNow,ev:[],...(AKOO?{m:'akoo'}:{})};
-  document.body.classList.remove('last');$('last').hidden=true;
+  document.body.classList.remove('last');$('last').hidden=true;$('rnet').textContent='';
   showChars();resetPoses();hp=hpShown=hpMax=foe.hp;kos=0;switching=false;pend=0;
   score=dispScore=0;timeLeft=GAME_T;combo=0;lastCombo=0;fever=0;feverT=0;lastClear=-9;st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0,col:[0,0,0,0,0]};
   document.body.classList.remove('fever');newBoard();chain=[];state='count';
@@ -1489,6 +1579,9 @@ function finish(){
     if(score>0&&rec){entry.rid=Date.now().toString(36)+(Math.random()*1e6|0).toString(36)}
     place=score>0?addRank(entry):0;lastEntry=place?entry:null;
     if(place&&entry.rid)saveReplay(entry.rid,{...rec,s:score});
+    // みんなの ランキングにも おくる（とどいて ランクイン したら けっか画面に だす）
+    if(net&&entry.rid&&rec){const gen=matchId;netSend({mode:netMode(),s:entry.s,k:entry.k,id:entry.id,d:entry.d,rid:entry.rid,rec:{...rec,s:score}})
+      .then(p=>{if(p&&gen===matchId)$('rnet').textContent=`みんなの ランキング ${p}位！`})}
     newMedals=checkMedals({me:me.id,score,kos,akoo:AKOO,...st});
     if(rec)try{addReport(rec,gt)}catch(e){}
   }
@@ -1519,7 +1612,7 @@ function endReplay(){replay=null;document.body.classList.remove('replaying');$('
 $('rpStop').onclick=()=>{
   matchId++;jobs=[];state='title';calm(1);calm(2);chain=[];endReplay();
   document.body.classList.remove('fever','last');for(const id of['count','last','result'])$(id).hidden=true;
-  openRank('title')};
+  openRank('title');if(netRp){netRp=false;openNet()}};
 $('selBack').onclick=()=>{$('select').hidden=true;if(chooseFrom==='result'){$('result').hidden=false;$('rechoose').focus()}else{$('title').hidden=false;$('start').focus()}};
 const sndLabel=()=>{for(const id of['snd','snd2'])$(id).textContent='おと：'+(soundOn?'オン':'オフ')};sndLabel();
 $('snd').onclick=$('snd2').onclick=()=>{soundOn=!soundOn;sndLabel();try{localStorage.setItem('koro-drop-snd',soundOn?'1':'0')}catch(e){}};
@@ -1552,7 +1645,7 @@ let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}
   if(hiddenAt&&state==='title'&&!$('title').hidden&&Date.now()-hiddenAt>30000)pickBg()});
 addEventListener('pageshow',e=>{if(e.persisted&&state==='title'&&!$('title').hidden)pickBg()});
-$('toTitle').onclick=()=>{$('result').hidden=true;state='title';endReplay();pickBg();$('title').hidden=false;$('start').focus()};
+$('toTitle').onclick=()=>{netRp=false;$('result').hidden=true;state='title';endReplay();pickBg();$('title').hidden=false;$('start').focus()};
 document.addEventListener('touchmove',e=>{
   const sc=e.target.closest&&e.target.closest('.howcard,.rankcard,.medalcard,.bkcard,.repcard,#result .card');
   if(!sc||sc.scrollHeight<=sc.clientHeight)e.preventDefault();
