@@ -95,6 +95,7 @@ body.fever #fbar i{animation:rb 1s linear infinite;background:linear-gradient(90
 #cbadge .x{font-size:11px;font-weight:800;color:#ffd23f}
 #cbadge .w{grid-column:1/-1;height:5px;border-radius:9px;background:rgba(0,0,0,.25);margin-top:3px;overflow:hidden}
 #cbadge .w i{display:block;height:100%;background:#ffd23f;border-radius:9px}
+#cbadge.keep .w i{background:#7dff9a;box-shadow:0 0 6px #7dff9a}#cbadge.keep .t{color:#7dff9a}
 #cbadge.bump{animation:cbump .3s cubic-bezier(.2,1.8,.4,1)}
 @keyframes cbump{0%{transform:rotate(-3deg) scale(1.4)}100%{transform:rotate(-3deg) scale(1)}}
 body.fever #cbadge{background:linear-gradient(135deg,#ff4f7b,#c77dff)}
@@ -471,7 +472,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
       <li>10こ以上で にじいろの <b>メガボム</b>。まわり 5×5 を まとめて消す</li>
       <li>13こ以上で <b>にじボム</b>（+2びょう）。色が じゅんばんに かわるので、消したい 色の ときに タップすると その 色の ブロックを ぜんぶ 消す</li>
       <li>ボムが ほかの ボムを まきこむと <b>れんさ</b>。2こで 点が ×1.5、3こで ×2…</li>
-      <li>2びょう いないに つぎを消すと <b>コンボ</b>。コンボが つづくほど スコアアップ（10コンボで ×2）</li>
+      <li>2びょう いないに つぎを消すと <b>コンボ</b>。コンボが つづくほど スコアアップ（10コンボで ×2）。10こ いじょう つないで いる あいだは コンボの じかんが とまる</li>
       <li>ブロックを 40こ 消すと <b>フィーバー</b>。8びょうかん スコア ×3</li>
     </ul>
     <button class="go" id="howBack">もどる</button>
@@ -675,9 +676,10 @@ const cv=$('cv'),mainCtx=cv.getContext('2d');let ctx=mainCtx;
 const demo=$('demo'),dctx=demo.getContext('2d');
 let W=0,H=0,S=0,OX=0,OY=0,DPR=1;
 let grid=[],chain=[],parts=[],pops=[];
-let state='title',score=0,dispScore=0,timeLeft=GAME_T,combo=0,lastClear=-9,fever=0,feverT=0,now=0;
-/* ルールの はん：1＝さいしょ、2＝ボムの れんさボーナス・13こ いじょうで にじボム（リプレイは とった ときの はんで さいせい） */
-let RULES=2;
+let state='title',score=0,dispScore=0,timeLeft=GAME_T,combo=0,lastCombo=0,lastClear=-9,fever=0,feverT=0,now=0;
+/* ルールの はん：1＝さいしょ、2＝ボムの れんさボーナス・13こ いじょうで にじボム、3＝10こ いじょう つないで いる あいだは コンボが きれない
+   （リプレイは とった ときの はんで さいせい） */
+let RULES=3;
 let st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0,col:[0,0,0,0,0]},pointerDown=false,shake=0;
 // ランキング（この端末の 5いまで）。むかしの「ハイスコア」1けんも ひきつぐ
 let top=[];
@@ -709,7 +711,7 @@ function showRank(){
       const ch=CHARS.find(c=>c.id===r.id)||CHARS.find(c=>c.name===r.c);
       if(ch){face.dataset.id=ch.id;const im=document.createElement('img');im.src=ch.img;im.alt=ch.name;face.append(im)}who.style.whiteSpace='pre-line';
       const rp=r.rid&&rps[r.rid];
-      if(rp&&(rp.v===1||rp.v===2)){const bt=document.createElement('button');bt.className='rpbtn';bt.textContent='▶ みる';bt.setAttribute('aria-label',`${i+1}位の リプレイを みる`);
+      if(rp&&rp.v>=1&&rp.v<=3){const bt=document.createElement('button');bt.className='rpbtn';bt.textContent='▶ みる';bt.setAttribute('aria-label',`${i+1}位の リプレイを みる`);
         bt.onclick=()=>{rankFrom='title';start({replay:rp})};who.append(document.createElement('br'),bt)}
       if(r===lastEntry)li.className='me';}
     else{li.className='empty';sc.textContent='―'}
@@ -1022,9 +1024,11 @@ function collapse(){
 
 /* ---------- scoring ---------- */
 function mult(){return(1+combo*.1)*(feverT>0?3:1)}
-function gain(base,x,y,col){
+function gain(base,x,y,col,at=gt){
+  // 10こ いじょうの つなぎで コンボの じかんが とまって いた ときは、とちゅうで きれた コンボを もどす
+  if(RULES>=3&&!combo&&at-lastClear<COMBO_WIN)combo=lastCombo;
   const m=mult(),p=Math.round(base*m);score+=p;attack(p,col);addPop(x,y,'+'+p.toLocaleString()+(m>1.05?` ×${m.toFixed(1)}`:''),feverT>0?'#ffd23f':'#fff');
-  if(gt-lastClear<COMBO_WIN)combo++;else combo=1;lastClear=gt;st.combo=Math.max(st.combo,combo);
+  if(at-lastClear<COMBO_WIN)combo++;else combo=1;lastClear=gt;st.combo=Math.max(st.combo,combo);
   if(combo>=2){const c=$('cbadge');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');tone(523*2**(Math.min(combo,12)/12),.08,'triangle',.07,.05)}
   return p;
 }
@@ -1042,7 +1046,9 @@ function clearChain(){
   const n=chain.length,last=chain[n-1],color=grid[last.x][last.y].c;
   chain.forEach(({x,y})=>{burst(x,y,color);grid[x][y]=null});
   const base=n*n*10+(n>=5?n*20:0);
-  gain(base,last.x,last.y,COLORS[color].b);st.chain=Math.max(st.chain,n);st.count+=n;st.col[color]+=n;addFever(n);
+  // 10こ いじょう つないだら、10こめを つないだ ときに コンボの じかんが とまる（ながく なぞっても コンボが きれない）
+  const keepAt=RULES>=3&&n>=10&&chainT.length>=10?Math.min(gt,chainT[9]*DT):gt;
+  gain(base,last.x,last.y,COLORS[color].b,keepAt);st.chain=Math.max(st.chain,n);st.count+=n;st.col[color]+=n;addFever(n);
   const rain=RULES>=2&&n>=13,sec=rain?2:1;
   if(n>=6){timeLeft=Math.min(timeLeft+sec,99);addPop(last.x,last.y-.7,`+${sec}びょう`,'#9ef06b');timeBonus(sec)}
   if(n>=7){const b=cell(color,last.y);b.bomb=rain?3:n>=10?2:1;if(rain)b.t0=tick;grid[last.x][last.y]=b;addPop(last.x,last.y+.6,rain?'にじボム！ 色を えらんで タップ!':n>=10?'メガボム！ タップ!':'ボム！ タップ!','#ffd23f')}
@@ -1294,7 +1300,7 @@ function replayTick(){
   const ev=replay.ev;
   while(rpI<ev.length&&ev[rpI][0]<=tick){const e=ev[rpI++];
     if(e[1]==='b'){chain=[];explode(e[2],e[3])}
-    else{chain=e[2].map(([x,y])=>({x,y}));clearChain();chain=[]}}
+    else{chain=e[2].map(([x,y])=>({x,y}));chainT=e[2].map(q=>q[2]);clearChain();chain=[];chainT=[]}}
   const nx=ev[rpI];chain=nx&&nx[1]==='c'?nx[2].filter(q=>q[2]<=tick).map(([x,y])=>({x,y})):[];
 }
 function step(){
@@ -1306,7 +1312,7 @@ function step(){
   if(state!=='play')return;
   timeLeft-=DT;
   if(feverT>0){feverT-=DT;if(feverT<=0){feverT=0;document.body.classList.remove('fever')}}
-  if(gt-lastClear>COMBO_WIN&&combo){combo=0}
+  if(gt-lastClear>COMBO_WIN&&combo){lastCombo=combo;combo=0}
   tick++;gt=tick*DT;
   if(timeLeft<=0){timeLeft=0;finish()}
 }
@@ -1334,9 +1340,12 @@ function hud(){
   $('fbar').firstElementChild.style.width=(feverT>0?feverT/FEVER_T*100:fever/FEVER_NEED*100)+'%';
   $('hbar').firstElementChild.style.width=(hpShown/hpMax*100)+'%';$('kos').textContent=kos?`${nin(kos)} たおした`:'';$('hptxt').textContent=Math.ceil(hpShown).toLocaleString();
   $('ftxt').textContent=feverT>0?`フィーバー中！ スコア×3 あと${Math.ceil(feverT)}びょう`:`フィーバーまで あと${FEVER_NEED-fever}こ`;
-  {const c=$('cbadge'),on=state==='play'&&combo>=2;c.classList.toggle('off',!on);
-   if(on){c.querySelector('.n').textContent=combo;c.querySelector('.x').textContent=`スコア ×${(1+combo*.1).toFixed(1)}`;
-     c.querySelector('.w i').style.width=Math.max(0,100-(gt-lastClear)/COMBO_WIN*100)+'%'}}
+  {// 10こ いじょう なぞって いる あいだは バーが とまる（コンボ キープ）
+   const t10=RULES>=3&&state==='play'&&chain.length>=10?(replay?replay.ev[rpI]?.[2]?.[9]?.[2]:chainT[9]):null,keep=t10!=null&&t10*DT-lastClear<COMBO_WIN,cb=combo||(keep?lastCombo:0);
+   const c=$('cbadge'),on=state==='play'&&cb>=2;c.classList.toggle('off',!on);
+   if(on){c.querySelector('.n').textContent=cb;c.querySelector('.x').textContent=`スコア ×${(1+cb*.1).toFixed(1)}`;
+     c.classList.toggle('keep',keep);c.querySelector('.t').textContent=keep?'キープ！':'コンボ';
+     c.querySelector('.w i').style.width=Math.max(0,100-((keep?t10*DT:gt)-lastClear)/COMBO_WIN*100)+'%'}}
 }
 
 /* ---------- flow ---------- */
@@ -1354,11 +1363,11 @@ function start(opts){
   for(const id of['again','rechoose'])$(id).hidden=!!replay;
   foe=pickFoe(true);matchId++;
   if(replay&&BGS[replay.bg]){bgNow=replay.bg;showBg(replay.bg)}else pickBg();
-  RULES=replay?(replay.v||1):2;
+  RULES=replay?(replay.v||1):3;
   rec=replay?null:{v:RULES,seed:sd,me:me.id,bg:bgNow,ev:[]};
   document.body.classList.remove('last');$('last').hidden=true;
   showChars();resetPoses();hp=hpShown=hpMax=foe.hp;kos=0;switching=false;
-  score=dispScore=0;timeLeft=GAME_T;combo=0;fever=0;feverT=0;lastClear=-9;st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0,col:[0,0,0,0,0]};
+  score=dispScore=0;timeLeft=GAME_T;combo=0;lastCombo=0;fever=0;feverT=0;lastClear=-9;st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0,col:[0,0,0,0,0]};
   document.body.classList.remove('fever');newBoard();chain=[];state='count';
   let n=3;const c=$('count'),gen=matchId;
   const num=()=>{c.innerHTML=`<div class="burst"></div><div class="cd">${n}</div>`;tone(660,.1,'square',.1)};
