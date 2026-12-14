@@ -63,7 +63,7 @@ body{position:fixed;inset:0;width:100%;overflow:hidden}
 #result h2{font-size:clamp(22px,4.6vh,28px);margin:0}
 #result p{margin:2px 0;font-size:clamp(12px,2.3vh,15px)}
 #result .kos{font-size:clamp(26px,5.5vh,40px)}
-#result .big{font-size:clamp(36px,8vh,60px);line-height:1.05}
+#result .big{font-size:clamp(36px,8vh,60px);line-height:1.05;white-space:nowrap}
 #result .rank{font-size:clamp(20px,4vh,30px);margin:2px 0 4px}
 #result .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0 clamp(8px,1.8vh,18px);font-size:10px;line-height:1.25}
 #result .stats div{padding:4px 2px}
@@ -129,7 +129,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .ov[hidden]{display:none}
 .card{width:min(380px,100%);background:#fff8e6;color:#1d1a14;border:3px solid #1d1a14;border-radius:28px;padding:26px 22px;text-align:center;box-shadow:0 8px 0 #1d1a14}
 .card h1{font-size:clamp(32px,9vw,44px);line-height:1.05;margin:0 0 6px;color:#e83a6a;text-shadow:0 3px 0 #ffd23f}
-.card h2{font-size:28px;margin:0 0 4px}
+.card h2{font-size:28px;margin:0 0 4px;word-break:keep-all;overflow-wrap:anywhere}
+.rnote,.mnote{word-break:keep-all;overflow-wrap:anywhere}
 .card p{margin:6px 0;font-size:15px}
 .card ul{list-style:none;padding:0;margin:12px 0 18px;text-align:left;font-size:14px;display:grid;gap:6px}
 .card li::before{content:"●";color:#e83a6a;margin-right:6px}
@@ -913,7 +914,8 @@ $('netBtn').onclick=openNet;
 $('netBack').onclick=()=>{$('net').hidden=true;$('rank').hidden=false;$('netBtn').focus()};
 $('netEdit').onclick=()=>{netUI.edit=true;netUI();$('netName').focus()};
 $('netSave').onclick=async()=>{const say=t=>{$('netMsg').textContent=t};
-  const name=$('netName').value.normalize('NFKC').replace(/[\x00-\x1f\x7f]/g,'').trim().replace(/\s+/g,' ').slice(0,10),key=$('netKey').value.trim(),pass=$('netPass').value.normalize('NFKC').trim();
+  let name=$('netName').value.normalize('NFKC').replace(/[\x00-\x1f\x7f]/g,'').trim().replace(/\s+/g,' '),key=$('netKey').value.trim(),pass=$('netPass').value.normalize('NFKC').trim();
+  name=Array.from(name).slice(0,10).join('').trim(); // サーバーと おなじく 1もじずつ かぞえる（えもじが まっぷたつに ならない ように）
   if(!name){say('ニックネームを いれてね');return}if(!key&&netNeedKey){say('合言葉を いれてね');return}if(!/^[0-9]{4,8}$/.test(pass)){say('パスワードは 4〜8けたの すうじ だよ');return}
   say('たしかめ ちゅう…');$('netSave').disabled=true;const r=await netCall({op:'check',key,name,pass});$('netSave').disabled=false;
   if(!r.ok){if(r.err==='key'){netNeedKey=true;netKeyUI()}say(r.err==='key'?'合言葉が ちがうみたい。しってそうな人に きいてね':r.err==='pass'?'その ニックネームは もう つかわれて いるよ。パスワードが ちがうみたい':r.err==='lock'?'まちがいが つづいたので、5ふん まってから ためしてね':'つながらなかった… あとで また ためしてね');return}
@@ -1631,6 +1633,10 @@ function start(opts){
   },620);
 }
 function rankOf(s){return s>=50000?'S':s>=25000?'A':s>=12000?'B':s>=5000?'C':'D'}
+// 大きな スコアが カードから はみださない ように 文字を ちいさく する
+function fitBig(){const el=$('rscore');el.style.fontSize='';const w=el.clientWidth,sw=el.scrollWidth;
+  if(w&&sw>w)el.style.fontSize=parseFloat(getComputedStyle(el).fontSize)*w/sw*.97+'px'}
+addEventListener('resize',()=>{if(!$('result').hidden)fitBig()});
 function finish(){
   calm(1);calm(2);document.body.classList.remove('last');$('last').hidden=true;
   {const c=$('count');c.hidden=false;c.innerHTML='<div class="banner red">'+[...'TIME UP!'].map((ch,i)=>ch===' '?'<b>&nbsp;</b>':`<b style="animation-delay:${i*.04}s">${ch}</b>`).join('')+'</div>';
@@ -1665,7 +1671,7 @@ function finish(){
     $('rbest').innerHTML=wasReplay?'ランキングの「▶ みる」で また 見られるよ':place===1?'<span class="rankin">ハイスコア こうしん！ 1位</span>':place?`<span class="rankin">${place}位 に ランクイン！</span>`:'ハイスコア '+best.toLocaleString();
     $('rchain').textContent=st.chain;$('rcombo').textContent=st.combo;$('rcount').textContent=st.count;$('rfever').textContent=st.fever+'かい';
     if(wasReplay)$('rmedal').textContent='';else showMedalResult(newMedals);
-    $('best0').textContent=best.toLocaleString();$('result').hidden=false;
+    $('best0').textContent=best.toLocaleString();$('result').hidden=false;fitBig();
   },1300);
 }
 let matchId=0;
