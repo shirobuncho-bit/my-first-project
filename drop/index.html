@@ -25,12 +25,15 @@ try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=
 <script>
 /* 背景は ページを かきはじめる まえに きめる。iOS の Safari は 上と下の 帯の 色を ページを ひらいた ときに きめるので、
    さいしょから 背景の 絵の 上の 色（BGC）に して おく（よみこみ画面・ページの 下地・theme-color） */
+/* アコークロー（たそがれどき）モード：かげえしばいの みため。えらんだ モードは おぼえて おく */
+var AKOO=false;try{AKOO=localStorage.getItem('koro-drop-mode')==='akoo'}catch(e){}
+document.documentElement.classList.toggle('akoo',AKOO);var DUSK='#2a1636';
 /*BG*/var BGS=['img/bg-seaside.jpg?v=203db0a7','img/bg-school.jpg?v=375e04b8','img/bg-town.jpg?v=0724d9a5'],BGC=['#5cbfed','#f3eed2','#37a9e9'],BGT=['img/bg-seaside-tall.jpg?v=dd80d842','img/bg-school-tall.jpg?v=dacf054d',''],BGCT=['#1ba7f6','#f4eddb',''];/*/BG*/
 var bgNow=-1;try{var v=localStorage.getItem('koro-drop-bg');if(v!==null)bgNow=+v}catch(e){}
 /* たて長の 画面（スマホ）では たて長の 絵が ある 背景は そちらを つかう（パソコンなど 横長の 画面は 横長の 絵） */
 var bgTall=window.matchMedia?matchMedia('(orientation: portrait)'):{matches:false};
 function bgUse(i){return bgTall.matches&&BGT[i]?{u:BGT[i],c:BGCT[i]}:{u:BGS[i],c:BGC[i]}}
-function showBg(i){var d=document.documentElement,b=bgUse(i),c=b.c;d.style.setProperty('--bgimg','url('+b.u+')');
+function showBg(i){var d=document.documentElement,b=bgUse(i),c=AKOO?DUSK:b.c;d.style.setProperty('--bgimg','url('+b.u+')');
   if(c){d.style.setProperty('--bgc',c);var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c)}}
 function pickBg(){var i=Math.random()*BGS.length|0;if(BGS.length>1&&i===bgNow)i=(i+1+(Math.random()*(BGS.length-1)|0))%BGS.length;
   bgNow=i;try{localStorage.setItem('koro-drop-bg',String(i))}catch(e){}showBg(i)}
@@ -380,6 +383,38 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
 .banner.red{background:linear-gradient(90deg,#1d1a14,#d93a2b 40%,#ff7a2a)}
 @media(prefers-reduced-motion:reduce){body.last::after{animation:none}}
 @media(prefers-reduced-motion:reduce){#time.low,body.fever #fbar i,.flip,.vs,#count .burst{animation:none}}
+
+/* ---------- アコークロー（たそがれどき）モード：インドネシアの かげえしばい（ワヤン・クリ）ふう ----------
+   ランプに てらされた 夕やけの スクリーンに、ぜんぶが かげに なって うつる */
+:root{--dusk:radial-gradient(75% 50% at 50% 62%,rgba(255,214,140,.8),rgba(255,170,80,0) 72%),linear-gradient(180deg,#2a1636 0%,#5e2142 24%,#b23a33 50%,#e8742f 72%,#ffbf66 100%)}
+html.akoo,html.akoo body{background:var(--dusk);background-color:#2a1636}
+html.akoo body::before,html.akoo body.fever::before{z-index:-1;background:var(--bgimg) center 70%/cover no-repeat;filter:grayscale(1) contrast(2.6) brightness(1.2);mix-blend-mode:multiply;opacity:.92}
+html.akoo .screen{background:var(--dusk);background-color:#2a1636}
+html.akoo .screen::before{background:var(--bgimg) center 70%/cover no-repeat;filter:grayscale(1) contrast(2.6) brightness(1.2);mix-blend-mode:multiply;opacity:.92}
+html.akoo body.fever::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;background:rgba(255,120,40,.22);mix-blend-mode:screen}
+
+/* モードの きりかえ（タイトルの 下の 小さな ボタン） */
+/* タイトルの 右上に めだたない ように おく（おすたびに 通常 ⇄ アコークロー） */
+#title>#modeBtn{position:absolute;top:max(4px,env(safe-area-inset-top));right:max(4px,env(safe-area-inset-right));z-index:2;min-height:0;padding:3px 6px;border-radius:9px;font-size:9px;line-height:1.1;font-weight:800;background:rgba(255,248,230,.55);color:rgba(29,26,20,.75);border:1.5px solid rgba(29,26,20,.35);opacity:.85}
+#title>#modeBtn::after{content:'';position:absolute;inset:-8px}
+@media(max-height:620px){.mrow .sub{min-height:44px}.hero{min-height:96px}}
+html.akoo #title>#modeBtn{background:rgba(42,22,54,.55);color:rgba(255,230,190,.9);border-color:rgba(255,207,122,.45)}
+.mtag{display:none;vertical-align:middle;margin-left:8px;font-size:13px;padding:2px 10px;border-radius:99px;background:linear-gradient(90deg,#5e2142,#c4462e);color:#fff3d6}
+html.akoo .mtag{display:inline-block}
+/* アコークロー：キャラは かげえ（くろい かげと ぼう）、カードは ランプの ひかりの いろ */
+html.akoo .chr img,html.akoo .pup img,html.akoo .pick img{filter:drop-shadow(0 0 2px rgba(31,18,12,.45))}
+html.akoo .stick{background:#1f120c;border-color:#1f120c;box-shadow:none;width:clamp(4px,1.1vw,6px)}
+html.akoo .card,html.akoo #hud,html.akoo .ghost,html.akoo .hs,html.akoo .sub,html.akoo .tag,html.akoo .pick button{background-color:#fbe6c2}
+html.akoo .card{background:radial-gradient(90% 70% at 50% 35%,#fff3d6,#f6d29a)}
+html.akoo .go{background:#b8432f;box-shadow:0 5px 0 #6e2216}
+html.akoo .go:active{box-shadow:0 2px 0 #6e2216}
+html.akoo #c1 .tag{background:#b8432f}
+html.akoo .l2,html.akoo .l3{color:#ffcf7a}
+html.akoo .l3::first-letter{color:#ff8a4a}
+html.akoo .l1{background:#5e2142}
+html.akoo .how li.ak,html.akoo .howcard li.ak{background:rgba(184,67,47,.12);border-radius:8px}
+.howcard li.ak{padding:4px 6px}
+html.akoo #fevban div{background:linear-gradient(90deg,#5e2142,#c4462e,#f08a35,#ffcf7a,#f08a35,#c4462e,#5e2142);background-size:200% 100%}
 </style>
 </head>
 <body>
@@ -392,6 +427,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
   <p class="ld-help">なかなか ひらかない ときは、ページを よみなおしてね</p>
 </div>
 <section id="title" class="screen" aria-label="タイトル">
+  <button id="modeBtn" aria-label="モードを きりかえる">通常<br>モード</button>
   <h1 class="logo"><span class="l1">なぞって消す</span><span class="l2">てるしのくんの</span><span class="l3">ゲーム</span></h1>
   <div class="hero" id="hero"></div>
   <canvas id="demo" aria-hidden="true"></canvas>
@@ -404,7 +440,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
 </section>
 <section id="rank" class="screen" hidden aria-label="ランキング">
   <div class="card rankcard">
-    <h2>ランキング</h2>
+    <h2>ランキング<span class="mtag">アコークロー</span></h2>
     <p class="rnote">この たんまつで あそんだ 5位まで</p>
     <ol id="rankList"></ol>
     <button class="repgo" id="repBtn"><span class="ri" aria-hidden="true"><i></i><i></i><i></i></span><span>プレイレポート<small>うでまえ・じかん・るいけいスコア など</small></span><span class="ra">›</span></button>
@@ -422,7 +458,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
 </section>
 <section id="report" class="screen" hidden aria-label="プレイレポート">
   <div class="card repcard">
-    <h2>プレイレポート</h2>
+    <h2>プレイレポート<span class="mtag">アコークロー</span></h2>
     <div id="repBody"></div>
     <button class="go" id="repBack">もどる</button>
   </div>
@@ -474,6 +510,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
       <li>ボムが ほかの ボムを まきこむと <b>れんさ</b>。2こで 点が ×1.5、3こで ×2…</li>
       <li>2びょう いないに つぎを消すと <b>コンボ</b>。コンボが つづくほど スコアアップ（10コンボで ×2）。10こ いじょう つないで いる あいだは コンボの じかんが とまる</li>
       <li>ブロックを 40こ 消すと <b>フィーバー</b>。8びょうかん スコア ×3</li>
+      <li class="ak"><b>アコークロー モード</b>（むずかしい）：タイトルの 右上の 小さな ボタンを おすたびに「通常モード」と きりかわる。「アコークロー」は 沖縄の ことばで たそがれどき（「てるしの」は よあけの ひざし）。インドネシアの かげえしばいの ように ぜんぶが かげに なるので、ブロックを <b>かたちだけ</b>で みわけよう。ランキングや プレイレポートは ふつうの モードと べつ</li>
     </ul>
     <button class="go" id="howBack">もどる</button>
   </div>
@@ -535,7 +572,9 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
 <script>
 {
 const COLS=7,ROWS=8,GAME_T=60,FEVER_NEED=40,FEVER_T=8,COMBO_WIN=2.2;
-const INK='#1d1a14';
+let INK='#1d1a14';
+// アコークロー：ブロックは かげ（SH）。目と口は くりぬいて ランプの ひかり（HOLE）が とおる
+const SH='#1f120c',HOLE='#ffd58a';
 // キャラたちと同じ「ベタぬり＋太い黒線」のブロック。色と形の両方でちがいがわかる
 const COLORS=[
   {b:'#d93a2b',name:'テレビ'},   // 赤い四角いテレビ
@@ -552,12 +591,12 @@ function seed(n){seedState=n|0}
 // ゲームの 時計：1/60びょう ずつ すすめる（tick）。リプレイの 操作は この ばんごうで きろく する
 const DT=1/60;let tick=0,gt=0,jobs=[],replay=null,rec=null,rpSpeed=1,chainT=[];
 function later(sec,fn){jobs.push({at:tick+Math.round(sec/DT),fn})}
-/*ASSETS*/const CHARS=[{id:'teru',name:'てるしのくん',hp:4000,img:'img/teru.webp?v=2f0d7abb',hurt:'img/teru-hurt.webp?v=eccbdc05'},{id:'wani',name:'ワニ',hp:4000,img:'img/wani.webp?v=ef6c986a',hurt:'img/wani-hurt.webp?v=35693c58'},{id:'mongoose',name:'マングース',hp:4000,img:'img/mongoose.webp?v=6af1e2a5',hurt:'img/mongoose-hurt.webp?v=d4632b2f'},{id:'tv',name:'テレビ',hp:4000,img:'img/tv.webp?v=494fe755',hurt:'img/tv-hurt.webp?v=3c930caa'},{id:'girl',name:'女の子',hp:4000,img:'img/girl.webp?v=df6a1743',hurt:'img/girl-hurt.webp?v=543deb3a'},{id:'cactus',name:'サボテン',hp:4000,img:'img/cactus.webp?v=597da64e',hurt:'img/cactus-hurt.webp?v=cd76a97a'}];/*/ASSETS*/
+/*ASSETS*/const CHARS=[{id:'teru',name:'てるしのくん',hp:4000,img:'img/teru.webp?v=2f0d7abb',kage:'img/teru-kage.webp?v=799fb82b',hurt:'img/teru-hurt.webp?v=eccbdc05',hurtKage:'img/teru-hurt-kage.webp?v=15aa8692'},{id:'wani',name:'ワニ',hp:4000,img:'img/wani.webp?v=ef6c986a',kage:'img/wani-kage.webp?v=3d33bf87',hurt:'img/wani-hurt.webp?v=35693c58',hurtKage:'img/wani-hurt-kage.webp?v=f5b63a49'},{id:'mongoose',name:'マングース',hp:4000,img:'img/mongoose.webp?v=6af1e2a5',kage:'img/mongoose-kage.webp?v=3bb1b46c',hurt:'img/mongoose-hurt.webp?v=d4632b2f',hurtKage:'img/mongoose-hurt-kage.webp?v=e2c9fbfa'},{id:'tv',name:'テレビ',hp:4000,img:'img/tv.webp?v=494fe755',kage:'img/tv-kage.webp?v=7b957dec',hurt:'img/tv-hurt.webp?v=3c930caa',hurtKage:'img/tv-hurt-kage.webp?v=a0974405'},{id:'girl',name:'女の子',hp:4000,img:'img/girl.webp?v=df6a1743',kage:'img/girl-kage.webp?v=af14fc2b',hurt:'img/girl-hurt.webp?v=543deb3a',hurtKage:'img/girl-hurt-kage.webp?v=d83b4bfc'},{id:'cactus',name:'サボテン',hp:4000,img:'img/cactus.webp?v=597da64e',kage:'img/cactus-kage.webp?v=81381a76',hurt:'img/cactus-hurt.webp?v=cd76a97a',hurtKage:'img/cactus-hurt-kage.webp?v=0953cff6'}];/*/ASSETS*/
 // 背景：まえに 見せた 背景は つぎに つづけない（ページを ひらきなおしても おぼえておく）
 // 画像は べつファイル。さきに ぜんぶ よみこんでおく（いたい顔に クルッと かわるとき 白く ならないように）
 // ぜんぶ そろうまで「よみこみちゅう」を だす（20びょう たっても おわらなければ そのまま ひらく）
 const preload=[];{
-  const urls=[...BGS.map((_,i)=>bgUse(i).u),...CHARS.flatMap(c=>[c.img,c.hurt].filter(Boolean))],total=urls.length+1;let got=0,shown=false;
+  const urls=[...BGS.map((_,i)=>bgUse(i).u),...CHARS.flatMap(c=>(AKOO?[c.kage,c.hurtKage]:[c.img,c.hurt]).filter(Boolean))],total=urls.length+1;let got=0,shown=false;
   const finish=()=>{if(shown)return;shown=true;$('ldBar').style.width='100%';$('ldPct').textContent=100;
     setTimeout(()=>{$('loading').classList.add('done');setTimeout(()=>$('loading').remove(),450)},150)};
   const one=()=>{got++;const p=Math.round(got/total*100);$('ldBar').style.width=p+'%';$('ldPct').textContent=p;if(got>=total)finish()};
@@ -567,13 +606,16 @@ const preload=[];{
   setTimeout(finish,20000);
 }
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-{ // タイトル：てるしのくんを まんなかに大きく、ほかのキャラは左右に（左がわは右向きに反転）
+// キャラの 絵（アコークローでは かげえの 絵）
+const imgN=c=>AKOO&&c.kage?c.kage:c.img,imgH=c=>AKOO&&c.hurtKage?c.hurtKage:c.hurt;
+function buildHero(){ // タイトル：てるしのくんを まんなかに大きく、ほかのキャラは左右に（左がわは右向きに反転）
   const star=CHARS.find(c=>c.id==='teru')||CHARS[0],rest=CHARS.filter(c=>c!==star),half=Math.ceil(rest.length/2);
   const L=rest.slice(0,half),R=rest.slice(half);
-  const pup=(c,cls,mir)=>`<span class="pup ${cls}"><img class="${mir?'mir':''}" src="${c.img}" alt="${esc(c.name)}"><i class="stick"></i></span>`;
+  const pup=(c,cls,mir)=>`<span class="pup ${cls}"><img class="${mir?'mir':''}" src="${imgN(c)}" alt="${esc(c.name)}"><i class="stick"></i></span>`;
   $('hero').innerHTML=[...L.map(c=>pup(c,'',1)),pup(star,'star',0),...R.map(c=>pup(c,'',0))].join('');
+  $('pick').innerHTML=CHARS.map((c,i)=>`<button data-i="${i}"><img src="${imgN(c)}" alt=""><span class="nm">${esc(c.name)}</span></button>`).join('');
 }
-$('pick').innerHTML=CHARS.map((c,i)=>`<button data-i="${i}"><img src="${c.img}" alt=""><span class="nm">${esc(c.name)}</span></button>`).join('');
+buildHero();
 let me=CHARS[0],foe=CHARS[1]||CHARS[0],hp=foe.hp,hpMax=hp,hpShown=hp,kos=0,switching=false,pend=0;
 const imgOf=n=>$('c'+n).querySelector('img');
 const hurtOn={1:false,2:false},faceT={1:0,2:0};
@@ -581,7 +623,7 @@ const hurtOn={1:false,2:false},faceT={1:0,2:0};
 function setFace(n,hurt){
   const c=n===1?me:foe;if(!c.hurt||hurtOn[n]===hurt)return;hurtOn[n]=hurt;
   const im=imgOf(n),base=n===1?'scaleX(-1) ':'',P='perspective(500px) ';
-  const swap=()=>{if((n===1?me:foe)!==c)return;im.src=hurtOn[n]?c.hurt:c.img;
+  const swap=()=>{if((n===1?me:foe)!==c)return;im.src=hurtOn[n]?imgH(c):imgN(c);
     anim(im,[{transform:P+base+'rotateY(-90deg)'},{transform:P+base+'rotateY(0deg)'}],{duration:110,easing:'ease-out'})};
   const a=anim(im,[{transform:P+base+'rotateY(0deg)'},{transform:P+base+'rotateY(90deg)'}],{duration:110,easing:'ease-in'});
   if(a)a.onfinish=swap;else swap();
@@ -589,8 +631,8 @@ function setFace(n,hurt){
 function hurtFor(n,ms){setFace(n,true);clearTimeout(faceT[n]);faceT[n]=setTimeout(()=>setFace(n,false),ms)}
 function showChars(){
   for(const n of[1,2]){hurtOn[n]=false;clearTimeout(faceT[n])}
-  imgOf(1).src=me.img;imgOf(1).alt=me.name;$('n1').innerHTML=me.name+'<small>（キミ）</small>';
-  imgOf(2).src=foe.img;imgOf(2).alt=foe.name;$('n2').textContent=foe.name;$('hpname').textContent=foe.name;
+  imgOf(1).src=imgN(me);imgOf(1).alt=me.name;$('n1').innerHTML=me.name+'<small>（キミ）</small>';
+  imgOf(2).src=imgN(foe);imgOf(2).alt=foe.name;$('n2').textContent=foe.name;$('hpname').textContent=foe.name;
 }
 showChars();
 const anim=(el,k,o)=>el.animate?el.animate(k,o):null;
@@ -619,7 +661,7 @@ function wildMove(n){
   }
   wildA[n]=anim(el,k,o);if(wildA[n])wildA[n].onfinish=()=>{wildA[n]=null};
 }
-function attack(dmg,col){
+function attack(dmg,col){if(AKOO)col='#ffc46b';
   // あいてが いれかわる あいだの こうげきは ためて おき、つぎの あいてが でて きたら あたる（ルール4〜）
   if(!switching)hp=Math.max(0,hp-dmg);else if(RULES>=4&&state==='play')pend+=dmg;const live=!switching;
   const a=$('c1').getBoundingClientRect(),b=$('c2').getBoundingClientRect();
@@ -668,7 +710,7 @@ function knockOut(){
   });
   later(1.3,()=>{if(gen!==matchId||state!=='play')return;
     foe=pickFoe();hpMax=foe.hp;hp=hpShown=hpMax;switching=false;hurtOn[2]=false;clearTimeout(faceT[2]);
-    imgOf(2).src=foe.img;imgOf(2).alt=foe.name;$('n2').textContent=foe.name;$('hpname').textContent=foe.name;
+    imgOf(2).src=imgN(foe);imgOf(2).alt=foe.name;$('n2').textContent=foe.name;$('hpname').textContent=foe.name;
     $('c2').getAnimations?.().forEach(a=>a.cancel());
     anim($('c2'),[{transform:'translateX(130%)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,1.3,.4,1)'});
     if(pend>0){const d=pend;pend=0;hp=Math.max(0,hp-d);
@@ -690,23 +732,27 @@ let state='title',score=0,dispScore=0,timeLeft=GAME_T,combo=0,lastCombo=0,lastCl
 let RULES=4;
 let st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0,col:[0,0,0,0,0]},pointerDown=false,shake=0;
 // ランキング（この端末の 5いまで）。むかしの「ハイスコア」1けんも ひきつぐ
-let top=[];
-try{top=JSON.parse(localStorage.getItem('koro-drop-top5')||'null')||[];if(!Array.isArray(top))top=[]}catch(e){top=[]}
-if(!top.length){let old=0;try{old=+localStorage.getItem('koro-drop-best')||0}catch(e){}if(old>0)top=[{s:old}]}
-top=top.filter(r=>r&&typeof r.s==='number').sort((a,b)=>b.s-a.s).slice(0,5);
-let best=top[0]?.s||0,lastEntry=null;
-// るいけいスコア。この きのうを いれる まえの ぶんは わからないので、ランキングに のこっている ぶんを はじめの あたいに する
-let total=NaN;try{total=parseInt(localStorage.getItem('koro-drop-total'),10)}catch(e){}
-if(!(total>=0))total=top.reduce((a,r)=>a+r.s,0);
-$('best0').textContent=best.toLocaleString();
+// アコークロー モードの きろくは「-akoo」の ついた べつの ばしょに とっておく
+const MSFX=()=>AKOO?'-akoo':'',MK=k=>'koro-drop-'+k+MSFX();
+let top=[],best=0,lastEntry=null,total=0;
+function loadTop(){
+  top=[];try{top=JSON.parse(localStorage.getItem(MK('top5'))||'null')||[];if(!Array.isArray(top))top=[]}catch(e){top=[]}
+  if(!top.length&&!AKOO){let old=0;try{old=+localStorage.getItem('koro-drop-best')||0}catch(e){}if(old>0)top=[{s:old}]}
+  top=top.filter(r=>r&&typeof r.s==='number').sort((a,b)=>b.s-a.s).slice(0,5);
+  best=top[0]?.s||0;lastEntry=null;
+  // るいけいスコア。この きのうを いれる まえの ぶんは わからないので、ランキングに のこっている ぶんを はじめの あたいに する
+  total=NaN;try{total=parseInt(localStorage.getItem(MK('total')),10)}catch(e){}
+  if(!(total>=0))total=top.reduce((a,r)=>a+r.s,0);
+  $('best0').textContent=best.toLocaleString();}
+loadTop();
 // リプレイ：ランキング（5位まで）に はいった しあいの 操作の きろく。5位から おちたら けす
-function loadReplays(){try{const o=JSON.parse(localStorage.getItem('koro-drop-replays')||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}}
+function loadReplays(){try{const o=JSON.parse(localStorage.getItem(MK('replays'))||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}}
 function saveReplay(rid,data){const o=loadReplays();o[rid]=data;
   const keep=new Set(top.map(r=>r.rid).filter(Boolean));for(const k of Object.keys(o))if(!keep.has(k))delete o[k];
-  try{localStorage.setItem('koro-drop-replays',JSON.stringify(o))}catch(e){}}
+  try{localStorage.setItem(MK('replays'),JSON.stringify(o))}catch(e){}}
 function addRank(entry){
   top.push(entry);top.sort((a,b)=>b.s-a.s);top=top.slice(0,5);
-  try{localStorage.setItem('koro-drop-top5',JSON.stringify(top));localStorage.setItem('koro-drop-best',top[0]?.s||0)}catch(e){}
+  try{localStorage.setItem(MK('top5'),JSON.stringify(top));localStorage.setItem(MK('best'),top[0]?.s||0)}catch(e){}
   best=top[0]?.s||0;const i=top.indexOf(entry);return i<0?0:i+1;
 }
 function showRank(){
@@ -762,6 +808,8 @@ const MEDALS=[
   {id:'d3',t:1,ic:'3日',name:'3にち あそんだ',cond:'3にち あそぶ',p:m=>[m.dn,3]},
   {id:'d7',t:2,ic:'7日',name:'7にち あそんだ',cond:'7にち あそぶ',p:m=>[m.dn,7]},
   {id:'all',t:2,ic:'ALL',name:'みんなと なかよし',cond:'ぜんぶの キャラで あそぶ',p:m=>[CHARS.filter(c=>m.ch[c.id]).length,CHARS.length]},
+  {id:'ak1',t:1,ic:'かげ',name:'かげえ デビュー',cond:'アコークローで あそぶ',f:g=>!!g.akoo},
+  {id:'ak10',t:3,ic:'かげ',name:'たそがれの たつじん',cond:'アコークローで 1かいに 10にん たおす',f:g=>!!g.akoo&&g.kos>=10},
   ...CHARS.map(c=>({id:'c_'+c.id,t:2,ch:c,name:c.name+' マスター',cond:c.name+'で 1かいに 10にん たおす',f:g=>g.me===c.id&&g.kos>=10}))
 ];
 let med={got:{},n:0,k:0,dn:0,day:'',ch:{}};
@@ -774,7 +822,7 @@ function medalCount(){$('medal0').textContent=`${MEDALS.filter(medalDone).length
 // しあいが おわったら よぶ。あたらしく とれた メダルを かえす
 function checkMedals(g){
   const nd=new Date(),day=`${nd.getFullYear()}-${nd.getMonth()+1}-${nd.getDate()}`;
-  med.n++;med.k+=g.kos;med.ch[g.me]=1;if(med.day!==day){med.day=day;med.dn++}
+  med.n++;med.k+=g.kos;if(g.akoo){med.na=(med.na||0)+1;med.ka=(med.ka||0)+g.kos}med.ch[g.me]=1;if(med.day!==day){med.day=day;med.dn++}
   const got=[];
   for(const m of MEDALS){if(medalDone(m))continue;
     const ok=m.f?m.f(g):(([a,b])=>a>=b)(m.p(med));
@@ -833,7 +881,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state==='play'&&!re
 // この きのうが はいってからの しあいを くわしく きろくする（リプレイは かぞえない）
 const REP0=()=>({v:1,since:'',dg:0,sec:0,count:0,clears:0,hist:{},bombs:0,megas:0,ext:0,col:[0,0,0,0,0],ch:{},recent:[]});
 let rep=REP0();
-try{const o=JSON.parse(localStorage.getItem('koro-drop-report')||'null');if(o&&o.v===1)rep={...REP0(),...o}}catch(e){}
+function loadRep(){rep=REP0();try{const o=JSON.parse(localStorage.getItem(MK('report'))||'null');if(o&&o.v===1)rep={...REP0(),...o}}catch(e){}}
+loadRep();
 const med_=a=>{if(!a.length)return 0;const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 // 1しあいの きろく（rec の 操作の じかんから はかる）
@@ -852,7 +901,7 @@ function addReport(r,sec){
   // うでまえの ぜんたいの へいきん（しあいごとの あたいの へいきん）
   for(const key of['gap','srch','tr','len','p6','p7','bm','cb','ext']){rep['sum_'+key]=(rep['sum_'+key]||0)+g[key]}
   rep.recent.push(g);rep.recent=rep.recent.slice(-20);
-  try{localStorage.setItem('koro-drop-report',JSON.stringify(rep))}catch(e){}
+  try{localStorage.setItem(MK('report'),JSON.stringify(rep))}catch(e){}
 }
 function fmtTime(sec){sec=Math.round(sec);const h=sec/3600|0,m=(sec%3600)/60|0,s=sec%60;return h?`${h}じかん ${m}ふん`:m?`${m}ふん ${s}びょう`:`${s}びょう`}
 function blockIcon(c){const cv2=document.createElement('canvas'),px=96;cv2.width=cv2.height=px;const keep=ctx;
@@ -863,10 +912,12 @@ function showReport(){
   // そうごう
   h3('そうごう');const gr=el('div','repgrid');
   const tile=(lab,val)=>{const d=el('div',null,lab),b=el('b');for(const part of String(val).split(' ')){const sp=el('span',null,part+' ');sp.style.whiteSpace='nowrap';sp.style.display='inline-block';b.append(sp)}d.append(b);gr.append(d)};
-  tile('あそんだ かいすう',`${Math.max(med.n,rep.dg).toLocaleString()}かい`);
+  // かいすう・たおした かずは メダルの きろく（りょうほうの モードの ごうけい）から この モードの ぶんを だす
+  const nA=med.na||0,kA=med.ka||0;
+  tile('あそんだ かいすう',`${(AKOO?Math.max(nA,rep.dg):Math.max(med.n-nA,rep.dg)).toLocaleString()}かい`);
   tile('あそんだ じかん',rep.dg?fmtTime(rep.sec):'―');
   tile('るいけいスコア',total.toLocaleString());
-  tile('たおした ごうけい',`${med.k.toLocaleString()}にん`);
+  tile('たおした ごうけい',`${(AKOO?kA:med.k-kA).toLocaleString()}にん`);
   tile('けした ブロック',rep.dg?`${rep.count.toLocaleString()}こ`:'―');
   tile('1かい あたり',rep.dg?`${Math.round(Object.values(rep.ch).reduce((a,c)=>a+c.s,0)/rep.dg).toLocaleString()}てん`:'―');
   B.append(gr);
@@ -913,7 +964,13 @@ $('repBack').onclick=()=>{$('report').hidden=true;$('rank').hidden=false;$('repB
 /* ---------- きおくの おまじない（きろくを もじで 書き出し・よみこみ） ---------- */
 // おまじない：TERUSHINO-OMAJINAI-1: の あとに JSON を base64 に したもの
 const BK_HEAD='TERUSHINO-OMAJINAI-1:';
-function bkData(){return{app:'koro-drop',v:1,at:new Date().toISOString(),top5:top,total,replays:loadReplays(),medals:med,report:rep}}
+// モードごとの きろく（いまの モードは よみこみずみの ものを、もう ひとつは ほぞんして ある ものを つかう）
+function secOf(sfx){if(sfx===MSFX())return{top5:top,total,replays:loadReplays(),report:rep};
+  const g=k=>{try{return JSON.parse(localStorage.getItem('koro-drop-'+k+sfx)||'null')}catch(e){return null}};
+  let t5=g('top5');if(!Array.isArray(t5))t5=[];if(!t5.length&&!sfx){const old=+g('best')||0;if(old>0)t5=[{s:old}]}
+  t5=t5.filter(r=>r&&typeof r.s==='number');const tt=+g('total'),rp=g('replays'),r=g('report');
+  return{top5:t5,total:tt>=0?tt:t5.reduce((a,x)=>a+x.s,0),replays:rp&&typeof rp==='object'?rp:{},report:r&&r.v===1?{...REP0(),...r}:REP0()}}
+function bkData(){return{app:'koro-drop',v:1,at:new Date().toISOString(),...secOf(''),medals:med,akoo:secOf('-akoo')}}
 function bkText(){const j=JSON.stringify(bkData());return BK_HEAD+btoa(unescape(encodeURIComponent(j)))}
 // よみこみは ゆるめに：まえや うしろに ほかの もじが あっても、とちゅうに 空白・改行が はいっても、
 // 「-」や「:」が 全角や ちがう 記号に かわっても よめる ように する。よめない ときは その わけを かえす
@@ -927,22 +984,26 @@ function bkParse(t){t=String(t||'').normalize('NFKC').trim();
   try{const o=JSON.parse(j);return o&&o.app==='koro-drop'?o:{err:'bad',len}}catch(e){return{err:'cut',len}}}
 function bkSay(t){$('bkMsg').textContent=t}
 // よみこみ：いまの きろくと あわせる（おなじ おまじないを 2かい となえても ふえすぎない ように、かいすうは 大きいほう）
-function bkMerge(o){
-  const rows=[...top,...(Array.isArray(o.top5)?o.top5:[])].filter(r=>r&&typeof r.s==='number');
+function mergeSec(a,o){
+  const rows=[...a.top5,...(Array.isArray(o.top5)?o.top5:[])].filter(r=>r&&typeof r.s==='number');
   const seen=new Set(),uniq=[];for(const r of rows){const k=r.rid||`${r.s}|${r.d}|${r.id}`;if(seen.has(k))continue;seen.add(k);uniq.push(r)}
   uniq.sort((a,b)=>b.s-a.s);const nt=uniq.slice(0,5);
-  const rp={...loadReplays(),...(o.replays&&typeof o.replays==='object'?o.replays:{})},keep=new Set(nt.map(r=>r.rid).filter(Boolean));
+  const rp={...a.replays,...(o.replays&&typeof o.replays==='object'?o.replays:{})},keep=new Set(nt.map(r=>r.rid).filter(Boolean));
   for(const k of Object.keys(rp))if(!keep.has(k))delete rp[k];
-  const m=o.medals&&typeof o.medals==='object'?o.medals:{};
-  const nm={got:{...(m.got||{}),...med.got},n:Math.max(med.n,+m.n||0),k:Math.max(med.k,+m.k||0),dn:Math.max(med.dn,+m.dn||0),day:med.day||m.day||'',ch:{...(m.ch||{}),...med.ch}};
-  const ntot=Math.max(total,+o.total||0);
+  const ntot=Math.max(a.total,+o.total||0),rep=a.report;
   // レポート：しあいの かずが おおい ほうを のこし、さいきんの しあいは 1つに まとめる
   const orp=o.report&&o.report.v===1?o.report:null;let nrep=rep;
   if(orp){nrep={...REP0(),...((+orp.dg||0)>rep.dg?orp:rep)};const seenT=new Set(),rc=[];
     for(const g of[...(rep.recent||[]),...(orp.recent||[])].sort((a,b)=>a.t-b.t))if(g&&!seenT.has(g.t)){seenT.add(g.t);rc.push(g)}
     nrep.recent=rc.slice(-20)}
-  try{localStorage.setItem('koro-drop-top5',JSON.stringify(nt));localStorage.setItem('koro-drop-best',nt[0]?.s||0);
-    localStorage.setItem('koro-drop-replays',JSON.stringify(rp));localStorage.setItem('koro-drop-medals',JSON.stringify(nm));localStorage.setItem('koro-drop-total',ntot);localStorage.setItem('koro-drop-report',JSON.stringify(nrep))}
+  return{top5:nt,replays:rp,total:ntot,report:nrep}}
+function saveSec(x,sfx){const S=(k,v)=>localStorage.setItem('koro-drop-'+k+sfx,v);
+  S('top5',JSON.stringify(x.top5));S('best',x.top5[0]?.s||0);S('replays',JSON.stringify(x.replays));S('total',x.total);S('report',JSON.stringify(x.report))}
+function bkMerge(o){
+  const A=mergeSec(secOf(''),o),B=mergeSec(secOf('-akoo'),o.akoo&&typeof o.akoo==='object'?o.akoo:{});
+  const m=o.medals&&typeof o.medals==='object'?o.medals:{};
+  const nm={got:{...(m.got||{}),...med.got},n:Math.max(med.n,+m.n||0),k:Math.max(med.k,+m.k||0),dn:Math.max(med.dn,+m.dn||0),na:Math.max(med.na||0,+m.na||0),ka:Math.max(med.ka||0,+m.ka||0),day:med.day||m.day||'',ch:{...(m.ch||{}),...med.ch}};
+  try{saveSec(A,'');saveSec(B,'-akoo');localStorage.setItem('koro-drop-medals',JSON.stringify(nm))}
   catch(e){bkSay('ほぞん できなかった…');return}
   bkSay('おまじない せいこう！ きろくが もどったよ');setTimeout(()=>location.reload(),1500);
 }
@@ -953,9 +1014,10 @@ function bkLoad(t){const o=bkParse(t);
   bkAsk(o)}
 // となえる まえに、いまの きろくと おまじないの なかみを ならべて 見せて たしかめる
 function bkSum(d){const t5=Array.isArray(d.top5)?d.top5:[],m=d.medals&&typeof d.medals==='object'?d.medals:{},r=d.report&&typeof d.report==='object'?d.report:{};
-  return{best:Math.max(0,...t5.map(x=>+x?.s||0)),medal:Object.keys(m.got||{}).length,games:Math.max(+m.n||0,+r.dg||0),total:+d.total||0}}
+  const ak=d.akoo&&Array.isArray(d.akoo.top5)?d.akoo.top5:[];
+  return{best:Math.max(0,...t5.map(x=>+x?.s||0)),ak:Math.max(0,...ak.map(x=>+x?.s||0)),medal:Object.keys(m.got||{}).length,games:Math.max(+m.n||0,+r.dg||0),total:+d.total||0}}
 function bkAsk(o){const a=bkSum(bkData()),b=bkSum(o),f=n=>n.toLocaleString();
-  const rows=[['1いの スコア','best','てん'],['メダル','medal','こ'],['あそんだ かず','games','かい'],['るいけいスコア','total','てん']];
+  const rows=[['1いの スコア','best','てん'],...(a.ak||b.ak?[['アコークロー 1い','ak','てん']]:[]),['メダル','medal','こ'],['あそんだ かず','games','かい'],['るいけいスコア','total','てん']];
   $('bkAskBody').innerHTML=rows.map(([l,k,u])=>`<tr><td>${l}</td><td>${f(a[k])}${u}</td><td class="${b[k]>a[k]?'up':''}">${f(b[k])}${u}</td></tr>`).join('');
   const at=Date.parse(o.at);
   $('bkAskNote').textContent=(isNaN(at)?'':`${new Date(at).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}に つくった おまじない。`)+'いまの きろくと あわせて、いい ほうを のこすよ。となえたら もとには もどせないよ';
@@ -1048,7 +1110,7 @@ function timeBonus(sec=1){
   const e=document.createElement('span');e.className='tplus';e.textContent=`+${sec}びょう`;t.parentNode.style.position='relative';t.parentNode.append(e);setTimeout(()=>e.remove(),900);
   tone(1319,.1,'sine',.12);tone(1760,.14,'sine',.1,.08);
 }
-function burst(x,y,c){const col=c<0?'#fff':COLORS[c].b;for(let i=0;i<9;i++){const a=Math.random()*6.28,v=2+Math.random()*5;parts.push({x:OX+(x+.5)*S,y:OY+(y+.5)*S,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:1,col,r:S*(.06+Math.random()*.08)})}}
+function burst(x,y,c){const col=c<0?'#fff':AKOO?SH:COLORS[c].b;for(let i=0;i<9;i++){const a=Math.random()*6.28,v=2+Math.random()*5;parts.push({x:OX+(x+.5)*S,y:OY+(y+.5)*S,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:1,col,r:S*(.06+Math.random()*.08)})}}
 function addPop(x,y,t,col,sz=1){pops.push({x:OX+(x+.5)*S,y:OY+(y+.5)*S,t,col,life:1,sz})}
 function clearChain(){
   const n=chain.length,last=chain[n-1],color=grid[last.x][last.y].c;
@@ -1120,7 +1182,7 @@ function resize(){
 new ResizeObserver(resize).observe(cv);
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
 function face(x,y,k,sel,blink,talk){
-  ctx.fillStyle=INK;ctx.strokeStyle=INK;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.fillStyle=ctx.strokeStyle=INK===SH?HOLE:INK;ctx.lineCap='round';ctx.lineJoin='round';
   const ex=k*.27,ey=y-k*.08;
   if(blink){ctx.lineWidth=k*.08;ctx.beginPath();ctx.moveTo(x-ex-k*.08,ey);ctx.lineTo(x-ex+k*.08,ey);ctx.moveTo(x+ex-k*.08,ey);ctx.lineTo(x+ex+k*.08,ey);ctx.stroke()}
   else{ctx.beginPath();ctx.ellipse(x-ex,ey,k*.075,k*.105,0,0,7);ctx.ellipse(x+ex,ey,k*.075,k*.105,0,0,7);ctx.fill()}
@@ -1181,14 +1243,15 @@ function drawDrop(g,cx,cy,r,sel,t){
     ctx.restore();drawDrop({c:rainColor(g),bomb:0},cx,cy+Math.sin(t*8)*r*.05,r*(1+Math.sin(t*6)*.04),true,t);
     ctx.save();ctx.translate(cx+r*.62,cy-r*.62);ctx.fillStyle=`hsl(${(t*400)%360},100%,62%)`;star(0,0,r*.34,5,.45);ink(lw*.6);ctx.restore();return}
   if(g.bomb){drawBomb(g.bomb===2,cx,cy,r,lw,t);return}
-  const C=COLORS[g.c],blink=(Math.sin(t*.9+g.c*7+cx*.013)>.985);
+  const sh=AKOO,ink0=INK;if(sh)INK=SH;
+  const C=COLORS[g.c],B=sh?SH:C.b,blink=(Math.sin(t*.9+g.c*7+cx*.013)>.985);
   ctx.fillStyle='rgba(29,26,20,.14)';ctx.beginPath();ctx.ellipse(cx+r*.08,cy+r*.86,r*.7,r*.16,0,0,7);ctx.fill();
-  ctx.fillStyle=C.b;
+  ctx.fillStyle=B;
   if(g.c===0){ // テレビ
     ctx.beginPath();ctx.moveTo(cx-r*.32,cy-r*1.0);ctx.lineTo(cx,cy-r*.72);ctx.lineTo(cx+r*.32,cy-r*1.0);ctx.lineWidth=lw*.8;ctx.strokeStyle=INK;ctx.stroke();
     ctx.fillStyle=INK;ctx.beginPath();ctx.arc(cx-r*.34,cy-r*1.02,r*.09,0,7);ctx.arc(cx+r*.34,cy-r*1.02,r*.09,0,7);ctx.fill();
-    ctx.fillStyle=C.b;rr(cx-r*.95,cy-r*.75,r*1.9,r*1.6,r*.3);ink(lw);
-    ctx.fillStyle='#fff6dc';rr(cx-r*.66,cy-r*.5,r*1.32,r*1.08,r*.2);ink(lw*.75);
+    ctx.fillStyle=B;rr(cx-r*.95,cy-r*.75,r*1.9,r*1.6,r*.3);ink(lw);
+    ctx.fillStyle=sh?SH:'#fff6dc';rr(cx-r*.66,cy-r*.5,r*1.32,r*1.08,r*.2);ink(lw*.75);
     face(cx,cy+r*.02,r*.85,sel,blink);
   }else if(g.c===1){ // おひさま
     ctx.beginPath();
@@ -1201,7 +1264,7 @@ function drawDrop(g,cx,cy,r,sel,t){
     ctx.lineCap='round';ctx.lineJoin='round';
     for(const [sx,y0,y1] of [[-1,.5,-.12],[1,.3,-.4]]){
       arm(sx,y0,y1);ctx.lineWidth=r*.24+lw*2;ctx.strokeStyle=INK;ctx.stroke();
-      arm(sx,y0,y1);ctx.lineWidth=r*.24;ctx.strokeStyle=C.b;ctx.stroke();
+      arm(sx,y0,y1);ctx.lineWidth=r*.24;ctx.strokeStyle=B;ctx.stroke();
     }
     ctx.beginPath();ctx.roundRect?ctx.roundRect(cx-r*.5,cy-r*.98,r*1.0,r*1.86,[r*.5,r*.5,r*.16,r*.16]):ctx.rect(cx-r*.5,cy-r*.98,r*1.0,r*1.86);ink(lw);
     ctx.lineWidth=lw*.6;ctx.beginPath();ctx.moveTo(cx-r*.22,cy+r*.42);ctx.lineTo(cx-r*.22,cy+r*.72);ctx.moveTo(cx+r*.22,cy+r*.42);ctx.lineTo(cx+r*.22,cy+r*.72);ctx.moveTo(cx,cy-r*.92);ctx.lineTo(cx,cy-r*.7);ctx.stroke();
@@ -1211,12 +1274,12 @@ function drawDrop(g,cx,cy,r,sel,t){
     ctx.bezierCurveTo(cx+r*.3,cy-r*.6,cx+r*.86,cy-r*.2,cx+r*.86,cy+r*.2);
     ctx.arc(cx,cy+r*.2,r*.86,0,Math.PI);
     ctx.bezierCurveTo(cx-r*.86,cy-r*.2,cx-r*.3,cy-r*.6,cx,cy-r*1.02);ink(lw);
-    ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=lw*.7;ctx.beginPath();ctx.arc(cx,cy+r*.2,r*.6,1.15*Math.PI,1.4*Math.PI);ctx.stroke();
+    if(!sh){ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=lw*.7;ctx.beginPath();ctx.arc(cx,cy+r*.2,r*.6,1.15*Math.PI,1.4*Math.PI);ctx.stroke()}
     face(cx,cy+r*.22,r*.85,sel,blink);
   }else{ // マングース（キャラと同じ 横向きで 鼻先がとがった顔）
     const hx=cx+r*.14,hy=cy+r*.02;
     // 耳（頭のうしろの上）
-    ctx.fillStyle=C.b;ctx.beginPath();ctx.arc(hx+r*.44,hy-r*.6,r*.22,0,7);ink(lw*.85);
+    ctx.fillStyle=B;ctx.beginPath();ctx.arc(hx+r*.44,hy-r*.6,r*.22,0,7);ink(lw*.85);
     ctx.fillStyle=INK;ctx.beginPath();ctx.ellipse(hx+r*.44,hy-r*.6,r*.06,r*.09,.5,0,7);ctx.fill();
     // 頭＋とがった鼻先：線を先に太く描いてから 中をぬって、つなぎ目の線を消す
     const head=()=>{ctx.beginPath();ctx.ellipse(hx,hy,r*.7,r*.7,0,0,7)};
@@ -1225,16 +1288,18 @@ function drawDrop(g,cx,cy,r,sel,t){
       ctx.quadraticCurveTo(hx-r*1.02,hy+r*.2,hx-r*.72,hy+r*.3);
       ctx.quadraticCurveTo(hx-r*.4,hy+r*.42,hx-r*.1,hy+r*.5);ctx.closePath()};
     ctx.lineWidth=lw*2;ctx.strokeStyle=INK;ctx.lineJoin='round';head();ctx.stroke();snout();ctx.stroke();
-    ctx.fillStyle=C.b;head();ctx.fill();snout();ctx.fill();
-    ctx.fillStyle='#ecd2a2';ctx.beginPath();ctx.ellipse(hx+r*.05,hy+r*.32,r*.38,r*.24,-.15,0,7);ctx.fill();
+    ctx.fillStyle=B;head();ctx.fill();snout();ctx.fill();
+    ctx.fillStyle=sh?SH:'#ecd2a2';ctx.beginPath();ctx.ellipse(hx+r*.05,hy+r*.32,r*.38,r*.24,-.15,0,7);ctx.fill();
     // 鼻・目・口
     ctx.fillStyle=INK;ctx.beginPath();ctx.ellipse(hx-r*.86,hy+r*.06,r*.15,r*.13,0,0,7);ctx.fill();
+    if(sh){ctx.fillStyle=ctx.strokeStyle=HOLE}
     if(blink){ctx.lineWidth=r*.07;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx-r*.14,hy-r*.18);ctx.lineTo(hx+r*.06,hy-r*.18);ctx.stroke()}
     else{ctx.beginPath();ctx.ellipse(hx-r*.04,hy-r*.18,r*.085,r*.12,0,0,7);ctx.fill()}
     ctx.lineCap='round';
     if(sel){ctx.beginPath();ctx.moveTo(hx-r*.62,hy+r*.28);ctx.quadraticCurveTo(hx-r*.36,hy+r*.66,hx-r*.12,hy+r*.3);ctx.closePath();ctx.fill()}
     else{ctx.lineWidth=r*.07;ctx.beginPath();ctx.moveTo(hx-r*.52,hy+r*.3);ctx.quadraticCurveTo(hx-r*.34,hy+r*.42,hx-r*.18,hy+r*.28);ctx.stroke()}
   }
+INK=ink0;
 }
 // タイトルの「なぞって消す」お手本：ブロックが1こずつつながって、ポンと消える
 function drawDemo(t){
@@ -1257,18 +1322,24 @@ function draw(t){
   if(shake>0){ctx.translate((Math.random()-.5)*shake*DPR,(Math.random()-.5)*shake*DPR);shake*=.85;if(shake<.5)shake=0}
   // jar
   rr(OX-S*.15,OY-S*.15,S*COLS+S*.3,S*ROWS+S*.3,S*.45);
-  ctx.fillStyle='rgba(255,248,230,.94)';ctx.fill();ctx.lineWidth=Math.max(3,S*.07);ctx.strokeStyle=INK;ctx.stroke();
+  if(AKOO){ // ランプに てらされた かげえの スクリーン（ほのおが すこし ゆらぐ）
+    const mx=OX+S*COLS/2,my=OY+S*ROWS*.42,fl=1+.05*Math.sin(t*7.3)*Math.sin(t*3.1+1),g=ctx.createRadialGradient(mx,my,0,mx,my,S*ROWS*.72*fl);
+    g.addColorStop(0,'#fff1cc');g.addColorStop(.45,'#ffcf86');g.addColorStop(1,'#d9772f');ctx.fillStyle=g}
+  else ctx.fillStyle='rgba(255,248,230,.94)';
+  ctx.fill();ctx.lineWidth=Math.max(3,S*.07);ctx.strokeStyle=INK;ctx.stroke();
   ctx.save();rr(OX-S*.15,OY-S*.15,S*COLS+S*.3,S*ROWS+S*.3,S*.45);ctx.clip();
   const inChain=new Set(chain.map(p=>p.x*ROWS+p.y));
   if(chain.length>1){
     const path=()=>{ctx.beginPath();chain.forEach((p,i)=>{const X=OX+(p.x+.5)*S,Y=OY+(p.y+.5)*S;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)})};
     ctx.lineCap=ctx.lineJoin='round';path();ctx.lineWidth=S*.26;ctx.strokeStyle=INK;ctx.stroke();
-    path();ctx.lineWidth=S*.14;ctx.strokeStyle=chain.length>=7?'#ffcc1a':'#fff';ctx.stroke();
+    path();ctx.lineWidth=S*.14;ctx.strokeStyle=chain.length>=7?'#ffcc1a':AKOO?'#fff6dc':'#fff';ctx.stroke();
   }
   for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++){
     const g=grid[x][y];if(!g||g.py<-1.5)continue;
     const sel=inChain.has(x*ROWS+y);
     const bob=sel?Math.sin(t*12+x+y)*S*.03:0;
+    if(sel&&AKOO){const X=OX+(x+.5)*S,Y=OY+(g.py+.5)*S,lg=ctx.createRadialGradient(X,Y,0,X,Y,S*.62);lg.addColorStop(0,'rgba(255,255,235,.95)');lg.addColorStop(1,'rgba(255,240,200,0)');
+      ctx.fillStyle=lg;ctx.beginPath();ctx.arc(X,Y,S*.62,0,7);ctx.fill()}
     drawDrop(g,OX+(x+.5)*S,OY+(g.py+.5)*S+bob,S*(sel?.47:.42),sel,t);
   }
   ctx.restore();
@@ -1372,7 +1443,7 @@ function start(opts){
   foe=pickFoe(true);matchId++;
   if(replay&&BGS[replay.bg]){bgNow=replay.bg;showBg(replay.bg)}else pickBg();
   RULES=replay?(replay.v||1):4;
-  rec=replay?null:{v:RULES,seed:sd,me:me.id,bg:bgNow,ev:[]};
+  rec=replay?null:{v:RULES,seed:sd,me:me.id,bg:bgNow,ev:[],...(AKOO?{m:'akoo'}:{})};
   document.body.classList.remove('last');$('last').hidden=true;
   showChars();resetPoses();hp=hpShown=hpMax=foe.hp;kos=0;switching=false;pend=0;
   score=dispScore=0;timeLeft=GAME_T;combo=0;lastCombo=0;fever=0;feverT=0;lastClear=-9;st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0,col:[0,0,0,0,0]};
@@ -1408,11 +1479,11 @@ function finish(){
   let place=0,newMedals=[];const wasReplay=replay;
   if(wasReplay){if(wasReplay.s!==undefined&&wasReplay.s!==score)console.warn('replay mismatch',wasReplay.s,score)}
   else{
-    total+=Math.max(0,score);try{localStorage.setItem('koro-drop-total',total)}catch(e){}
+    total+=Math.max(0,score);try{localStorage.setItem(MK('total'),total)}catch(e){}
     if(score>0&&rec){entry.rid=Date.now().toString(36)+(Math.random()*1e6|0).toString(36)}
     place=score>0?addRank(entry):0;lastEntry=place?entry:null;
     if(place&&entry.rid)saveReplay(entry.rid,{...rec,s:score});
-    newMedals=checkMedals({me:me.id,score,kos,...st});
+    newMedals=checkMedals({me:me.id,score,kos,akoo:AKOO,...st});
     if(rec)try{addReport(rec,gt)}catch(e){}
   }
   rec=null;if(wasReplay){$('rpbar').hidden=true}
@@ -1427,6 +1498,13 @@ function finish(){
   },1300);
 }
 let matchId=0;
+// モードの きりかえ（タイトルで）。きろく（ランキング・るいけい・レポート）も その モードの ものに よみかえる
+function setMode(on){AKOO=!!on;document.documentElement.classList.toggle('akoo',AKOO);try{localStorage.setItem('koro-drop-mode',AKOO?'akoo':'')}catch(e){}
+  loadTop();loadRep();if(bgNow>=0)showBg(bgNow);
+  buildHero();showChars();$('modeBtn').innerHTML=AKOO?'アコークロー<br>モード':'通常<br>モード'}
+// おすたびに 通常 ⇄ アコークロー
+$('modeBtn').onclick=()=>{audio();setMode(!AKOO);if(AKOO)[392,330,262].forEach((f,i)=>tone(f,.2,'triangle',.1,i*.09));else[523,659,784].forEach((f,i)=>tone(f,.14,'triangle',.1,i*.07))};
+setMode(AKOO);
 $('start').onclick=()=>choose('title');$('again').onclick=start;$('rechoose').onclick=()=>choose('result');
 // リプレイの はやおくり（×1 → ×2 → ×4）と やめる
 function rpSpeedSet(v){rpSpeed=v;$('rpFast').textContent='×'+v}
