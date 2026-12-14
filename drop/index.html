@@ -428,6 +428,7 @@ html.akoo #fevban div{background:linear-gradient(90deg,#5e2142,#c4462e,#f08a35,#
 .netjoin{background:#fff;border:2px dashed #1d1a14;border-radius:14px;padding:10px;margin:8px 0;display:grid;gap:6px;text-align:left}
 .netjoin[hidden]{display:none}
 .netjoin .njt{margin:0;font-size:13px;font-weight:800}
+.netjoin label[hidden]{display:none}
 .netjoin label{display:grid;gap:2px;font-size:12px;font-weight:800;color:#7a6a50}
 .netjoin input{font:inherit;font-size:16px;padding:6px 10px;border:2px solid #1d1a14;border-radius:10px;background:#fffdf6;color:#1d1a14;-webkit-user-select:text;user-select:text}
 .netjoin .sub{min-height:44px}
@@ -483,9 +484,9 @@ html.akoo .netgo{background:#f3c27a}
     <h2>みんなの ランキング<span class="mtag">アコークロー</span></h2>
     <p class="rnote" id="netNote">30位まで・1人 1つ（いちばん いい スコア）</p>
     <div id="netJoin" class="netjoin">
-      <p class="njt" id="netJt">さんか するには、ニックネームと 合言葉と パスワードを いれてね</p>
+      <p class="njt" id="netJt">さんか するには、ニックネームと パスワードを いれてね</p>
       <label>ニックネーム<input id="netName" maxlength="10" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="10もじ まで"></label>
-      <label>合言葉<input id="netKey" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="しってそうな人に きいてね"></label>
+      <label id="netKeyRow" hidden>合言葉<input id="netKey" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="しってそうな人に きいてね"></label>
       <label>パスワード（4〜8けたの すうじ）<input id="netPass" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="じぶんで きめてね"></label>
       <p class="njhint">はじめての ニックネームなら、この パスワードで とうろく。まえに つかった ニックネームなら、その ときの パスワードを いれてね。じぶんの きろくを けす ときにも つかうよ</p>
       <button class="sub" id="netSave">とうろく</button>
@@ -849,9 +850,13 @@ let rankFrom='title';
 function openRank(from){rankFrom=from;showRank();if(from==='title')$('title').hidden=true;$('rank').hidden=false;$('rankBack').focus()}
 
 /* ---------- みんなの ランキング（さくらの サーバーの rank.php。リポジトリの rank-server/） ---------- */
-// ニックネームと 合言葉は この たんまつに おぼえる。合言葉が あって いれば スコアを おくる（モードごとに べつの ランキング）
+// ニックネームと パスワード（と 合言葉）は この たんまつに おぼえる（モードごとに べつの ランキング）。
+// 合言葉が いるか どうかは サーバーが おしえて くれる（needKey）。いまは いらない
 const NET_URL=(()=>{try{return localStorage.getItem('koro-drop-neturl')}catch(e){return null}})()||'https://wabi-sabi.sakura.ne.jp/teru-rank/rank.php';
-let net=null;try{const o=JSON.parse(localStorage.getItem('koro-drop-net')||'null');if(o&&o.name&&o.key)net=o}catch(e){}
+let net=null;try{const o=JSON.parse(localStorage.getItem('koro-drop-net')||'null');if(o&&o.name)net=o}catch(e){}
+let netNeedKey=false;
+function netKeyUI(){$('netKeyRow').hidden=!netNeedKey;
+  $('netJt').textContent=net&&!net.pass?'パスワードが ひつように なったよ。パスワードを きめて もういちど とうろく してね':netNeedKey?'さんか するには、ニックネームと 合言葉と パスワードを いれてね':'さんか するには、ニックネームと パスワードを いれてね'}
 const netMode=()=>AKOO?'akoo':'normal';
 // GET は '?mode=…' など、POST は オブジェクト。text/plain で おくると ブラウザの まえぶれの 問いあわせが いらない
 async function netCall(q){const ac=window.AbortController?new AbortController():null,t=setTimeout(()=>ac&&ac.abort(),9000);
@@ -871,11 +876,12 @@ let netRp=false;
 // パスワードが まだ ない（まえの ばんで とうろく した）ときは もういちど とうろく して もらう
 function netUI(){const join=!net||!net.pass||netUI.edit;$('netJoin').hidden=!join;$('netMe').hidden=join;$('netDel').hidden=true;
   if(net)$('netMeTxt').textContent=`「${net.name}」で さんか ちゅう`;
-  $('netJt').textContent=net&&!net.pass?'パスワードが ひつように なったよ。パスワードを きめて もういちど とうろく してね':'さんか するには、ニックネームと 合言葉と パスワードを いれてね';
+  netKeyUI();
   if(join){$('netName').value=net?.name||'';$('netKey').value=net?.key||'';$('netPass').value=''}}
 async function netLoad(){const L=$('netList'),gen=netLoad.g=(netLoad.g||0)+1;
   const msg=t=>{L.textContent='';const li=document.createElement('li');li.className='msgli';li.textContent=t;L.append(li)};
   msg('よみこみ ちゅう…');await netFlush();const r=await netCall('?mode='+netMode());if(gen!==netLoad.g)return;
+  if(r.ok&&typeof r.needKey==='boolean'&&r.needKey!==netNeedKey){netNeedKey=r.needKey;netKeyUI()}
   if(!r.ok||!Array.isArray(r.list)){msg('つながらなかった… あとで また ためしてね');return}
   if(!r.list.length){msg('まだ だれも いないよ。いちばんのりを めざそう！');return}
   L.textContent='';
@@ -908,9 +914,9 @@ $('netBack').onclick=()=>{$('net').hidden=true;$('rank').hidden=false;$('netBtn'
 $('netEdit').onclick=()=>{netUI.edit=true;netUI();$('netName').focus()};
 $('netSave').onclick=async()=>{const say=t=>{$('netMsg').textContent=t};
   const name=$('netName').value.normalize('NFKC').replace(/[\x00-\x1f\x7f]/g,'').trim().replace(/\s+/g,' ').slice(0,10),key=$('netKey').value.trim(),pass=$('netPass').value.normalize('NFKC').trim();
-  if(!name){say('ニックネームを いれてね');return}if(!key){say('合言葉を いれてね');return}if(!/^[0-9]{4,8}$/.test(pass)){say('パスワードは 4〜8けたの すうじ だよ');return}
+  if(!name){say('ニックネームを いれてね');return}if(!key&&netNeedKey){say('合言葉を いれてね');return}if(!/^[0-9]{4,8}$/.test(pass)){say('パスワードは 4〜8けたの すうじ だよ');return}
   say('たしかめ ちゅう…');$('netSave').disabled=true;const r=await netCall({op:'check',key,name,pass});$('netSave').disabled=false;
-  if(!r.ok){say(r.err==='key'?'合言葉が ちがうみたい。しってそうな人に きいてね':r.err==='pass'?'その ニックネームは もう つかわれて いるよ。パスワードが ちがうみたい':r.err==='lock'?'まちがいが つづいたので、5ふん まってから ためしてね':'つながらなかった… あとで また ためしてね');return}
+  if(!r.ok){if(r.err==='key'){netNeedKey=true;netKeyUI()}say(r.err==='key'?'合言葉が ちがうみたい。しってそうな人に きいてね':r.err==='pass'?'その ニックネームは もう つかわれて いるよ。パスワードが ちがうみたい':r.err==='lock'?'まちがいが つづいたので、5ふん まってから ためしてね':'つながらなかった… あとで また ためしてね');return}
   net={name,key,pass};try{localStorage.setItem('koro-drop-net',JSON.stringify(net))}catch(e){}
   netUI.edit=false;netUI();say('');[784,988,1175].forEach((f,i)=>tone(f,.12,'triangle',.1,i*.07));netLoad()};
 for(const id of['netName','netKey','netPass'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('netSave').click()});

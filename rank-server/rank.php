@@ -27,6 +27,9 @@ header('Cache-Control: no-store');
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') { http_response_code(204); exit; }
 
 const TOP_N = 30;
+// 合言葉が いるか どうか。いまは いらない（だれでも さんか できる）。もどす ときは true に する
+// （ニックネームの パスワードは いつでも いる。update.php の 合言葉は これとは かんけい なく いつも いる）
+const NEED_KEY = false;
 const MODES = ['normal', 'akoo'];
 
 function out($a, $code = 200) { http_response_code($code); echo json_encode($a, JSON_UNESCAPED_UNICODE); exit; }
@@ -130,7 +133,7 @@ if ($method === 'GET') {
   $mode = $_GET['mode'] ?? 'normal';
   if (!in_array($mode, MODES, true)) out(['ok' => false, 'err' => 'mode'], 400);
   $res = with_rank($mode, function ($list) { return ['list' => $list]; });
-  out(['ok' => true, 'mode' => $mode, 'list' => $res['list']]);
+  out(['ok' => true, 'mode' => $mode, 'list' => $res['list'], 'needKey' => NEED_KEY]);
 }
 
 if ($method !== 'POST') out(['ok' => false, 'err' => 'method'], 405);
@@ -139,7 +142,7 @@ $body = file_get_contents('php://input', false, null, 0, 400000);
 if (strlen($body) >= 400000) out(['ok' => false, 'err' => 'big'], 413);
 $q = json_decode($body, true);
 if (!is_array($q)) out(['ok' => false, 'err' => 'json'], 400);
-if (!key_ok($q['key'] ?? null)) out(['ok' => false, 'err' => 'key'], 403);
+if (NEED_KEY && !key_ok($q['key'] ?? null)) out(['ok' => false, 'err' => 'key'], 403);
 
 $op = $q['op'] ?? '';
 $pass = $q['pass'] ?? null;
