@@ -1,8 +1,7 @@
-# みんなの ランキング（rank-server/）を さくらの レンタルサーバ に アップロードする
-# main に rank-server/ の へんこうが はいったとき（と、Actions の 画面から 手で うごかしたとき）に うごく
-# Secrets に いれて おくもの：
-#   SAKURA_FTP_PASSWORD … さくらの FTP（サーバー）パスワード
-#   RANK_KEY            … ランキングの 合言葉（ゲームで いれる もの）
+# みんなの ランキング（rank-server/）を さくらの レンタルサーバ に とどける
+# さくらの「国外IPアドレスフィルター」を 有効の まま つかう ため、FTP は つかわない。
+# かわりに さくらに おいた update.php に 合図を おくり、さくらの ほうが GitHub の main から ファイルを とってくる。
+# Secrets：RANK_KEY（ランキングの 合言葉。さくらの config.php と おなじ もの）
 name: deploy rank server
 on:
   push:
@@ -13,24 +12,17 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: 合言葉の ファイルを つくる（リポジトリには のこらない）
+      - name: さくらに 合図を おくる
         env:
           RANK_KEY: ${{ secrets.RANK_KEY }}
         run: |
           test -n "$RANK_KEY" || { echo "Secrets に RANK_KEY が ありません"; exit 1; }
-          php -r 'file_put_contents("rank-server/config.php","<?php return ".var_export(["key"=>getenv("RANK_KEY")],true).";\n");'
-          php -l rank-server/rank.php
-      - name: さくらへ アップロード
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: wabi-sabi.sakura.ne.jp
-          username: wabi-sabi
-          password: ${{ secrets.SAKURA_FTP_PASSWORD }}
-          protocol: ftps
-          local-dir: rank-server/
-          server-dir: www/teru-rank/
-          exclude: |
-            **/.git*
-            **/.git*/**
-            data/**
+          body=$(jq -cn --arg k "$RANK_KEY" '{key:$k}')
+          res=$(curl -sS --max-time 60 -X POST -H 'Content-Type: text/plain' --data "$body" https://wabi-sabi.sakura.ne.jp/teru-rank/update.php)
+          echo "$res"
+          echo "$res" | jq -e '.ok == true' >/dev/null
+      - name: ランキングが うごいて いるか たしかめる
+        run: |
+          res=$(curl -sS --max-time 30 'https://wabi-sabi.sakura.ne.jp/teru-rank/rank.php?mode=normal')
+          echo "$res" | jq -c '{ok, mode, n: (.list | length)}'
+          echo "$res" | jq -e '.ok == true' >/dev/null

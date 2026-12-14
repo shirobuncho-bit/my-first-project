@@ -1,5 +1,6 @@
 <?php
 /*
+  TERU-RANK-FILE
   なぞって消すてるしのくんのゲーム：みんなの ランキング（さくらの レンタルサーバ で うごかす）
 
   GET  rank.php?mode=normal|akoo        … ランキング（上位 30）
@@ -7,7 +8,8 @@
   POST rank.php  {"op":"check","key"}   … 合言葉が あって いるか
   POST rank.php  {"op":"add","key","mode","name","s","k","id","d","rid","rec"} … スコアを とうろく
 
-  合言葉は config.php（GitHub Actions が Secrets の RANK_KEY から つくる。リポジトリには いれない）。
+  合言葉は config.php（さいしょに 1かいだけ ファイルマネージャーで おく。リポジトリには いれない）。
+  この ファイルは update.php が GitHub の main から とってきて いれかえる。
   きろくは ウェブに 見えない ばしょ（ホームの game/teru-rank-data/。だめなら この フォルダの data/ を .htaccess で とじる）。
   データベースは つかわず JSON ファイル（ライトプランでも うごく ように）。
 */
