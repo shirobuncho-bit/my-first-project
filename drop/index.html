@@ -415,6 +415,8 @@ html.akoo .l3::first-letter{color:#ff8a4a}
 html.akoo .l1{background:#5e2142}
 html.akoo .how li.ak,html.akoo .howcard li.ak{background:rgba(184,67,47,.12);border-radius:8px}
 .howcard li.ak{padding:4px 6px}
+.tipsgo{display:block;width:100%;min-height:48px;margin:4px 0 10px}
+.tipscard li b{color:#e83a6a}
 html.akoo #fevban div{background:linear-gradient(90deg,#5e2142,#c4462e,#f08a35,#ffcf7a,#f08a35,#c4462e,#5e2142);background-size:200% 100%}
 
 /* みんなの ランキング */
@@ -561,7 +563,26 @@ html.akoo .netgo{background:#f3c27a}
       <li>ブロックを 40こ 消すと <b>フィーバー</b>。8びょうかん スコア ×3</li>
       <li class="ak"><b>アコークロー モード</b>（むずかしい）：タイトルの 右上の 小さな ボタンを おすたびに「通常モード」と きりかわる。「アコークロー」は 沖縄の ことばで たそがれどき（「てるしの」は よあけの ひざし）。インドネシアの かげえしばいの ように ぜんぶが かげに なるので、ブロックを <b>かたちだけ</b>で みわけよう。ランキングや プレイレポートは ふつうの モードと べつ</li>
     </ul>
+    <button class="sub tipsgo" id="tipsBtn">💡 高得点の コツ</button>
     <button class="go" id="howBack">もどる</button>
+  </div>
+</section>
+<section id="tips" class="screen" hidden aria-label="高得点の コツ">
+  <div class="card howcard tipscard">
+    <h2>高得点の コツ</h2>
+    <ul>
+      <li><b>ながく つなぐ</b>：つなぐ かずが ふえるほど 点が ぐんと ふえる。3こ＝90点、5こ＝350点、10こ＝1,200点。3こを 3かい より 9こ 1かいの ほうが ずっと 大きい</li>
+      <li><b>コンボを きらさない</b>：つぎを 2びょう いないに 消すと コンボ。1コンボ ごとに ×0.1 ずつ ふえて、10コンボで ×2。まよって 手が とまる より、みじかくても すぐ 消して つなごう</li>
+      <li><b>ながい ときは あわてない</b>：10こ いじょう つないで いる あいだは コンボの じかんが とまる。おちついて もっと のばそう</li>
+      <li><b>ボムは とっておく</b>：ボムは すぐ タップ しなくても きえない。フィーバーの ×3 の あいだに つかうと 点も 3ばい</li>
+      <li><b>ボムを ならべて れんさ</b>：ボムの となりで また ボムを つくって まとめて ドカン。2こで ×1.5、3こで ×2</li>
+      <li><b>にじボムは いちばん 多い 色で</b>：1こ 250点 なので、ばんめんに たくさん ある 色の ときに タップ</li>
+      <li><b>フィーバーを はやく</b>：ブロックを 40こ 消すと フィーバー（8びょうかん ×3）。フィーバーの あいだは つぎの フィーバーの ゲージが たまらないので、ボムで いっきに ためて なんかいも だそう</li>
+      <li><b>じかんを のばす</b>：6こ いじょうで +1びょう、にじボムを つくると +2びょう。ながく つなぐほど あそべる じかんも ふえる</li>
+      <li><b>下から 消す</b>：下の ほうを 消すと 上の ブロックが おちて きて、おなじ 絵が あつまりやすい</li>
+      <li class="ak"><b>アコークロー モード</b>：色が みえない ぶん、かたちと かおの あなを よく みよう。まずは みじかく つないで コンボを つづける のが あんぜん</li>
+    </ul>
+    <button class="go" id="tipsBack">もどる</button>
   </div>
 </section>
 <div id="app">
@@ -1668,6 +1689,8 @@ $('rankBack').onclick=()=>{$('rank').hidden=true;if(rankFrom==='title'){$('title
 })();
 $('howBtn').onclick=()=>{$('title').hidden=true;$('how').hidden=false;$('howBack').focus()};
 $('howBack').onclick=()=>{$('how').hidden=true;$('title').hidden=false;$('howBtn').focus()};
+$('tipsBtn').onclick=()=>{$('how').hidden=true;$('tips').hidden=false;$('tips').querySelector('.card').scrollTop=0;$('tipsBack').focus({preventScroll:true})};
+$('tipsBack').onclick=()=>{$('tips').hidden=true;$('how').hidden=false;$('tipsBtn').focus()};
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}
   if(hiddenAt&&state==='title'&&!$('title').hidden&&Date.now()-hiddenAt>30000)pickBg()});
