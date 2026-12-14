@@ -106,6 +106,9 @@ function name_auth($name, $pass, $reg) {
       $u[$name] = ['h' => password_hash($pass, PASSWORD_DEFAULT), 'f' => 0, 't' => 0];
       return ['save' => $u, 'v' => 'new'];
     }
+    // パスワードが ない（まえの ばんの ゲームから くる スコアなど）ときは ことわる だけ。まちがいには かぞえない
+    // （かぞえると、ふるい ゲームが のこって いる 人が じぶんの ニックネームを ロック して しまう）
+    if (!pass_ok_fmt($pass)) return ['v' => 'bad'];
     $now = time();
     if (($e['f'] ?? 0) >= 5 && $now - ($e['t'] ?? 0) < 300) return ['v' => 'lock'];
     if (is_string($pass) && password_verify($pass, $e['h'])) {
