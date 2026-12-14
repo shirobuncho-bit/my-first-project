@@ -360,6 +360,8 @@ button.hs{cursor:pointer;min-height:36px}
 .repgo .ri i{width:5px;border-radius:2px;background:#e83a6a}.repgo .ri i:nth-child(1){height:40%}.repgo .ri i:nth-child(2){height:75%;background:#3c9be0}.repgo .ri i:nth-child(3){height:100%;background:#5e9a32}
 .repgo .ra{margin-left:auto;font-size:28px;line-height:1}
 :is(#rankList,#netList) li.me{background:#ffe9a8;box-shadow:0 3px 0 #1d1a14}
+#netList .delbtn{margin-top:3px;min-height:28px;padding:0 10px;font-size:12px;font-weight:800;color:#1d1a14;background:#fff;border:2px solid #1d1a14;border-radius:99px;box-shadow:0 2px 0 #1d1a14;white-space:nowrap}
+#netList .delbtn.sure{color:#fff;background:#c0392b}
 :is(#rankList,#netList) .no{font-family:"Lilita One",sans-serif;font-size:24px;text-align:center}
 :is(#rankList,#netList) li:nth-child(1) .no{color:#d9a400}:is(#rankList,#netList) li:nth-child(2) .no{color:#8a8a8a}:is(#rankList,#netList) li:nth-child(3) .no{color:#b0683a}
 :is(#rankList,#netList) .face{width:52px;height:52px;border-radius:14px;border:2px solid #1d1a14;background:#fff;overflow:hidden;display:block}
@@ -848,7 +850,13 @@ async function netLoad(){const L=$('netList'),gen=netLoad.g=(netLoad.g||0)+1;
       bt.onclick=async()=>{bt.disabled=true;bt.textContent='…';const x=await netCall('?replay='+encodeURIComponent(e.rid));bt.disabled=false;
         const rp=x.ok&&x.rec;if(rp&&Array.isArray(rp.ev)&&rp.v>=1&&rp.v<=4){netRp=true;$('net').hidden=true;rankFrom='title';start({replay:rp})}else bt.textContent='みられない'};
       who.append(document.createElement('br'),bt)}
-    if(net&&e.name===net.name)li.className='me';
+    if(net&&e.name===net.name){li.className='me';
+      // じぶんの きろくを けす（まちがえない ように 2かい おす）
+      const db=document.createElement('button');db.className='delbtn';db.textContent='けす';db.setAttribute('aria-label','じぶんの きろくを けす');
+      db.onclick=async()=>{if(!db.classList.contains('sure')){db.classList.add('sure');db.textContent='ほんとに けす？';clearTimeout(db.t);db.t=setTimeout(()=>{db.classList.remove('sure');db.textContent='けす'},4000);return}
+        clearTimeout(db.t);db.disabled=true;db.textContent='…';const mode=netMode(),x=await netCall({op:'del',key:net.key,mode,name:net.name});
+        if(x.ok){netQSave(netQ().filter(it=>!(it.mode===mode&&it.name===net.name)));netLoad()}else{db.disabled=false;db.classList.remove('sure');db.textContent='けせなかった'}};
+      who.append(document.createElement('br'),db)}
     li.append(sp('no',i+1),face,sc,who);L.append(li)});
 }
 function openNet(){$('rank').hidden=true;$('net').hidden=false;netUI.edit=false;netUI();$('netMsg').textContent='';netLoad();$('net').querySelector('.card').scrollTop=0;$('netBack').focus({preventScroll:true})}

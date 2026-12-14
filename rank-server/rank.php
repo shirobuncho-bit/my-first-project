@@ -6,6 +6,7 @@
   GET  rank.php?mode=normal|akoo        … ランキング（上位 30。1人 1つ、その人の ベストだけ）
   GET  rank.php?replay=<rid>            … その しあいの リプレイ
   POST rank.php  {"op":"check","key"}   … 合言葉が あって いるか
+  POST rank.php  {"op":"del","key","mode","name"} … じぶんの きろくを けす（その モードの その ニックネームの もの）
   POST rank.php  {"op":"add","key","mode","name","s","k","id","d","rid","rec"} … スコアを とうろく
 
   合言葉は config.php（さいしょに 1かいだけ ファイルマネージャーで おく。リポジトリには いれない）。
@@ -111,6 +112,19 @@ if (!key_ok($q['key'] ?? null)) out(['ok' => false, 'err' => 'key'], 403);
 
 $op = $q['op'] ?? '';
 if ($op === 'check') out(['ok' => true]);
+if ($op === 'del') {
+  $mode = $q['mode'] ?? '';
+  if (!in_array($mode, MODES, true)) out(['ok' => false, 'err' => 'mode'], 400);
+  $name = clean_name($q['name'] ?? '');
+  if ($name === '') out(['ok' => false, 'err' => 'name'], 400);
+  $res = with_rank($mode, function ($list) use ($name) {
+    $keep = []; $gone = [];
+    foreach ($list as $e) { if (($e['name'] ?? '') === $name) $gone[] = $e; else $keep[] = $e; }
+    return $gone ? ['save' => $keep, 'gone' => $gone] : ['gone' => []];
+  });
+  foreach ($res['gone'] as $e) if (rid_ok($e['rid'] ?? '')) @unlink(data_dir() . "/rp/{$e['rid']}.json");
+  out(['ok' => true, 'n' => count($res['gone'])]);
+}
 if ($op !== 'add') out(['ok' => false, 'err' => 'op'], 400);
 
 $mode = $q['mode'] ?? '';
