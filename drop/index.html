@@ -878,11 +878,11 @@ function showReport(){
     t.append(el('small',null,`${rep.col[ci].toLocaleString()}こ けした（ぜんぶの ${Math.round(rep.col[ci]/rep.col.reduce((a,b)=>a+b,0)*100)}%）`));f.append(t);B.append(f)}
   // うでまえ
   h3('うでまえ');const R10=rep.recent.slice(-10),n=rep.dg;
-  const rows=[['けす かんかく','gap',v=>v.toFixed(2)+'びょう',-1],['みつける まで','srch',v=>v.toFixed(2)+'びょう',-1],['なぞる（1こ）','tr',v=>v.toFixed(2)+'びょう',-1],
+  const rows=[['けした かず / 1かい','n',v=>Math.round(v).toLocaleString()+'こ',1],['けす かんかく','gap',v=>v.toFixed(2)+'びょう',-1],['みつける まで','srch',v=>v.toFixed(2)+'びょう',-1],['なぞる（1こ）','tr',v=>v.toFixed(2)+'びょう',-1],
     ['へいきん つなぎ','len',v=>v.toFixed(1)+'こ',1],['6こ いじょう','p6',v=>Math.round(v*100)+'%',1],['7こ いじょう','p7',v=>Math.round(v*100)+'%',1],
     ['ボム / 1かい','bm',v=>v.toFixed(1)+'かい',1],['のびた じかん','ext',v=>v.toFixed(0)+'びょう',1],['さいだい コンボ','cb',v=>v.toFixed(0),1]];
   const tb=el('table','reptab'),th=el('thead');th.innerHTML='<tr><th></th><th>ぜんたい</th><th>さいきん<br>10かい</th></tr>';tb.append(th);const bd=el('tbody');
-  for(const [lab,key,fmt,dir] of rows){const all=(rep['sum_'+key]||0)/n,rc=avg(R10.map(g=>g[key]));const tr=el('tr');
+  for(const [lab,key,fmt,dir] of rows){const all=key==='n'?rep.count/n:(rep['sum_'+key]||0)/n,rc=avg(R10.map(g=>g[key]));const tr=el('tr');
     tr.append(el('td',null,lab),el('td',null,fmt(all)));const td=el('td',null,fmt(rc));
     if(R10.length>=3&&n>R10.length){const d=(rc-all)*dir;if(Math.abs(d)>Math.abs(all)*.03)td.className=d>0?'up':'down'}tr.append(td);bd.append(tr)}
   tb.append(bd);B.append(tb);B.append(el('p','rnote2','みどりは さいきん よくなった、あかは さがった ところ'));
