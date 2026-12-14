@@ -8,7 +8,7 @@
   POST rank.php  {"op":"add","key","mode","name","s","k","id","d","rid","rec"} … スコアを とうろく
 
   合言葉は config.php（GitHub Actions が Secrets の RANK_KEY から つくる。リポジトリには いれない）。
-  きろくは ウェブに 見えない ばしょ（ホームの teru-rank-data/。だめなら この フォルダの data/ を .htaccess で とじる）。
+  きろくは ウェブに 見えない ばしょ（ホームの game/teru-rank-data/。だめなら この フォルダの data/ を .htaccess で とじる）。
   データベースは つかわず JSON ファイル（ライトプランでも うごく ように）。
 */
 header('Content-Type: application/json; charset=utf-8');
@@ -26,7 +26,7 @@ function out($a, $code = 200) { http_response_code($code); echo json_encode($a, 
 function data_dir() {
   static $d = null;
   if ($d !== null) return $d;
-  $cands = [dirname(__DIR__, 2) . '/teru-rank-data', __DIR__ . '/data'];
+  $cands = [dirname(__DIR__, 2) . '/game/teru-rank-data', __DIR__ . '/data'];
   foreach ($cands as $c) {
     if (!is_dir($c)) @mkdir($c, 0700, true);
     if (is_dir($c) && is_writable($c)) {

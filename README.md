@@ -71,9 +71,9 @@
 
 ## みんなの ランキングの サーバー（rank-server/）
 
-- `rank-server/rank.php`：PHP 1つ。データベースは つかわず JSON ファイル（さくらの ライトプランでも うごく）。きろくは ウェブから 見えない ホームの `teru-rank-data/` に おく
+- `rank-server/rank.php`：PHP 1つ。データベースは つかわず JSON ファイル（さくらの ライトプランでも うごく）。きろくは ウェブから 見えない ホームの `game/teru-rank-data/` に おく（`game/` が なければ つくる）
 - main に `rank-server/` の へんこうが はいると、GitHub Actions（`.github/workflows/deploy-rank.yml`）が さくらの `www/teru-rank/` に FTPS で アップロード する
 - さいしょに 1かいだけ、GitHub の リポジトリの **Settings → Secrets and variables → Actions → New repository secret** で つぎの 2つを とうろく する
   - `SAKURA_FTP_PASSWORD`：さくらの サーバー（FTP）の パスワード
   - `RANK_KEY`：ランキングの 合言葉（ゲームで いれる もの。リポジトリには のこらない）
-- まちがって はいった スコアは、さくらの ファイルマネージャーで `teru-rank-data/rank-normal.json`（アコークローは `rank-akoo.json`）を へんしゅう して けせる
+- まちがって はいった スコアは、さくらの ファイルマネージャーで `game/teru-rank-data/rank-normal.json`（アコークローは `rank-akoo.json`）を へんしゅう して けせる
