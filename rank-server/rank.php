@@ -3,7 +3,7 @@
   TERU-RANK-FILE
   なぞって消すてるしのくんのゲーム：みんなの ランキング（さくらの レンタルサーバ で うごかす）
 
-  GET  rank.php?mode=normal|akoo        … ランキング（上位 30）
+  GET  rank.php?mode=normal|akoo        … ランキング（上位 30。1人 1つ、その人の ベストだけ）
   GET  rank.php?replay=<rid>            … その しあいの リプレイ
   POST rank.php  {"op":"check","key"}   … 合言葉が あって いるか
   POST rank.php  {"op":"add","key","mode","name","s","k","id","d","rid","rec"} … スコアを とうろく
@@ -128,15 +128,24 @@ $rec = $q['rec'] ?? null;
 $hasRec = is_array($rec) && isset($rec['ev']) && is_array($rec['ev']);
 
 $entry = ['name' => $name, 's' => $s, 'k' => $k, 'id' => $id, 'd' => $d, 'rid' => $rid, 'rp' => $hasRec ? 1 : 0];
+// 1人（ニックネーム）に つき 1つ。その人の いちばん いい スコアだけ のこす
 $res = with_rank($mode, function ($list) use ($entry) {
   foreach ($list as $e) if (($e['rid'] ?? '') === $entry['rid']) return ['place' => 0, 'dup' => 1];
-  $list[] = $entry;
-  usort($list, function ($a, $b) { return $b['s'] <=> $a['s']; });
-  $drop = array_slice($list, TOP_N);
-  $list = array_slice($list, 0, TOP_N);
+  $mine = []; $rest = [];
+  foreach ($list as $e) { if (($e['name'] ?? '') === $entry['name']) $mine[] = $e; else $rest[] = $e; }
+  $best = null;
+  foreach ($mine as $e) if ($best === null || $e['s'] > $best['s']) $best = $e;
+  $better = $best === null || $entry['s'] > $best['s'];
+  $keep = $better ? $entry : $best;
+  $drop = [];
+  foreach ($mine as $e) if ($e !== $keep) $drop[] = $e;
+  $rest[] = $keep;
+  usort($rest, function ($a, $b) { return $b['s'] <=> $a['s']; });
+  $drop = array_merge($drop, array_slice($rest, TOP_N));
+  $rest = array_slice($rest, 0, TOP_N);
   $place = 0;
-  foreach ($list as $i => $e) if ($e['rid'] === $entry['rid']) $place = $i + 1;
-  return ['save' => $list, 'place' => $place, 'drop' => $drop];
+  if ($better) foreach ($rest as $i => $e) if ($e['rid'] === $entry['rid']) $place = $i + 1;
+  return ['save' => $rest, 'place' => $place, 'drop' => $drop];
 });
 // リプレイは ランキングに いる あいだだけ とっておく
 $dir = data_dir() . '/rp';
