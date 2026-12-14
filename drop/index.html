@@ -1194,54 +1194,60 @@ function ink(w){ctx.lineWidth=w;ctx.strokeStyle=INK;ctx.lineJoin='round';ctx.lin
 // ボム：まるい くろい ばくだんに みちびせん＋パチパチ ひばな。メガボムは にじいろに かがやく
 function star(x,y,R,n,inner){ctx.beginPath();for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,q=i%2?R*inner:R;ctx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}ctx.closePath()}
 function drawBomb(mega,cx,cy,r,lw,t){
+  // アコークロー：ボムも かげえ。でも 見つけやすい ように うしろに ランプの つよい ひかり、ひばなは あかるい まま
+  const sh=AKOO,ink0=INK;if(sh)INK=SH;
   ctx.save();ctx.translate(cx,cy);
   // うしろの ひかり
   if(mega){
     ctx.save();ctx.rotate(t*1.3);
-    for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.fillStyle=`hsla(${(i*30+t*240)%360},100%,62%,.6)`;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r*1.32,a-.14,a+.14);ctx.closePath();ctx.fill()}
+    for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.fillStyle=sh?(i%2?'rgba(31,18,12,.55)':'rgba(255,250,228,.95)'):`hsla(${(i*30+t*240)%360},100%,62%,.6)`;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r*1.32,a-.14,a+.14);ctx.closePath();ctx.fill()}
     ctx.restore();
   }else{
-    const g=ctx.createRadialGradient(0,0,r*.3,0,0,r*1.25);g.addColorStop(0,'rgba(255,210,63,.75)');g.addColorStop(1,'rgba(255,150,40,0)');
+    const g=ctx.createRadialGradient(0,0,r*.3,0,0,r*1.25);g.addColorStop(0,sh?'rgba(255,252,235,.97)':'rgba(255,210,63,.75)');g.addColorStop(1,sh?'rgba(255,230,170,0)':'rgba(255,150,40,0)');
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r*1.25*(1+Math.sin(t*7)*.06),0,7);ctx.fill();
   }
   const p=1+Math.sin(t*(mega?9:6))*.045;ctx.rotate(Math.sin(t*4)*.12);ctx.scale(p,p);
   const R=r*(mega?.8:.74),oy=R*.12;
   // みちびせん と くち金
   ctx.strokeStyle=INK;ctx.lineWidth=lw;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(R*.3,oy-R*.85);ctx.quadraticCurveTo(R*.55,oy-R*1.35,R*.92,oy-R*1.22);ctx.stroke();
-  ctx.save();ctx.translate(R*.38,oy-R*.88);ctx.rotate(.5);ctx.fillStyle=mega?'#fff':'#9aa0ad';rr(-R*.24,-R*.16,R*.48,R*.3,R*.08);ink(lw*.8);ctx.restore();
+  ctx.save();ctx.translate(R*.38,oy-R*.88);ctx.rotate(.5);ctx.fillStyle=sh?SH:mega?'#fff':'#9aa0ad';rr(-R*.24,-R*.16,R*.48,R*.3,R*.08);ink(lw*.8);ctx.restore();
   // からだ
   ctx.beginPath();ctx.arc(0,oy,R,0,7);
-  if(mega){
+  if(sh)ctx.fillStyle=SH;
+  else if(mega){
     let g;if(ctx.createConicGradient){g=ctx.createConicGradient(t*2.5,0,oy);for(let i=0;i<=6;i++)g.addColorStop(i/6,`hsl(${i*60},95%,60%)`)}
     else{g=ctx.createLinearGradient(-R,0,R,0);['#ff4d6d','#ffcc1a','#4cd964','#33b5ff','#a66bff'].forEach((c,i)=>g.addColorStop(i/4,c))}
     ctx.fillStyle=g;
   }else ctx.fillStyle='#2a2e45';
   ink(lw*1.1);
-  ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.ellipse(-R*.45,oy-R*.42,R*.22,R*.12,-.7,0,7);ctx.fill();
-  // かお（しろめ＋にやり）
+  if(sh){ // ふちに ランプの ひかり（ブロックの かげと みわけ やすく）
+    ctx.save();ctx.globalAlpha=.8+.2*Math.sin(t*6);ctx.strokeStyle='#fffbea';ctx.lineWidth=lw*1.6;ctx.beginPath();ctx.arc(0,oy,R+lw*1.3,0,7);ctx.stroke();
+    ctx.globalAlpha=1;ctx.strokeStyle=SH;ctx.lineWidth=lw*.7;ctx.beginPath();ctx.arc(0,oy,R+lw*2.45,0,7);ctx.stroke();ctx.restore()}
+  if(!sh){ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.ellipse(-R*.45,oy-R*.42,R*.22,R*.12,-.7,0,7);ctx.fill()}
+  // かお（アコークローでは しろめと くちを くりぬき）（しろめ＋にやり）
   const ex=R*.32,ey=oy-R*.02;
-  ctx.fillStyle='#fff';ctx.strokeStyle=INK;ctx.lineWidth=lw*.6;
+  ctx.fillStyle=sh?HOLE:'#fff';ctx.strokeStyle=INK;ctx.lineWidth=lw*.6;
   ctx.beginPath();ctx.ellipse(-ex,ey,R*.17,R*.21,0,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(ex,ey,R*.17,R*.21,0,0,7);ctx.fill();ctx.stroke();
   ctx.fillStyle=INK;ctx.beginPath();ctx.ellipse(-ex+R*.04,ey+R*.03,R*.08,R*.11,0,0,7);ctx.ellipse(ex+R*.04,ey+R*.03,R*.08,R*.11,0,0,7);ctx.fill();
   ctx.lineWidth=lw*.7;ctx.beginPath();ctx.moveTo(-ex-R*.18,ey-R*.32);ctx.lineTo(-ex+R*.14,ey-R*.22);ctx.moveTo(ex+R*.18,ey-R*.32);ctx.lineTo(ex-R*.14,ey-R*.22);ctx.stroke();
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-R*.3,oy+R*.3);ctx.quadraticCurveTo(0,oy+R*.72,R*.3,oy+R*.3);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle=sh?HOLE:'#fff';ctx.beginPath();ctx.moveTo(-R*.3,oy+R*.3);ctx.quadraticCurveTo(0,oy+R*.72,R*.3,oy+R*.3);ctx.closePath();ctx.fill();ctx.stroke();
   // ひばな
-  const sx=R*.95,sy=oy-R*1.25,f=.75+Math.abs(Math.sin(t*23))*.45;
-  ctx.fillStyle=mega?`hsl(${(t*400)%360},100%,60%)`:'#ff7a2a';star(sx,sy,R*.42*f,6,.45);ink(lw*.6);
+  const sx=R*.95,sy=oy-R*1.25,f=(.75+Math.abs(Math.sin(t*23))*.45)*(sh?1.3:1);
+  ctx.fillStyle=sh?(mega?'#fff3c0':'#ff9a3a'):mega?`hsl(${(t*400)%360},100%,60%)`:'#ff7a2a';star(sx,sy,R*.42*f,6,.45);ink(lw*.6);
   ctx.fillStyle='#fff6a0';star(sx,sy,R*.2*f,4,.4);ctx.fill();
   if(mega){ // まわりの キラキラ
     for(let i=0;i<4;i++){const a=t*2+i*Math.PI/2,d=R*1.2,k=.5+.5*Math.sin(t*6+i*1.7);
-      ctx.fillStyle=`hsl(${(i*90+t*300)%360},100%,70%)`;star(Math.cos(a)*d,oy+Math.sin(a)*d,R*.2*k+R*.05,4,.35);ctx.fill();ctx.lineWidth=lw*.4;ctx.stroke()}
+      ctx.fillStyle=sh?'#fff6d8':`hsl(${(i*90+t*300)%360},100%,70%)`;star(Math.cos(a)*d,oy+Math.sin(a)*d,R*.2*k+R*.05,4,.35);ctx.fill();ctx.lineWidth=lw*.4;ctx.stroke()}
   }
-  ctx.restore();
+  ctx.restore();INK=ink0;
 }
 function drawDrop(g,cx,cy,r,sel,t){
   const lw=Math.max(2,r*.13);
-  if(g.bomb===3){ // にじボム：いま 消す 色の ブロックの まわりに にじの わ（色は じかんで かわる）
-    ctx.save();ctx.translate(cx,cy);const gl=ctx.createRadialGradient(0,0,r*.5,0,0,r*1.45);gl.addColorStop(0,'rgba(255,255,255,.85)');gl.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(0,0,r*1.45*(1+Math.sin(t*7)*.06),0,7);ctx.fill();ctx.rotate(t*2);ctx.lineWidth=r*.26;
-    for(let i=0;i<12;i++){ctx.strokeStyle=`hsl(${i*30+t*200},95%,60%)`;ctx.beginPath();ctx.arc(0,0,r*1.12,i*Math.PI/6,(i+1)*Math.PI/6+.02);ctx.stroke()}
+  if(g.bomb===3){ // にじボム：いま 消す 色の ブロックの まわりに にじの わ（色は じかんで かわる）。アコークローでは ひかりの わ
+    ctx.save();ctx.translate(cx,cy);const gl=ctx.createRadialGradient(0,0,r*.5,0,0,r*1.45);gl.addColorStop(0,AKOO?'rgba(255,253,240,.97)':'rgba(255,255,255,.85)');gl.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(0,0,r*1.45*(1+Math.sin(t*7)*.06),0,7);ctx.fill();ctx.rotate(t*2);ctx.lineWidth=r*.26;
+    for(let i=0;i<12;i++){ctx.strokeStyle=AKOO?(i%2?'#1f120c':'#fff3c8'):`hsl(${i*30+t*200},95%,60%)`;ctx.beginPath();ctx.arc(0,0,r*1.12,i*Math.PI/6,(i+1)*Math.PI/6+.02);ctx.stroke()}
     ctx.restore();drawDrop({c:rainColor(g),bomb:0},cx,cy+Math.sin(t*8)*r*.05,r*(1+Math.sin(t*6)*.04),true,t);
-    ctx.save();ctx.translate(cx+r*.62,cy-r*.62);ctx.fillStyle=`hsl(${(t*400)%360},100%,62%)`;star(0,0,r*.34,5,.45);ink(lw*.6);ctx.restore();return}
+    ctx.save();ctx.translate(cx+r*.62,cy-r*.62);ctx.fillStyle=AKOO?'#ffe08a':`hsl(${(t*400)%360},100%,62%)`;star(0,0,r*.34,5,.45);ink(lw*.6);ctx.restore();return}
   if(g.bomb){drawBomb(g.bomb===2,cx,cy,r,lw,t);return}
   const sh=AKOO,ink0=INK;if(sh)INK=SH;
   const C=COLORS[g.c],B=sh?SH:C.b,blink=(Math.sin(t*.9+g.c*7+cx*.013)>.985);
