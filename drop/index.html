@@ -394,9 +394,11 @@ html.akoo .screen::before{background:var(--bgimg) center 70%/cover no-repeat;fil
 html.akoo body.fever::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;background:rgba(255,120,40,.22);mix-blend-mode:screen}
 
 /* モードの きりかえ（タイトルの 下の 小さな ボタン） */
-#modeBtn{align-self:center;min-height:30px;font-size:12px;padding:0 14px;margin:-2px 0}
+/* タイトルの 右上に めだたない ように おく（おすたびに 通常 ⇄ アコークロー） */
+#title>#modeBtn{position:absolute;top:max(4px,env(safe-area-inset-top));right:max(4px,env(safe-area-inset-right));z-index:2;min-height:0;padding:3px 6px;border-radius:9px;font-size:9px;line-height:1.1;font-weight:800;background:rgba(255,248,230,.55);color:rgba(29,26,20,.75);border:1.5px solid rgba(29,26,20,.35);opacity:.85}
+#title>#modeBtn::after{content:'';position:absolute;inset:-8px}
 @media(max-height:620px){.mrow .sub{min-height:44px}.hero{min-height:96px}}
-html.akoo #modeBtn{background:linear-gradient(90deg,#5e2142,#c4462e);color:#fff3d6;border-color:#2a140c}
+html.akoo #title>#modeBtn{background:rgba(42,22,54,.55);color:rgba(255,230,190,.9);border-color:rgba(255,207,122,.45)}
 .mtag{display:none;vertical-align:middle;margin-left:8px;font-size:13px;padding:2px 10px;border-radius:99px;background:linear-gradient(90deg,#5e2142,#c4462e);color:#fff3d6}
 html.akoo .mtag{display:inline-block}
 /* アコークロー：キャラは かげえ（くろい かげと ぼう）、カードは ランプの ひかりの いろ */
@@ -425,12 +427,12 @@ html.akoo #fevban div{background:linear-gradient(90deg,#5e2142,#c4462e,#f08a35,#
   <p class="ld-help">なかなか ひらかない ときは、ページを よみなおしてね</p>
 </div>
 <section id="title" class="screen" aria-label="タイトル">
+  <button id="modeBtn" aria-label="モードを きりかえる">通常<br>モード</button>
   <h1 class="logo"><span class="l1">なぞって消す</span><span class="l2">てるしのくんの</span><span class="l3">ゲーム</span></h1>
   <div class="hero" id="hero"></div>
   <canvas id="demo" aria-hidden="true"></canvas>
   <div class="menu">
     <button class="go" id="start">スタート</button>
-    <button class="ghost" id="modeBtn" aria-label="モードを きりかえる">通常モード</button>
     <div class="mrow"><button class="sub" id="howBtn">あそびかた</button><button class="sub" id="medalBtn">メダル <b id="medal0">0</b></button></div>
   </div>
   <button class="hs" id="rankBtn">ランキング　ハイスコア <b id="best0">0</b></button>
@@ -508,7 +510,7 @@ html.akoo #fevban div{background:linear-gradient(90deg,#5e2142,#c4462e,#f08a35,#
       <li>ボムが ほかの ボムを まきこむと <b>れんさ</b>。2こで 点が ×1.5、3こで ×2…</li>
       <li>2びょう いないに つぎを消すと <b>コンボ</b>。コンボが つづくほど スコアアップ（10コンボで ×2）。10こ いじょう つないで いる あいだは コンボの じかんが とまる</li>
       <li>ブロックを 40こ 消すと <b>フィーバー</b>。8びょうかん スコア ×3</li>
-      <li class="ak"><b>アコークロー モード</b>（むずかしい）：タイトルの スタートの 下の ボタンを おすたびに「通常モード」と きりかわる。「アコークロー」は 沖縄の ことばで たそがれどき（「てるしの」は よあけの ひざし）。インドネシアの かげえしばいの ように ぜんぶが かげに なるので、ブロックを <b>かたちだけ</b>で みわけよう。ランキングや プレイレポートは ふつうの モードと べつ</li>
+      <li class="ak"><b>アコークロー モード</b>（むずかしい）：タイトルの 右上の 小さな ボタンを おすたびに「通常モード」と きりかわる。「アコークロー」は 沖縄の ことばで たそがれどき（「てるしの」は よあけの ひざし）。インドネシアの かげえしばいの ように ぜんぶが かげに なるので、ブロックを <b>かたちだけ</b>で みわけよう。ランキングや プレイレポートは ふつうの モードと べつ</li>
     </ul>
     <button class="go" id="howBack">もどる</button>
   </div>
@@ -1499,7 +1501,7 @@ let matchId=0;
 // モードの きりかえ（タイトルで）。きろく（ランキング・るいけい・レポート）も その モードの ものに よみかえる
 function setMode(on){AKOO=!!on;document.documentElement.classList.toggle('akoo',AKOO);try{localStorage.setItem('koro-drop-mode',AKOO?'akoo':'')}catch(e){}
   loadTop();loadRep();if(bgNow>=0)showBg(bgNow);
-  buildHero();showChars();$('modeBtn').textContent=AKOO?'アコークローモード':'通常モード'}
+  buildHero();showChars();$('modeBtn').innerHTML=AKOO?'アコークロー<br>モード':'通常<br>モード'}
 // おすたびに 通常 ⇄ アコークロー
 $('modeBtn').onclick=()=>{audio();setMode(!AKOO);if(AKOO)[392,330,262].forEach((f,i)=>tone(f,.2,'triangle',.1,i*.09));else[523,659,784].forEach((f,i)=>tone(f,.14,'triangle',.1,i*.07))};
 setMode(AKOO);
