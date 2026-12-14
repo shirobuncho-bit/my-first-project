@@ -466,7 +466,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
       <li>さいしょに じぶんのキャラを えらぶ。あいては ほかのキャラから ランダム</li>
       <li>おなじ絵のブロックを なぞって 3こ以上つなぐと 消える（ななめもOK）</li>
       <li>ブロックを消すと じぶんのキャラが <b>こうげき</b>。スコアのぶんだけ あいての たいりょくが へる</li>
-      <li>たおすと つぎの あいてが でてくる。<b>60びょう</b>で なんにん たおせるかな？</li>
+      <li>たおすと つぎの あいてが でてくる。でてくる まえの こうげきも ちゃんと あたるよ。<b>60びょう</b>で なんにん たおせるかな？</li>
       <li>6こ以上つなぐと のこり時間 <b>+1びょう</b></li>
       <li>7こ以上で <b>ボム</b>。タップすると まわり 3×3 を まとめて消して 大ダメージ</li>
       <li>10こ以上で にじいろの <b>メガボム</b>。まわり 5×5 を まとめて消す</li>
@@ -574,7 +574,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
   $('hero').innerHTML=[...L.map(c=>pup(c,'',1)),pup(star,'star',0),...R.map(c=>pup(c,'',0))].join('');
 }
 $('pick').innerHTML=CHARS.map((c,i)=>`<button data-i="${i}"><img src="${c.img}" alt=""><span class="nm">${esc(c.name)}</span></button>`).join('');
-let me=CHARS[0],foe=CHARS[1]||CHARS[0],hp=foe.hp,hpMax=hp,hpShown=hp,kos=0,switching=false;
+let me=CHARS[0],foe=CHARS[1]||CHARS[0],hp=foe.hp,hpMax=hp,hpShown=hp,kos=0,switching=false,pend=0;
 const imgOf=n=>$('c'+n).querySelector('img');
 const hurtOn={1:false,2:false},faceT={1:0,2:0};
 // 表情ちがいの画像があるキャラは、画像がクルッと裏返って表情が変わる
@@ -620,7 +620,8 @@ function wildMove(n){
   wildA[n]=anim(el,k,o);if(wildA[n])wildA[n].onfinish=()=>{wildA[n]=null};
 }
 function attack(dmg,col){
-  if(!switching)hp=Math.max(0,hp-dmg);const live=!switching;
+  // あいてが いれかわる あいだの こうげきは ためて おき、つぎの あいてが でて きたら あたる（ルール4〜）
+  if(!switching)hp=Math.max(0,hp-dmg);else if(RULES>=4&&state==='play')pend+=dmg;const live=!switching;
   const a=$('c1').getBoundingClientRect(),b=$('c2').getBoundingClientRect();
   anim($('c1'),[{transform:'none'},{transform:'translateX(18%) rotate(6deg)'},{transform:'none'}],{duration:260});
   const sz=Math.min(64,16+Math.sqrt(dmg)*.9),x0=a.left+a.width*.7,y0=a.top+a.height*.45,x1=b.left+b.width*.45,y1=b.top+b.height*.45;
@@ -670,6 +671,12 @@ function knockOut(){
     imgOf(2).src=foe.img;imgOf(2).alt=foe.name;$('n2').textContent=foe.name;$('hpname').textContent=foe.name;
     $('c2').getAnimations?.().forEach(a=>a.cancel());
     anim($('c2'),[{transform:'translateX(130%)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,1.3,.4,1)'});
+    if(pend>0){const d=pend;pend=0;hp=Math.max(0,hp-d);
+      setTimeout(()=>{if(gen!==matchId)return;hpShown=hp;if(foe.hurt&&state==='play'&&!switching)hurtFor(2,600);
+        const b=$('c2').getBoundingClientRect(),e=document.createElement('div');e.className='dmg';e.textContent=d.toLocaleString();$('fx').append(e);
+        const dx=b.left+b.width*.45-20,dy=Math.max(54,b.top+b.height*.2);anim(e,[{transform:`translate(${dx}px,${dy}px)`,opacity:1},{transform:`translate(${dx}px,${dy-50}px)`,opacity:0}],{duration:800,easing:'ease-out'});
+        setTimeout(()=>e.remove(),790);tone(220,.12,'square',.1)},430);
+      if(hp<=0)knockOut()}
   });
 }
 const cv=$('cv'),mainCtx=cv.getContext('2d');let ctx=mainCtx;
@@ -677,9 +684,10 @@ const demo=$('demo'),dctx=demo.getContext('2d');
 let W=0,H=0,S=0,OX=0,OY=0,DPR=1;
 let grid=[],chain=[],parts=[],pops=[];
 let state='title',score=0,dispScore=0,timeLeft=GAME_T,combo=0,lastCombo=0,lastClear=-9,fever=0,feverT=0,now=0;
-/* ルールの はん：1＝さいしょ、2＝ボムの れんさボーナス・13こ いじょうで にじボム、3＝10こ いじょう つないで いる あいだは コンボが きれない
+/* ルールの はん：1＝さいしょ、2＝ボムの れんさボーナス・13こ いじょうで にじボム、3＝10こ いじょう つないで いる あいだは コンボが きれない、
+   4＝あいてが いれかわる あいだの こうげきも つぎの あいてに あたる
    （リプレイは とった ときの はんで さいせい） */
-let RULES=3;
+let RULES=4;
 let st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0,col:[0,0,0,0,0]},pointerDown=false,shake=0;
 // ランキング（この端末の 5いまで）。むかしの「ハイスコア」1けんも ひきつぐ
 let top=[];
@@ -711,7 +719,7 @@ function showRank(){
       const ch=CHARS.find(c=>c.id===r.id)||CHARS.find(c=>c.name===r.c);
       if(ch){face.dataset.id=ch.id;const im=document.createElement('img');im.src=ch.img;im.alt=ch.name;face.append(im)}who.style.whiteSpace='pre-line';
       const rp=r.rid&&rps[r.rid];
-      if(rp&&rp.v>=1&&rp.v<=3){const bt=document.createElement('button');bt.className='rpbtn';bt.textContent='▶ みる';bt.setAttribute('aria-label',`${i+1}位の リプレイを みる`);
+      if(rp&&rp.v>=1&&rp.v<=4){const bt=document.createElement('button');bt.className='rpbtn';bt.textContent='▶ みる';bt.setAttribute('aria-label',`${i+1}位の リプレイを みる`);
         bt.onclick=()=>{rankFrom='title';start({replay:rp})};who.append(document.createElement('br'),bt)}
       if(r===lastEntry)li.className='me';}
     else{li.className='empty';sc.textContent='―'}
@@ -1363,10 +1371,10 @@ function start(opts){
   for(const id of['again','rechoose'])$(id).hidden=!!replay;
   foe=pickFoe(true);matchId++;
   if(replay&&BGS[replay.bg]){bgNow=replay.bg;showBg(replay.bg)}else pickBg();
-  RULES=replay?(replay.v||1):3;
+  RULES=replay?(replay.v||1):4;
   rec=replay?null:{v:RULES,seed:sd,me:me.id,bg:bgNow,ev:[]};
   document.body.classList.remove('last');$('last').hidden=true;
-  showChars();resetPoses();hp=hpShown=hpMax=foe.hp;kos=0;switching=false;
+  showChars();resetPoses();hp=hpShown=hpMax=foe.hp;kos=0;switching=false;pend=0;
   score=dispScore=0;timeLeft=GAME_T;combo=0;lastCombo=0;fever=0;feverT=0;lastClear=-9;st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0,col:[0,0,0,0,0]};
   document.body.classList.remove('fever');newBoard();chain=[];state='count';
   let n=3;const c=$('count'),gen=matchId;
