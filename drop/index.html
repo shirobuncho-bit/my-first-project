@@ -393,20 +393,16 @@ html.akoo .screen{background:var(--dusk);background-color:#2a1636}
 html.akoo .screen::before{background:var(--bgimg) center 70%/cover no-repeat;filter:grayscale(1) contrast(2.6) brightness(1.2);mix-blend-mode:multiply;opacity:.92}
 html.akoo body.fever::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;background:rgba(255,120,40,.22);mix-blend-mode:screen}
 
-/* モードえらび */
-.modesw{display:flex;border:2px solid #1d1a14;border-radius:16px;overflow:hidden;background:#fff8e6;box-shadow:0 3px 0 #1d1a14}
-.modesw button{flex:1;border-radius:0;min-height:clamp(38px,6.6vh,46px);padding:3px 4px;background:transparent;color:#7a6a50;font-size:clamp(13px,3.8vw,15px);line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap}
-.modesw button small{font-size:10px;font-weight:800;opacity:.85}
-.modesw button+button{border-left:2px solid #1d1a14}
-@media(max-height:620px){.mrow .sub{min-height:44px}.modesw button{min-height:36px;line-height:1.05}.modesw button small{font-size:9px}.hero{min-height:94px}}
-#mNorm[aria-pressed=true]{background:#ffcc1a;color:#1d1a14}
-#mAkoo[aria-pressed=true]{background:linear-gradient(180deg,#5e2142,#c4462e 60%,#f08a35);color:#fff3d6;text-shadow:0 1px 0 #2a140c}
+/* モードの きりかえ（タイトルの 下の 小さな ボタン） */
+#modeBtn{align-self:center;min-height:30px;font-size:12px;padding:0 14px;margin:-2px 0}
+@media(max-height:620px){.mrow .sub{min-height:44px}.hero{min-height:96px}}
+html.akoo #modeBtn{background:linear-gradient(90deg,#5e2142,#c4462e);color:#fff3d6;border-color:#2a140c}
 .mtag{display:none;vertical-align:middle;margin-left:8px;font-size:13px;padding:2px 10px;border-radius:99px;background:linear-gradient(90deg,#5e2142,#c4462e);color:#fff3d6}
 html.akoo .mtag{display:inline-block}
 /* アコークロー：キャラは かげえ（くろい かげと ぼう）、カードは ランプの ひかりの いろ */
-html.akoo .chr img,html.akoo .pup img,html.akoo .pick img{filter:url(#kage) drop-shadow(0 0 2px rgba(31,18,12,.6))}
+html.akoo .chr img,html.akoo .pup img,html.akoo .pick img{filter:drop-shadow(0 0 2px rgba(31,18,12,.45))}
 html.akoo .stick{background:#1f120c;border-color:#1f120c;box-shadow:none;width:clamp(4px,1.1vw,6px)}
-html.akoo .card,html.akoo #hud,html.akoo .ghost,html.akoo .hs,html.akoo .modesw,html.akoo .sub,html.akoo .tag,html.akoo .pick button{background-color:#fbe6c2}
+html.akoo .card,html.akoo #hud,html.akoo .ghost,html.akoo .hs,html.akoo .sub,html.akoo .tag,html.akoo .pick button{background-color:#fbe6c2}
 html.akoo .card{background:radial-gradient(90% 70% at 50% 35%,#fff3d6,#f6d29a)}
 html.akoo .go{background:#b8432f;box-shadow:0 5px 0 #6e2216}
 html.akoo .go:active{box-shadow:0 2px 0 #6e2216}
@@ -420,8 +416,6 @@ html.akoo #fevban div{background:linear-gradient(90deg,#5e2142,#c4462e,#f08a35,#
 </style>
 </head>
 <body>
-<!-- アコークロー：キャラの 絵を かげえに する（まわりの しろい ふちと 中の しろい ところは すきとおって、のこりは こい かげいろ） -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="kage" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .12  0 0 0 0 .07  0 0 0 0 .047  0 -4.2 -4.2 8.6 0"/></filter></svg>
 <div id="rotate" role="alert"><div class="rt-phone"></div><p>スマホを <b>たて</b>に してね</p></div>
 <div id="loading" role="status" aria-live="polite">
   <div class="ld-logo"><span>なぞって消す</span><b>てるしのくんのゲーム</b></div>
@@ -435,8 +429,8 @@ html.akoo #fevban div{background:linear-gradient(90deg,#5e2142,#c4462e,#f08a35,#
   <div class="hero" id="hero"></div>
   <canvas id="demo" aria-hidden="true"></canvas>
   <div class="menu">
-    <div class="modesw" role="group" aria-label="モード"><button id="mNorm" aria-pressed="true">てるしの<small>あさ・ふつう</small></button><button id="mAkoo" aria-pressed="false">アコークロー<small>たそがれ・むずかしい</small></button></div>
     <button class="go" id="start">スタート</button>
+    <button class="ghost" id="modeBtn" aria-label="モードを きりかえる">通常モード</button>
     <div class="mrow"><button class="sub" id="howBtn">あそびかた</button><button class="sub" id="medalBtn">メダル <b id="medal0">0</b></button></div>
   </div>
   <button class="hs" id="rankBtn">ランキング　ハイスコア <b id="best0">0</b></button>
@@ -514,7 +508,7 @@ html.akoo #fevban div{background:linear-gradient(90deg,#5e2142,#c4462e,#f08a35,#
       <li>ボムが ほかの ボムを まきこむと <b>れんさ</b>。2こで 点が ×1.5、3こで ×2…</li>
       <li>2びょう いないに つぎを消すと <b>コンボ</b>。コンボが つづくほど スコアアップ（10コンボで ×2）。10こ いじょう つないで いる あいだは コンボの じかんが とまる</li>
       <li>ブロックを 40こ 消すと <b>フィーバー</b>。8びょうかん スコア ×3</li>
-      <li class="ak"><b>アコークロー モード</b>（むずかしい）：タイトルで えらべる。「アコークロー」は 沖縄の ことばで たそがれどき（「てるしの」は よあけの ひざし）。インドネシアの かげえしばいの ように ぜんぶが かげに なるので、ブロックを <b>かたちだけ</b>で みわけよう。ランキングや プレイレポートは ふつうの モードと べつ</li>
+      <li class="ak"><b>アコークロー モード</b>（むずかしい）：タイトルの スタートの 下の ボタンを おすたびに「通常モード」と きりかわる。「アコークロー」は 沖縄の ことばで たそがれどき（「てるしの」は よあけの ひざし）。インドネシアの かげえしばいの ように ぜんぶが かげに なるので、ブロックを <b>かたちだけ</b>で みわけよう。ランキングや プレイレポートは ふつうの モードと べつ</li>
     </ul>
     <button class="go" id="howBack">もどる</button>
   </div>
@@ -595,12 +589,12 @@ function seed(n){seedState=n|0}
 // ゲームの 時計：1/60びょう ずつ すすめる（tick）。リプレイの 操作は この ばんごうで きろく する
 const DT=1/60;let tick=0,gt=0,jobs=[],replay=null,rec=null,rpSpeed=1,chainT=[];
 function later(sec,fn){jobs.push({at:tick+Math.round(sec/DT),fn})}
-/*ASSETS*/const CHARS=[{id:'teru',name:'てるしのくん',hp:4000,img:'img/teru.webp?v=2f0d7abb',hurt:'img/teru-hurt.webp?v=eccbdc05'},{id:'wani',name:'ワニ',hp:4000,img:'img/wani.webp?v=ef6c986a',hurt:'img/wani-hurt.webp?v=35693c58'},{id:'mongoose',name:'マングース',hp:4000,img:'img/mongoose.webp?v=6af1e2a5',hurt:'img/mongoose-hurt.webp?v=d4632b2f'},{id:'tv',name:'テレビ',hp:4000,img:'img/tv.webp?v=494fe755',hurt:'img/tv-hurt.webp?v=3c930caa'},{id:'girl',name:'女の子',hp:4000,img:'img/girl.webp?v=df6a1743',hurt:'img/girl-hurt.webp?v=543deb3a'},{id:'cactus',name:'サボテン',hp:4000,img:'img/cactus.webp?v=597da64e',hurt:'img/cactus-hurt.webp?v=cd76a97a'}];/*/ASSETS*/
+/*ASSETS*/const CHARS=[{id:'teru',name:'てるしのくん',hp:4000,img:'img/teru.webp?v=2f0d7abb',kage:'img/teru-kage.webp?v=799fb82b',hurt:'img/teru-hurt.webp?v=eccbdc05',hurtKage:'img/teru-hurt-kage.webp?v=15aa8692'},{id:'wani',name:'ワニ',hp:4000,img:'img/wani.webp?v=ef6c986a',kage:'img/wani-kage.webp?v=3d33bf87',hurt:'img/wani-hurt.webp?v=35693c58',hurtKage:'img/wani-hurt-kage.webp?v=f5b63a49'},{id:'mongoose',name:'マングース',hp:4000,img:'img/mongoose.webp?v=6af1e2a5',kage:'img/mongoose-kage.webp?v=3bb1b46c',hurt:'img/mongoose-hurt.webp?v=d4632b2f',hurtKage:'img/mongoose-hurt-kage.webp?v=e2c9fbfa'},{id:'tv',name:'テレビ',hp:4000,img:'img/tv.webp?v=494fe755',kage:'img/tv-kage.webp?v=7b957dec',hurt:'img/tv-hurt.webp?v=3c930caa',hurtKage:'img/tv-hurt-kage.webp?v=a0974405'},{id:'girl',name:'女の子',hp:4000,img:'img/girl.webp?v=df6a1743',kage:'img/girl-kage.webp?v=af14fc2b',hurt:'img/girl-hurt.webp?v=543deb3a',hurtKage:'img/girl-hurt-kage.webp?v=d83b4bfc'},{id:'cactus',name:'サボテン',hp:4000,img:'img/cactus.webp?v=597da64e',kage:'img/cactus-kage.webp?v=81381a76',hurt:'img/cactus-hurt.webp?v=cd76a97a',hurtKage:'img/cactus-hurt-kage.webp?v=0953cff6'}];/*/ASSETS*/
 // 背景：まえに 見せた 背景は つぎに つづけない（ページを ひらきなおしても おぼえておく）
 // 画像は べつファイル。さきに ぜんぶ よみこんでおく（いたい顔に クルッと かわるとき 白く ならないように）
 // ぜんぶ そろうまで「よみこみちゅう」を だす（20びょう たっても おわらなければ そのまま ひらく）
 const preload=[];{
-  const urls=[...BGS.map((_,i)=>bgUse(i).u),...CHARS.flatMap(c=>[c.img,c.hurt].filter(Boolean))],total=urls.length+1;let got=0,shown=false;
+  const urls=[...BGS.map((_,i)=>bgUse(i).u),...CHARS.flatMap(c=>(AKOO?[c.kage,c.hurtKage]:[c.img,c.hurt]).filter(Boolean))],total=urls.length+1;let got=0,shown=false;
   const finish=()=>{if(shown)return;shown=true;$('ldBar').style.width='100%';$('ldPct').textContent=100;
     setTimeout(()=>{$('loading').classList.add('done');setTimeout(()=>$('loading').remove(),450)},150)};
   const one=()=>{got++;const p=Math.round(got/total*100);$('ldBar').style.width=p+'%';$('ldPct').textContent=p;if(got>=total)finish()};
@@ -610,13 +604,16 @@ const preload=[];{
   setTimeout(finish,20000);
 }
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-{ // タイトル：てるしのくんを まんなかに大きく、ほかのキャラは左右に（左がわは右向きに反転）
+// キャラの 絵（アコークローでは かげえの 絵）
+const imgN=c=>AKOO&&c.kage?c.kage:c.img,imgH=c=>AKOO&&c.hurtKage?c.hurtKage:c.hurt;
+function buildHero(){ // タイトル：てるしのくんを まんなかに大きく、ほかのキャラは左右に（左がわは右向きに反転）
   const star=CHARS.find(c=>c.id==='teru')||CHARS[0],rest=CHARS.filter(c=>c!==star),half=Math.ceil(rest.length/2);
   const L=rest.slice(0,half),R=rest.slice(half);
-  const pup=(c,cls,mir)=>`<span class="pup ${cls}"><img class="${mir?'mir':''}" src="${c.img}" alt="${esc(c.name)}"><i class="stick"></i></span>`;
+  const pup=(c,cls,mir)=>`<span class="pup ${cls}"><img class="${mir?'mir':''}" src="${imgN(c)}" alt="${esc(c.name)}"><i class="stick"></i></span>`;
   $('hero').innerHTML=[...L.map(c=>pup(c,'',1)),pup(star,'star',0),...R.map(c=>pup(c,'',0))].join('');
+  $('pick').innerHTML=CHARS.map((c,i)=>`<button data-i="${i}"><img src="${imgN(c)}" alt=""><span class="nm">${esc(c.name)}</span></button>`).join('');
 }
-$('pick').innerHTML=CHARS.map((c,i)=>`<button data-i="${i}"><img src="${c.img}" alt=""><span class="nm">${esc(c.name)}</span></button>`).join('');
+buildHero();
 let me=CHARS[0],foe=CHARS[1]||CHARS[0],hp=foe.hp,hpMax=hp,hpShown=hp,kos=0,switching=false,pend=0;
 const imgOf=n=>$('c'+n).querySelector('img');
 const hurtOn={1:false,2:false},faceT={1:0,2:0};
@@ -624,7 +621,7 @@ const hurtOn={1:false,2:false},faceT={1:0,2:0};
 function setFace(n,hurt){
   const c=n===1?me:foe;if(!c.hurt||hurtOn[n]===hurt)return;hurtOn[n]=hurt;
   const im=imgOf(n),base=n===1?'scaleX(-1) ':'',P='perspective(500px) ';
-  const swap=()=>{if((n===1?me:foe)!==c)return;im.src=hurtOn[n]?c.hurt:c.img;
+  const swap=()=>{if((n===1?me:foe)!==c)return;im.src=hurtOn[n]?imgH(c):imgN(c);
     anim(im,[{transform:P+base+'rotateY(-90deg)'},{transform:P+base+'rotateY(0deg)'}],{duration:110,easing:'ease-out'})};
   const a=anim(im,[{transform:P+base+'rotateY(0deg)'},{transform:P+base+'rotateY(90deg)'}],{duration:110,easing:'ease-in'});
   if(a)a.onfinish=swap;else swap();
@@ -632,8 +629,8 @@ function setFace(n,hurt){
 function hurtFor(n,ms){setFace(n,true);clearTimeout(faceT[n]);faceT[n]=setTimeout(()=>setFace(n,false),ms)}
 function showChars(){
   for(const n of[1,2]){hurtOn[n]=false;clearTimeout(faceT[n])}
-  imgOf(1).src=me.img;imgOf(1).alt=me.name;$('n1').innerHTML=me.name+'<small>（キミ）</small>';
-  imgOf(2).src=foe.img;imgOf(2).alt=foe.name;$('n2').textContent=foe.name;$('hpname').textContent=foe.name;
+  imgOf(1).src=imgN(me);imgOf(1).alt=me.name;$('n1').innerHTML=me.name+'<small>（キミ）</small>';
+  imgOf(2).src=imgN(foe);imgOf(2).alt=foe.name;$('n2').textContent=foe.name;$('hpname').textContent=foe.name;
 }
 showChars();
 const anim=(el,k,o)=>el.animate?el.animate(k,o):null;
@@ -711,7 +708,7 @@ function knockOut(){
   });
   later(1.3,()=>{if(gen!==matchId||state!=='play')return;
     foe=pickFoe();hpMax=foe.hp;hp=hpShown=hpMax;switching=false;hurtOn[2]=false;clearTimeout(faceT[2]);
-    imgOf(2).src=foe.img;imgOf(2).alt=foe.name;$('n2').textContent=foe.name;$('hpname').textContent=foe.name;
+    imgOf(2).src=imgN(foe);imgOf(2).alt=foe.name;$('n2').textContent=foe.name;$('hpname').textContent=foe.name;
     $('c2').getAnimations?.().forEach(a=>a.cancel());
     anim($('c2'),[{transform:'translateX(130%)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,1.3,.4,1)'});
     if(pend>0){const d=pend;pend=0;hp=Math.max(0,hp-d);
@@ -1502,9 +1499,9 @@ let matchId=0;
 // モードの きりかえ（タイトルで）。きろく（ランキング・るいけい・レポート）も その モードの ものに よみかえる
 function setMode(on){AKOO=!!on;document.documentElement.classList.toggle('akoo',AKOO);try{localStorage.setItem('koro-drop-mode',AKOO?'akoo':'')}catch(e){}
   loadTop();loadRep();if(bgNow>=0)showBg(bgNow);
-  $('mNorm').setAttribute('aria-pressed',String(!AKOO));$('mAkoo').setAttribute('aria-pressed',String(AKOO))}
-$('mNorm').onclick=()=>{if(AKOO){setMode(false);tone(880,.12,'triangle',.1)}};
-$('mAkoo').onclick=()=>{if(!AKOO){setMode(true);[392,330,262].forEach((f,i)=>tone(f,.2,'triangle',.1,i*.09))}};
+  buildHero();showChars();$('modeBtn').textContent=AKOO?'アコークローモード':'通常モード'}
+// おすたびに 通常 ⇄ アコークロー
+$('modeBtn').onclick=()=>{audio();setMode(!AKOO);if(AKOO)[392,330,262].forEach((f,i)=>tone(f,.2,'triangle',.1,i*.09));else[523,659,784].forEach((f,i)=>tone(f,.14,'triangle',.1,i*.07))};
 setMode(AKOO);
 $('start').onclick=()=>choose('title');$('again').onclick=start;$('rechoose').onclick=()=>choose('result');
 // リプレイの はやおくり（×1 → ×2 → ×4）と やめる

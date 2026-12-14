@@ -47,6 +47,39 @@ def sticker(im, h, border=24):
     return white
 
 
+def kage(im, h, border=24):
+    """アコークロー モードの かげえ。sticker と おなじ 大きさ・いちに、しろい ふちなしで こい かげいろの シルエット。
+    キャラの 中の しろい ところ（目の ひかり など）は くりぬいて すける（かげえしばいの すかしぼり）"""
+    im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox())
+    a0 = im.getchannel("A").point(lambda v: v if v > 40 else 0)
+    im.putalpha(a0)
+    im = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
+    pad = border + 6
+    c = Image.new("RGBA", (im.width + pad * 2, im.height + pad * 2), (0, 0, 0, 0))
+    c.paste(im, (pad, pad), im)
+    r, g, b, a = c.split()
+    # しろさ（緑と青の へいきん）が たかい ところほど すける
+    w = Image.merge("RGB", (r, g, b)).convert("L", (0, .5, .5, 0))
+    hole = w.point(lambda v: 0 if v > 238 else 255 if v < 215 else round((238 - v) / 23 * 255))
+    from PIL import ImageChops
+    a = ImageChops.multiply(a, hole)
+    out = Image.new("RGBA", c.size, (31, 18, 12, 255))
+    out.putalpha(a)
+    return out
+
+
+def kage_uri(im, h, name):
+    """sticker と おなじ きりぬき・大きさに して、ふつうの 絵と ぴったり かさなる ように する"""
+    st = sticker(im, 300)
+    bb = st.getbbox()
+    k = kage(im, 300).crop(bb)
+    w = round(k.width * h / k.height)
+    k = k.resize((w, h), Image.LANCZOS)
+    buf = io.BytesIO()
+    k.save(buf, "WEBP", quality=88, method=6)
+    return save(name + ".webp", buf.getvalue())
+
+
 def jpg(im, w, name):
     im = im.convert("RGB").resize((w, round(im.height * w / im.width)), Image.LANCZOS)
     buf = io.BytesIO()
@@ -134,11 +167,12 @@ chars = []
 for cid, name, file, hp, *hurt in CHARS:
     im = bright(tint(Image.open(A / file).convert("RGBA"), file), cid)
     assets[cid] = uri(sticker(im, 300), 320, cid)
-    extra = ""
+    extra = f",kage:'{kage_uri(im, 320, cid + '-kage')}'"
     if hurt:
         h = uri(sticker(bright(tint(Image.open(A / hurt[0]).convert("RGBA"), hurt[0]), cid), 300), 320, cid + "-hurt")
         assets[cid + "-hurt"] = h
-        extra = f",hurt:'{h}'"
+        hk = kage_uri(bright(tint(Image.open(A / hurt[0]).convert("RGBA"), hurt[0]), cid), 320, cid + "-hurt-kage")
+        extra += f",hurt:'{h}',hurtKage:'{hk}'"
     chars.append(f"{{id:'{cid}',name:'{name}',hp:{hp},img:'{assets[cid]}'{extra}}}")
 js = "/*ASSETS*/const CHARS=[" + ",".join(chars) + "];/*/ASSETS*/"
 # 背景は head の /*BG*/ に 書く（ページを かきはじめる まえに 背景と 帯の 色を きめるため）
