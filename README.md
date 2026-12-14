@@ -71,9 +71,11 @@
 
 ## みんなの ランキングの サーバー（rank-server/）
 
-- `rank-server/rank.php`：PHP 1つ。データベースは つかわず JSON ファイル（さくらの ライトプランでも うごく）。きろくは ウェブから 見えない ホームの `game/teru-rank-data/` に おく（`game/` が なければ つくる）
-- main に `rank-server/` の へんこうが はいると、GitHub Actions（`.github/workflows/deploy-rank.yml`）が さくらの `www/teru-rank/` に FTPS で アップロード する
-- さいしょに 1かいだけ、GitHub の リポジトリの **Settings → Secrets and variables → Actions → New repository secret** で つぎの 2つを とうろく する
-  - `SAKURA_FTP_PASSWORD`：さくらの サーバー（FTP）の パスワード
-  - `RANK_KEY`：ランキングの 合言葉（ゲームで いれる もの。リポジトリには のこらない）
+- `rank-server/rank.php`：ランキングの PHP。データベースは つかわず JSON ファイル（さくらの ライトプランでも うごく）。きろくは ウェブから 見えない ホームの `game/teru-rank-data/` に おく（`game/` が なければ つくる）
+- `rank-server/update.php`：さくらの ほうから GitHub の main を とりに いく ための PHP。さくらの「国外IPアドレスフィルター」（FTP なども とめる）を 有効の まま つかえる ように、FTP では おくらない
+- main に `rank-server/` の へんこうが はいると、GitHub Actions（`.github/workflows/deploy-rank.yml`）が さくらの `update.php` に 合言葉つきで 合図を おくり、`update.php` が GitHub に main の いまの コミットを たずねて、その コミットの `rank.php` と `update.php` を とってきて いれかえる（よぶ がわは どの ファイルを とるかを えらべない）
+- さいしょに 1かいだけ、さくらの ファイルマネージャーで `www/teru-rank/` に つぎの 2つを おく
+  - `update.php`：この リポジトリの `rank-server/update.php` の なかみ
+  - `config.php`：`<?php return ['key' => 'ここに合言葉'];`（合言葉は ゲームで いれる もの。リポジトリには いれない）
+- GitHub の Secrets には `RANK_KEY`（`config.php` と おなじ 合言葉）を いれて おく
 - まちがって はいった スコアは、さくらの ファイルマネージャーで `game/teru-rank-data/rank-normal.json`（アコークローは `rank-akoo.json`）を へんしゅう して けせる
