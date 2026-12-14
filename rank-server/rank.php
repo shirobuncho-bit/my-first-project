@@ -5,9 +5,14 @@
 
   GET  rank.php?mode=normal|akoo        … ランキング（上位 30。1人 1つ、その人の ベストだけ）
   GET  rank.php?replay=<rid>            … その しあいの リプレイ
-  POST rank.php  {"op":"check","key"}   … 合言葉が あって いるか
-  POST rank.php  {"op":"del","key","mode","name"} … じぶんの きろくを けす（その モードの その ニックネームの もの）
-  POST rank.php  {"op":"add","key","mode","name","s","k","id","d","rid","rec"} … スコアを とうろく
+  POST rank.php  {"op":"check","key","name","pass"} … 合言葉が あって いるか。name と pass が あれば
+                                          はじめての ニックネームは その パスワードで とうろく、まえからの ものは パスワードを たしかめる
+  POST rank.php  {"op":"del","key","mode","name","pass"} … じぶんの きろくを けす（パスワードが いる）
+  POST rank.php  {"op":"add","key","mode","name","pass","s","k","id","d","rid","rec"} … スコアを とうろく
+                                          （パスワードつきの ニックネームは パスワードが あって いる ときだけ）
+
+  ニックネームの パスワードは users.json に ハッシュで しまう（わすれたら その ニックネームの ところを けせば やりなおせる）。
+  まちがいが 5かい つづくと 5ふん まてないと ためせない。
 
   合言葉は config.php（さいしょに 1かいだけ ファイルマネージャーで おく。リポジトリには いれない）。
   この ファイルは update.php が GitHub の main から とってきて いれかえる。
@@ -58,8 +63,9 @@ function key_ok($k) {
 function rid_ok($r) { return is_string($r) && preg_match('/^[a-z0-9]{4,32}$/', $r); }
 
 // ランキングを よむ（ファイルを ロックして よみかき）
-function with_rank($mode, $fn) {
-  $f = data_dir() . "/rank-$mode.json";
+function with_rank($mode, $fn) { return with_json("rank-$mode.json", $fn); }
+function with_json($file, $fn) {
+  $f = data_dir() . "/$file";
   $h = fopen($f, 'c+');
   if (!$h) out(['ok' => false, 'err' => 'io'], 500);
   flock($h, LOCK_EX);
@@ -84,6 +90,31 @@ function clean_name($n) {
   else $n = preg_replace('/^(.{0,10}).*$/us', '$1', $n);
   return $n;
 }
+
+function pass_ok_fmt($p) { return is_string($p) && preg_match('/^[0-9]{4,8}$/', $p); }
+
+// ニックネームの パスワード。$reg が true なら はじめての ニックネームを とうろく する
+// かえす: 'ok' | 'new' | 'none'（まだ だれの ものでも ない）| 'bad' | 'lock'
+function name_auth($name, $pass, $reg) {
+  $r = with_json('users.json', function ($u) use ($name, $pass, $reg) {
+    $e = $u[$name] ?? null;
+    if ($e === null) {
+      if (!$reg || !pass_ok_fmt($pass)) return ['v' => 'none'];
+      $u[$name] = ['h' => password_hash($pass, PASSWORD_DEFAULT), 'f' => 0, 't' => 0];
+      return ['save' => $u, 'v' => 'new'];
+    }
+    $now = time();
+    if (($e['f'] ?? 0) >= 5 && $now - ($e['t'] ?? 0) < 300) return ['v' => 'lock'];
+    if (is_string($pass) && password_verify($pass, $e['h'])) {
+      if (($e['f'] ?? 0) === 0) return ['v' => 'ok'];
+      $e['f'] = 0; $u[$name] = $e; return ['save' => $u, 'v' => 'ok'];
+    }
+    $e['f'] = (($e['f'] ?? 0) >= 5 ? 0 : ($e['f'] ?? 0)) + 1; $e['t'] = $now; $u[$name] = $e;
+    return ['save' => $u, 'v' => 'bad'];
+  });
+  return $r['v'];
+}
+function auth_err($v) { out(['ok' => false, 'err' => $v === 'lock' ? 'lock' : 'pass'], 403); }
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
@@ -111,12 +142,23 @@ if (!is_array($q)) out(['ok' => false, 'err' => 'json'], 400);
 if (!key_ok($q['key'] ?? null)) out(['ok' => false, 'err' => 'key'], 403);
 
 $op = $q['op'] ?? '';
-if ($op === 'check') out(['ok' => true]);
+$pass = $q['pass'] ?? null;
+if ($op === 'check') {
+  if (!isset($q['name'])) out(['ok' => true]);
+  $name = clean_name($q['name']);
+  if ($name === '') out(['ok' => false, 'err' => 'name'], 400);
+  if (!pass_ok_fmt($pass)) out(['ok' => false, 'err' => 'passfmt'], 400);
+  $v = name_auth($name, $pass, true);
+  if ($v !== 'ok' && $v !== 'new') auth_err($v);
+  out(['ok' => true, 'new' => $v === 'new']);
+}
 if ($op === 'del') {
   $mode = $q['mode'] ?? '';
   if (!in_array($mode, MODES, true)) out(['ok' => false, 'err' => 'mode'], 400);
   $name = clean_name($q['name'] ?? '');
   if ($name === '') out(['ok' => false, 'err' => 'name'], 400);
+  $v = name_auth($name, $pass, false);
+  if ($v !== 'ok') auth_err($v);
   $res = with_rank($mode, function ($list) use ($name) {
     $keep = []; $gone = [];
     foreach ($list as $e) { if (($e['name'] ?? '') === $name) $gone[] = $e; else $keep[] = $e; }
@@ -131,6 +173,9 @@ $mode = $q['mode'] ?? '';
 if (!in_array($mode, MODES, true)) out(['ok' => false, 'err' => 'mode'], 400);
 $name = clean_name($q['name'] ?? '');
 if ($name === '') out(['ok' => false, 'err' => 'name'], 400);
+// パスワードつきの ニックネームは あって いる ときだけ（まえの ばんの ゲームから くる パスワード なしは、だれの ものでも ない ニックネームに だけ）
+$v = name_auth($name, $pass, true);
+if ($v === 'bad' || $v === 'lock') auth_err($v);
 $s = $q['s'] ?? null; $k = $q['k'] ?? 0;
 if (!is_int($s) || $s <= 0 || $s > 100000000) out(['ok' => false, 'err' => 'score'], 400);
 if (!is_int($k) || $k < 0 || $k > 999) out(['ok' => false, 'err' => 'kos'], 400);
