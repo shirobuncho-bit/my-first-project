@@ -475,7 +475,7 @@ html.akoo .netgo{background:#f3c27a}
     <div id="netJoin" class="netjoin">
       <p class="njt">さんか するには、ニックネームと 合言葉を いれてね</p>
       <label>ニックネーム<input id="netName" maxlength="10" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="10もじ まで"></label>
-      <label>合言葉<input id="netKey" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="おうちの人に きいてね"></label>
+      <label>合言葉<input id="netKey" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="しってそうな人に きいてね"></label>
       <button class="sub" id="netSave">とうろく</button>
       <p class="njmsg" id="netMsg" role="status" aria-live="polite"></p>
     </div>
@@ -859,7 +859,7 @@ $('netSave').onclick=async()=>{const say=t=>{$('netMsg').textContent=t};
   const name=$('netName').value.normalize('NFKC').replace(/[\x00-\x1f\x7f]/g,'').trim().replace(/\s+/g,' ').slice(0,10),key=$('netKey').value.trim();
   if(!name){say('ニックネームを いれてね');return}if(!key){say('合言葉を いれてね');return}
   say('たしかめ ちゅう…');$('netSave').disabled=true;const r=await netCall({op:'check',key});$('netSave').disabled=false;
-  if(!r.ok){say(r.err==='key'?'合言葉が ちがうみたい。おうちの人に きいてね':'つながらなかった… あとで また ためしてね');return}
+  if(!r.ok){say(r.err==='key'?'合言葉が ちがうみたい。しってそうな人に きいてね':'つながらなかった… あとで また ためしてね');return}
   net={name,key};try{localStorage.setItem('koro-drop-net',JSON.stringify(net))}catch(e){}
   netUI.edit=false;netUI();say('');[784,988,1175].forEach((f,i)=>tone(f,.12,'triangle',.1,i*.07));netLoad()};
 for(const id of['netName','netKey'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('netSave').click()});
