@@ -8,9 +8,10 @@
   この ファイルは GitHub に「main の いまの コミット」を たずねて、その コミットの rank-server/ の
   ファイルを とってきて いれかえる（よんだ がわが どの ファイルを とるかを えらぶ ことは できない）。
 
-  さいしょの 1かいだけ、さくらの ファイルマネージャーで www/teru-rank/ に この ファイルと config.php を おく。
-  config.php の なかみ（合言葉は GitHub の Secrets の RANK_KEY と おなじ もの）：
-    <?php return ['key' => 'ここに合言葉'];
+  さいしょの 1かいだけ、さくらの ファイルマネージャーで www/teru-rank/ に この ファイルを アップロード する。
+  合言葉の ファイル config.php は、まだ ない ときに かぎり、さいしょに とどいた 合図（GitHub Actions が
+  Secrets の RANK_KEY を おくる）の 合言葉で この ファイルが つくる。いちど できたら ウェブからは かえられない
+  （かえる ときは ファイルマネージャーで config.php を けしてから もういちど 合図を おくる）。
 */
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -22,7 +23,14 @@ function out($a, $code = 200) { http_response_code($code); echo json_encode($a, 
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') out(['ok' => false, 'err' => 'method'], 405);
 $q = json_decode(file_get_contents('php://input', false, null, 0, 10000), true);
-$cfg = is_file(__DIR__ . '/config.php') ? include __DIR__ . '/config.php' : null;
+$cf = __DIR__ . '/config.php';
+if (!is_file($cf)) { // さいしょの 合図：その 合言葉で config.php を つくる
+  $k = is_array($q) ? ($q['key'] ?? null) : null;
+  if (!is_string($k) || strlen($k) < 4 || strlen($k) > 200) out(['ok' => false, 'err' => 'key'], 403);
+  if (file_put_contents($cf, '<?php return ' . var_export(['key' => $k], true) . ";\n", LOCK_EX) === false) out(['ok' => false, 'err' => 'write config'], 500);
+  @chmod($cf, 0600);
+}
+$cfg = include $cf;
 $real = is_array($cfg) && isset($cfg['key']) ? (string)$cfg['key'] : '';
 if ($real === '') out(['ok' => false, 'err' => 'noconfig'], 500);
 if (!is_array($q) || !is_string($q['key'] ?? null) || !hash_equals($real, $q['key'])) out(['ok' => false, 'err' => 'key'], 403);
