@@ -699,6 +699,11 @@ const preload=[];{
   // 文字（フォント）も まつ。まちすぎないよう 5びょうまで
   Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,5000))]).then(one,one);
   setTimeout(finish,20000);
+  // もう いっぽうの モード（通常 ⇄ アコークロー）の キャラの 絵も、ひらいた あとで こっそり よみこんでおく。
+  // はじめて モードを きりかえた ときに 絵が おくれて でる のを ふせぐ（decode まで すませて おく）
+  const other=CHARS.flatMap(c=>(AKOO?[c.img,c.hurt]:[c.kage,c.hurtKage]).filter(Boolean));
+  const more=()=>{for(const u of other){const im=new Image();im.src=u;im.decode?.().catch(()=>{});preload.push(im)}};
+  if(document.readyState==='complete')setTimeout(more,300);else addEventListener('load',()=>setTimeout(more,300),{once:true});
 }
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // キャラの 絵（アコークローでは かげえの 絵）
