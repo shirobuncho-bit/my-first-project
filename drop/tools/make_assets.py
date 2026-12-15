@@ -143,6 +143,7 @@ BGS = ["bg-seaside-original.png", "bg-school-original.png", "bg-town-original.pn
 BGT = {
     "bg-seaside-original.png": "bg-seaside-tall-original.png",
     "bg-school-original.png": "bg-school-tall-original.png",
+    "bg-town-original.png": "bg-town-tall-original.png",
 }
 
 assets = {}

@@ -30,7 +30,7 @@ try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=
 /* アコークロー（たそがれどき）モード：かげえしばいの みため。えらんだ モードは おぼえて おく */
 var AKOO=false;try{AKOO=localStorage.getItem('koro-drop-mode')==='akoo'}catch(e){}
 document.documentElement.classList.toggle('akoo',AKOO);var DUSK='#2a1636';
-/*BG*/var BGS=['img/bg-seaside.jpg?v=203db0a7','img/bg-school.jpg?v=375e04b8','img/bg-town.jpg?v=0724d9a5'],BGC=['#5cbfed','#f3eed2','#37a9e9'],BGT=['img/bg-seaside-tall.jpg?v=dd80d842','img/bg-school-tall.jpg?v=dacf054d',''],BGCT=['#1ba7f6','#f4eddb',''];/*/BG*/
+/*BG*/var BGS=['img/bg-seaside.jpg?v=203db0a7','img/bg-school.jpg?v=375e04b8','img/bg-town.jpg?v=0724d9a5'],BGC=['#5cbfed','#f3eed2','#37a9e9'],BGT=['img/bg-seaside-tall.jpg?v=dd80d842','img/bg-school-tall.jpg?v=dacf054d','img/bg-town-tall.jpg?v=6e859ddc'],BGCT=['#1ba7f6','#f4eddb','#11b2fe'];/*/BG*/
 var bgNow=-1;try{var v=localStorage.getItem('koro-drop-bg');if(v!==null)bgNow=+v}catch(e){}
 /* たて長の 画面（スマホ）では たて長の 絵が ある 背景は そちらを つかう（パソコンなど 横長の 画面は 横長の 絵） */
 var bgTall=window.matchMedia?matchMedia('(orientation: portrait)'):{matches:false};
