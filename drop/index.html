@@ -1498,6 +1498,17 @@ function drawDemo(t){
 // フィーバー中：びんの ふちが にじいろに ひかって、のこり時間の ぶん だけ のびる（さいごの 2びょうは てんめつ）。
 // ブロックには かぶらない ので なぞる じゃまに ならない
 const lessMove=matchMedia('(prefers-reduced-motion: reduce)');
+// アコークローの フィーバー：ばんめんの せなかが 青い 星空に なる（まんなかは 月あかりで あかるく して かげえを 見やすく）。
+// 星の ばしょは きまった 数で つくる（ゲームの 乱数は つかわない ので リプレイは かわらない）
+const STARS=(()=>{let z=20250;const r=()=>(z=(z*1103515245+12345)%2147483648)/2147483648,a=[];for(let i=0;i<46;i++)a.push({x:r(),y:r(),s:.4+r()*.9,p:r()*6.3,v:1.5+r()*2.5});return a})();
+function drawSky(t){
+  const x=OX-S*.15,y=OY-S*.15,w=S*COLS+S*.3,h=S*ROWS+S*.3,a=Math.min(1,(FEVER_T-feverT)/.5,feverT/.5),mx=x+w/2,my=y+h*.45;
+  ctx.save();rr(x,y,w,h,S*.45);ctx.clip();ctx.globalAlpha=a;
+  const g=ctx.createRadialGradient(mx,my,0,mx,my,Math.max(w,h)*.68);
+  g.addColorStop(0,'#d8e8ff');g.addColorStop(.32,'#8fb4ec');g.addColorStop(.7,'#3d65b8');g.addColorStop(1,'#1b2f6e');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+  for(const st of STARS){const tw=lessMove.matches?.8:.55+.45*Math.sin(t*st.v+st.p),X=x+st.x*w,Y=y+st.y*h,rS=S*.05*st.s*(.7+.3*tw);
+    ctx.globalAlpha=a*tw;ctx.fillStyle='#fffbe8';ctx.beginPath();ctx.moveTo(X,Y-rS*2.2);ctx.lineTo(X+rS*.5,Y-rS*.5);ctx.lineTo(X+rS*2.2,Y);ctx.lineTo(X+rS*.5,Y+rS*.5);ctx.lineTo(X,Y+rS*2.2);ctx.lineTo(X-rS*.5,Y+rS*.5);ctx.lineTo(X-rS*2.2,Y);ctx.lineTo(X-rS*.5,Y-rS*.5);ctx.closePath();ctx.fill()}
+  ctx.restore()}
 function drawFever(t){
   const x=OX-S*.1,y=OY-S*.1,w=S*COLS+S*.2,h=S*ROWS+S*.2,r=S*.4,per=2*(w+h)-(8-2*Math.PI)*r,f=Math.min(1,feverT/FEVER_T),sp=lessMove.matches?0:t*240;
   const g=ctx.createLinearGradient(x,y,x+w,y+h);
@@ -1517,7 +1528,9 @@ function draw(t){
     const mx=OX+S*COLS/2,my=OY+S*ROWS*.42,fl=1+.05*Math.sin(t*7.3)*Math.sin(t*3.1+1),g=ctx.createRadialGradient(mx,my,0,mx,my,S*ROWS*.72*fl);
     g.addColorStop(0,'#fff1cc');g.addColorStop(.45,'#ffcf86');g.addColorStop(1,'#d9772f');ctx.fillStyle=g}
   else ctx.fillStyle='rgba(255,248,230,.94)';
-  ctx.fill();ctx.lineWidth=Math.max(3,S*.07);ctx.strokeStyle=INK;ctx.stroke();
+  ctx.fill();
+  if(AKOO&&feverT>0){drawSky(t);rr(OX-S*.15,OY-S*.15,S*COLS+S*.3,S*ROWS+S*.3,S*.45)}
+  ctx.lineWidth=Math.max(3,S*.07);ctx.strokeStyle=INK;ctx.stroke();
   if(feverT>0)drawFever(t);
   ctx.save();rr(OX-S*.15,OY-S*.15,S*COLS+S*.3,S*ROWS+S*.3,S*.45);ctx.clip();
   const inChain=new Set(chain.map(p=>p.x*ROWS+p.y));
