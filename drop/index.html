@@ -836,7 +836,7 @@ function knockOut(){
 const cv=$('cv'),mainCtx=cv.getContext('2d');let ctx=mainCtx;
 const demo=$('demo'),dctx=demo.getContext('2d');
 let W=0,H=0,S=0,OX=0,OY=0,DPR=1;
-let grid=[],chain=[],parts=[],pops=[],rings=[],flash=0;
+let grid=[],chain=[],parts=[],pops=[],flash=0;
 let state='title',score=0,dispScore=0,timeLeft=GAME_T,combo=0,lastCombo=0,lastClear=-9,fever=0,feverT=0,now=0;
 /* ルールの はん：1＝さいしょ、2＝ボムの れんさボーナス・13こ いじょうで にじボム、3＝10こ いじょう つないで いる あいだは コンボが きれない、
    4＝あいてが いれかわる あいだの こうげきも つぎの あいてに あたる
@@ -1295,19 +1295,17 @@ function timeBonus(sec=1){
   const e=document.createElement('span');e.className='tplus';e.textContent=`+${sec}びょう`;t.parentNode.style.position='relative';t.parentNode.append(e);setTimeout(()=>e.remove(),900);
   tone(1319,.1,'sine',.12);tone(1760,.14,'sine',.1,.08);
 }
-// フィーバー中は 水晶が はじける ように：しろく ほそい かけら（くるくる まわる）と 小さな きらめき、ほそい ひかりの わ。
+// フィーバー中は 水晶が はじける ように：しろく ほそい かけら（くるくる まわる）と 小さな きらめき。
 // クリームいろの ばんでも 見える ように うすい 青の ふちどりを つける。見た目 だけ なので リプレイには えいきょう しない
 function burst(x,y,c){const col=c<0?'#fff':AKOO?SH:COLORS[c].b,X=OX+(x+.5)*S,Y=OY+(y+.5)*S;
   if(feverT>0){
     for(let i=0;i<14;i++){const a=Math.random()*6.28,v=4+Math.random()*8;
       parts.push({x:X,y:Y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.5,life:1,dl:2.4,g:.12,shard:1,len:S*(.1+Math.random()*.16),rot:a,vr:(Math.random()-.5)*14})}
     for(let i=0;i<6;i++){const a=Math.random()*6.28,v=1+Math.random()*3;
-      parts.push({x:X+(Math.random()-.5)*S*.6,y:Y+(Math.random()-.5)*S*.6,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,life:1,dl:1.5,g:.02,glint:1,r:S*(.06+Math.random()*.07),ph:Math.random()*6.3})}
-    rings.push({x:X,y:Y,r0:S*.25,r1:S*.8,life:1});return}
+      parts.push({x:X+(Math.random()-.5)*S*.6,y:Y+(Math.random()-.5)*S*.6,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,life:1,dl:1.5,g:.02,glint:1,r:S*(.06+Math.random()*.07),ph:Math.random()*6.3})}return}
   for(let i=0;i<9;i++){const a=Math.random()*6.28,v=2+Math.random()*5;parts.push({x:X,y:Y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:1,col,r:S*(.06+Math.random()*.08)})}}
-// フィーバー中に けした ときの おまけ：大きな ひかりの わ（2じゅう）・ばんの フラッシュ・すこしの ゆれ・キラキラ音
-function feverPop(x,y,n){const X=OX+(x+.5)*S,Y=OY+(y+.5)*S,r1=S*(2+Math.min(n,12)*.25);
-  rings.push({x:X,y:Y,r0:S*.5,r1,life:1,w:1.6},{x:X,y:Y,r0:S*.3,r1:r1*.7,life:1.15});
+// フィーバー中に けした ときの おまけ：ばんの フラッシュ・すこしの ゆれ・キラキラ音
+function feverPop(x,y,n){
   if(!lessMove.matches){flash=Math.min(1,.35+n*.05);shake=Math.max(shake,Math.min(9,2+n*.6))}
   for(let i=0;i<Math.min(n,8);i++)tone(note(i+7),.12,'sine',.07,.05+i*.04)}
 function addPop(x,y,t,col,sz=1){pops.push({x:OX+(x+.5)*S,y:OY+(y+.5)*S,t,col,life:1,sz})}
@@ -1600,8 +1598,6 @@ function draw(t){
       const bx=OX+(x+.5)*S,by=OY+(g.py+1.04)*S;ctx.lineWidth=S*.08;ctx.strokeStyle=INK;ctx.strokeText('タップ',bx,by);ctx.fillStyle='#fff';ctx.fillText('タップ',bx,by)}}
   if(flash>0){rr(OX-S*.15,OY-S*.15,S*COLS+S*.3,S*ROWS+S*.3,S*.45);ctx.globalAlpha=flash*.35;ctx.fillStyle=AKOO?'#e4edff':'#fff';ctx.fill()}
   const EDGE='rgba(110,150,215,.55)';
-  for(const g of rings){const e=1-Math.min(1,g.life),rad=g.r0+(g.r1-g.r0)*(1-(1-e)**3),lw=S*.035*(g.w||1)*Math.min(1,g.life)+1;ctx.globalAlpha=Math.max(0,Math.min(1,g.life));
-    ctx.beginPath();ctx.arc(g.x,g.y,rad,0,7);ctx.strokeStyle=EDGE;ctx.lineWidth=lw+2.5*DPR;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=lw;ctx.stroke()}
   for(const p of parts){ctx.globalAlpha=Math.max(0,Math.min(1,p.life));
     if(p.shard){const l=p.len*(.5+.5*p.life),w=l*.22,c=Math.cos(p.rot),sn=Math.sin(p.rot); // ほそい ひしがたの かけら
       ctx.beginPath();ctx.moveTo(p.x+c*l,p.y+sn*l);ctx.lineTo(p.x-sn*w,p.y+c*w);ctx.lineTo(p.x-c*l*.6,p.y-sn*l*.6);ctx.lineTo(p.x+sn*w,p.y-c*w);ctx.closePath();
@@ -1649,7 +1645,7 @@ function frame(ts){
     acc+=dt*(replay?rpSpeed:1);let n=0;while(acc>=DT&&n++<40){acc-=DT;step()}if(acc>=DT)acc=0}
   parts=parts.filter(p=>(p.x+=p.vx*DPR*.6,p.y+=p.vy*DPR*.6,p.vy+=p.g??.35,p.vx*=p.shard?.96:1,p.rot+=(p.vr||0)*dt,p.life-=dt*(p.dl||1.6))>0);
   pops=pops.filter(p=>(p.y-=dt*40*DPR,p.life-=dt*.9)>0);
-  rings=rings.filter(g=>(g.life-=dt*2.2)>0);flash=Math.max(0,flash-dt*3);
+  flash=Math.max(0,flash-dt*3);
   dispScore+=(score-dispScore)*Math.min(1,dt*12);if(Math.abs(score-dispScore)<1)dispScore=score;
   hud();draw(now);if(!$('title').hidden)drawDemo(now);requestAnimationFrame(frame);
 }
