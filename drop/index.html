@@ -410,6 +410,11 @@ html.akoo .mtag{display:inline-block}
 /* アコークロー：キャラは かげえ（くろい かげと ぼう）、カードは ランプの ひかりの いろ */
 html.akoo .chr img,html.akoo .pup img,html.akoo .pick img{filter:drop-shadow(0 0 2px rgba(31,18,12,.45))}
 html.akoo .stick{background:#1f120c;border-color:#1f120c;box-shadow:none;width:clamp(4px,1.1vw,6px)}
+/* かげえには シールの 白い ふちが ない ので、ぼうが あしもとから はなれて 見える。
+   ほんものの かげえしばいの ように、ぼうを からだの まんなか まで のばす（からだの うしろに かくれる） */
+html.akoo .flip,html.akoo .pup{position:relative}
+html.akoo .stick::before{content:'';position:absolute;left:50%;width:clamp(4px,1.1vw,6px);transform:translateX(-50%);background:#1f120c;top:40%;height:33%}
+html.akoo .pup .stick::before{top:44%;height:34%}
 html.akoo .card,html.akoo #hud,html.akoo .ghost,html.akoo .hs,html.akoo .sub,html.akoo .tag,html.akoo .pick button{background-color:#fbe6c2}
 html.akoo .card{background:radial-gradient(90% 70% at 50% 35%,#fff3d6,#f6d29a)}
 html.akoo .go{background:#b8432f;box-shadow:0 5px 0 #6e2216}
