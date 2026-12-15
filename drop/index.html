@@ -21,10 +21,10 @@ try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="てるしのくん">
-<meta name="theme-color" content="#5bc0eb">
+<meta name="theme-color" content="#000000">
 <script>
-/* 背景は ページを かきはじめる まえに きめる。iOS の Safari は 上と下の 帯の 色を ページを ひらいた ときに きめるので、
-   さいしょから 背景の 絵の 上の 色（BGC）に して おく（よみこみ画面・ページの 下地・theme-color） */
+/* 背景は ページを かきはじめる まえに きめる（BGC は 背景の 絵の 上の 色。よみこみ画面などに つかう）。
+   上と下の 帯（時計・ホームバーの ところ）は 背景や モードに よらず いつも 黒（theme-color と ページの 下地を 黒に して おく） */
 /* アコークロー（たそがれどき）モード：かげえしばいの みため。えらんだ モードは おぼえて おく */
 var AKOO=false;try{AKOO=localStorage.getItem('koro-drop-mode')==='akoo'}catch(e){}
 document.documentElement.classList.toggle('akoo',AKOO);var DUSK='#2a1636';
@@ -34,7 +34,7 @@ var bgNow=-1;try{var v=localStorage.getItem('koro-drop-bg');if(v!==null)bgNow=+v
 var bgTall=window.matchMedia?matchMedia('(orientation: portrait)'):{matches:false};
 function bgUse(i){return bgTall.matches&&BGT[i]?{u:BGT[i],c:BGCT[i]}:{u:BGS[i],c:BGC[i]}}
 function showBg(i){var d=document.documentElement,b=bgUse(i),c=AKOO?DUSK:b.c;d.style.setProperty('--bgimg','url('+b.u+')');
-  if(c){d.style.setProperty('--bgc',c);var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c)}}
+  if(c)d.style.setProperty('--bgc',c)}
 function pickBg(){var i=Math.random()*BGS.length|0;if(BGS.length>1&&i===bgNow)i=(i+1+(Math.random()*(BGS.length-1)|0))%BGS.length;
   bgNow=i;try{localStorage.setItem('koro-drop-bg',String(i))}catch(e){}showBg(i)}
 pickBg();
@@ -50,7 +50,7 @@ try{var bgFlip=function(){if(bgNow>=0)showBg(bgNow)};bgTall.addEventListener?bgT
    LAYOUT: 上にラベル（スコア・タイム・フィーバー）、その下にびん。縦一列、スマホ優先 */
 :root{--bgimg:none;--bgc:#4cb6e8;color-scheme:dark;--bg:#0d3b4f;--bg2:#082636;--ink:#fff8ec;--sub:#9fd3e3;--acc:#ffd23f;--hot:#ff4f7b}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bgc) var(--bgimg) center 70%/cover no-repeat;color:var(--ink);font:16px/1.4 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000 var(--bgimg) center 70%/cover no-repeat;color:var(--ink);font:16px/1.4 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(8,40,60,.15),rgba(8,40,60,.05) 60%,rgba(8,40,60,.25));transition:background .4s}
 body.fever::before{background:rgba(160,30,120,.35)}
 /* スマホのブラウザで、ブロック以外をなぞっても ページが スクロール・ひっぱり更新・ズームしないように固定 */
@@ -393,7 +393,7 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
 /* ---------- アコークロー（たそがれどき）モード：インドネシアの かげえしばい（ワヤン・クリ）ふう ----------
    ランプに てらされた 夕やけの スクリーンに、ぜんぶが かげに なって うつる */
 :root{--dusk:radial-gradient(75% 50% at 50% 62%,rgba(255,214,140,.8),rgba(255,170,80,0) 72%),linear-gradient(180deg,#2a1636 0%,#5e2142 24%,#b23a33 50%,#e8742f 72%,#ffbf66 100%)}
-html.akoo,html.akoo body{background:var(--dusk);background-color:#2a1636}
+html.akoo,html.akoo body{background:var(--dusk);background-color:#000}
 html.akoo body::before,html.akoo body.fever::before{z-index:-1;background:var(--bgimg) center 70%/cover no-repeat;filter:grayscale(1) contrast(2.6) brightness(1.2);mix-blend-mode:multiply;opacity:.92}
 html.akoo .screen{background:var(--dusk);background-color:#2a1636}
 html.akoo .screen::before{background:var(--bgimg) center 70%/cover no-repeat;filter:grayscale(1) contrast(2.6) brightness(1.2);mix-blend-mode:multiply;opacity:.92}
