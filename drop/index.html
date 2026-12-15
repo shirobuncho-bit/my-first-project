@@ -849,7 +849,7 @@ function showRank(){
     li.append(no,face,sc,who);L.append(li)}
 }
 let rankFrom='title';
-function openRank(from){rankFrom=from;showRank();if(from==='title')$('title').hidden=true;$('rank').hidden=false;$('rankBack').focus()}
+function openRank(from){rankFrom=from;showRank();if(from==='title')$('title').hidden=true;$('rank').hidden=false;$('rank').querySelector('.card').scrollTop=0;$('rankBack').focus({preventScroll:true})}
 
 /* ---------- みんなの ランキング（さくらの サーバーの rank.php。リポジトリの rank-server/） ---------- */
 // ニックネームと パスワード（と 合言葉）は この たんまつに おぼえる（モードごとに べつの ランキング）。
@@ -1723,7 +1723,7 @@ $('rankBack').onclick=()=>{$('rank').hidden=true;if(rankFrom==='title'){$('title
     $('title').hidden=true;$('a2hsHelp').hidden=false;$('a2Back').focus()};
   $('a2Back').onclick=()=>{$('a2hsHelp').hidden=true;$('title').hidden=false;btn.focus()};
 })();
-$('howBtn').onclick=()=>{$('title').hidden=true;$('how').hidden=false;$('howBack').focus()};
+$('howBtn').onclick=()=>{$('title').hidden=true;$('how').hidden=false;$('how').querySelector('.card').scrollTop=0;$('howBack').focus({preventScroll:true})};
 $('howBack').onclick=()=>{$('how').hidden=true;$('title').hidden=false;$('howBtn').focus()};
 $('tipsBtn').onclick=()=>{$('how').hidden=true;$('tips').hidden=false;$('tips').querySelector('.card').scrollTop=0;$('tipsBack').focus({preventScroll:true})};
 $('tipsBack').onclick=()=>{$('tips').hidden=true;$('how').hidden=false;$('tipsBtn').focus()};
