@@ -1433,6 +1433,17 @@ function drawBomb(mega,cx,cy,r,lw,t){
   }
   ctx.restore();INK=ink0;
 }
+// アコークローの ヒント：HINT_T びょうごとに つぎの しゅるいへ。ふわっと ついて ふわっと きえる（いちじていし ちゅうは とまる）
+const HINT_T=2.6;
+function hintKind(){const k=Math.floor(gt/HINT_T),p=gt/HINT_T-k;return{c:k%COLORS.length,a:.85*Math.sin(Math.PI*p)**1.5}}
+// しゅるいごとの「りんかくの ひかり」を さきに つくって おく（かたちを しろく ぼかした 絵。おおきさが かわったら つくりなおす）
+const glowC={};
+function kindGlow(c){const key=c+':'+S;if(glowC[key])return glowC[key];
+  const n=Math.ceil(S*1.6),sil=document.createElement('canvas'),out=document.createElement('canvas');sil.width=sil.height=out.width=out.height=n;
+  const keep=ctx;ctx=sil.getContext('2d');try{drawDrop({c,bomb:0},n/2,n/2,S*.42,false,0)}finally{ctx=keep}
+  const o=out.getContext('2d'),far=n*4;o.shadowColor='rgba(255,250,225,1)';o.shadowBlur=S*.2;o.shadowOffsetX=far;
+  o.drawImage(sil,-far,0);o.drawImage(sil,-far,0); // 2かい かさねて すこし こく
+  return glowC[key]=out}
 function drawDrop(g,cx,cy,r,sel,t){
   const lw=Math.max(2,r*.13);
   if(g.bomb===3){ // にじボム：いま 消す 色の ブロックの まわりに にじの わ（色は じかんで かわる）。アコークローでも にじいろは のこす
@@ -1556,6 +1567,8 @@ function draw(t){
   const inChain=new Set(chain.map(p=>p.x*ROWS+p.y));
   // アコークロー：なぞって いる あいだは おなじ しゅるいの ブロックが ほんのり ひかる（いろが ない ぶんの てがかり）
   const c0=AKOO&&chain.length?grid[chain[0].x]?.[chain[0].y]:null,kin=c0&&!c0.bomb?c0.c:-1,kinA=.75+.2*Math.sin(t*5);
+  // アコークロー：なぞって いない ときは、じかんで 1しゅるいずつ ブロックの りんかくが ほのかに ひかる（なぞった ときより よわく）
+  const hk=AKOO&&state==='play'&&!chain.length?hintKind():null;
   if(chain.length>1){
     const path=()=>{ctx.beginPath();chain.forEach((p,i)=>{const X=OX+(p.x+.5)*S,Y=OY+(p.y+.5)*S;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)})};
     ctx.lineCap=ctx.lineJoin='round';path();ctx.lineWidth=S*.26;ctx.strokeStyle=INK;ctx.stroke();
@@ -1570,6 +1583,7 @@ function draw(t){
     else if(g.c===kin&&!g.bomb){const X=OX+(x+.5)*S,Y=OY+(g.py+.5)*S,lg=ctx.createRadialGradient(X,Y,S*.2,X,Y,S*.56);lg.addColorStop(0,`rgba(255,255,245,${kinA})`);lg.addColorStop(1,'rgba(255,250,230,0)');
       ctx.fillStyle=lg;ctx.beginPath();ctx.arc(X,Y,S*.56,0,7);ctx.fill();
       ctx.strokeStyle=`rgba(255,255,255,${kinA*.8})`;ctx.lineWidth=S*.045;ctx.beginPath();ctx.arc(X,Y,S*.48,0,7);ctx.stroke()}
+    else if(hk&&g.c===hk.c&&!g.bomb){ctx.globalAlpha=hk.a;const G=kindGlow(g.c);ctx.drawImage(G,OX+(x+.5)*S-G.width/2,OY+(g.py+.5)*S-G.height/2);ctx.globalAlpha=1}
     drawDrop(g,OX+(x+.5)*S,OY+(g.py+.5)*S+bob,S*(sel?.47:.42),sel,t);
   }
   ctx.restore();
