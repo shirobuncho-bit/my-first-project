@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>なぞって消すてるしのくんのゲーム</title>
 <meta name="description" content="おなじ絵のブロックを なぞって消すと、じぶんのキャラが こうげき！ 60びょうで なんにん たおせるかな？">
 <meta property="og:title" content="なぞって消すてるしのくんのゲーム">
@@ -21,9 +21,6 @@ try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="てるしのくん">
-<!-- 画面の 上と下の はし（時計の ところ・ホームバーの ところ）まで ページを ひろげる。
-     その ぶん 帯が なくなり、モードを きりかえても 上下の いろが 背景と いっしょに かわる。中身は safe-area の ぶん 内がわに よせて ある -->
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#5bc0eb">
 <script>
 /* 背景は ページを かきはじめる まえに きめる。iOS の Safari は 上と下の 帯の 色を ページを ひらいた ときに きめるので、
@@ -37,9 +34,7 @@ var bgNow=-1;try{var v=localStorage.getItem('koro-drop-bg');if(v!==null)bgNow=+v
 var bgTall=window.matchMedia?matchMedia('(orientation: portrait)'):{matches:false};
 function bgUse(i){return bgTall.matches&&BGT[i]?{u:BGT[i],c:BGCT[i]}:{u:BGS[i],c:BGC[i]}}
 function showBg(i){var d=document.documentElement,b=bgUse(i),c=AKOO?DUSK:b.c;d.style.setProperty('--bgimg','url('+b.u+')');
-  if(c){d.style.setProperty('--bgc',c);var m=document.querySelector('meta[name=theme-color]');
-    // とちゅうで いろが かわった ことに ブラウザが 気づく ように、meta を つくりなおして いれかえる
-    if(m&&m.getAttribute('content')!==c){var n=document.createElement('meta');n.name='theme-color';n.content=c;m.parentNode.replaceChild(n,m)}}}
+  if(c){d.style.setProperty('--bgc',c);var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c)}}
 function pickBg(){var i=Math.random()*BGS.length|0;if(BGS.length>1&&i===bgNow)i=(i+1+(Math.random()*(BGS.length-1)|0))%BGS.length;
   bgNow=i;try{localStorage.setItem('koro-drop-bg',String(i))}catch(e){}showBg(i)}
 pickBg();
