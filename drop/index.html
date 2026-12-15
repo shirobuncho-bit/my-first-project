@@ -567,7 +567,7 @@ html.akoo .netgo{background:#f3c27a}
       <li>ボムが ほかの ボムを まきこむと <b>れんさ</b>。2こで 点が ×1.5、3こで ×2…</li>
       <li>2びょう いないに つぎを消すと <b>コンボ</b>。コンボが つづくほど スコアアップ（10コンボで ×2、20コンボで ×3… じょうげんなし）。10こ いじょう つないで いる あいだは コンボの じかんが とまる</li>
       <li>ブロックを 40こ 消すと <b>フィーバー</b>。8びょうかん スコア ×3。フィーバー中は ばんめんの ふちが にじいろに ひかって、のこり時間の ぶん だけ みじかく なる</li>
-      <li class="ak"><b>アコークロー モード</b>（むずかしい）：タイトルの 右上の 小さな ボタンを おすたびに「通常モード」と きりかわる。「アコークロー」は 沖縄の ことばで たそがれどき（「てるしの」は よあけの ひざし）。インドネシアの かげえしばいの ように ぜんぶが かげに なるので、ブロックを <b>かたちだけ</b>で みわけよう。ランキングや プレイレポートは ふつうの モードと べつ</li>
+      <li class="ak"><b>アコークロー モード</b>（むずかしい）：タイトルの 右上の 小さな ボタンを おすたびに「通常モード」と きりかわる。「アコークロー」は 沖縄の ことばで たそがれどき（「てるしの」は よあけの ひざし）。インドネシアの かげえしばいの ように ぜんぶが かげに なるので、ブロックを <b>かたちだけ</b>で みわけよう。なぞって いる あいだは、おなじ しゅるいの ブロックが ほんのり ひかるよ。ランキングや プレイレポートは ふつうの モードと べつ</li>
     </ul>
     <button class="sub tipsgo" id="tipsBtn">💡 高得点の コツ</button>
     <button class="go" id="howBack">もどる</button>
@@ -1499,6 +1499,8 @@ function draw(t){
   if(feverT>0)drawFever(t);
   ctx.save();rr(OX-S*.15,OY-S*.15,S*COLS+S*.3,S*ROWS+S*.3,S*.45);ctx.clip();
   const inChain=new Set(chain.map(p=>p.x*ROWS+p.y));
+  // アコークロー：なぞって いる あいだは おなじ しゅるいの ブロックが ほんのり ひかる（いろが ない ぶんの てがかり）
+  const c0=AKOO&&chain.length?grid[chain[0].x]?.[chain[0].y]:null,kin=c0&&!c0.bomb?c0.c:-1,kinA=.75+.2*Math.sin(t*5);
   if(chain.length>1){
     const path=()=>{ctx.beginPath();chain.forEach((p,i)=>{const X=OX+(p.x+.5)*S,Y=OY+(p.y+.5)*S;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)})};
     ctx.lineCap=ctx.lineJoin='round';path();ctx.lineWidth=S*.26;ctx.strokeStyle=INK;ctx.stroke();
@@ -1510,6 +1512,9 @@ function draw(t){
     const bob=sel?Math.sin(t*12+x+y)*S*.03:0;
     if(sel&&AKOO){const X=OX+(x+.5)*S,Y=OY+(g.py+.5)*S,lg=ctx.createRadialGradient(X,Y,0,X,Y,S*.62);lg.addColorStop(0,'rgba(255,255,235,.95)');lg.addColorStop(1,'rgba(255,240,200,0)');
       ctx.fillStyle=lg;ctx.beginPath();ctx.arc(X,Y,S*.62,0,7);ctx.fill()}
+    else if(g.c===kin&&!g.bomb){const X=OX+(x+.5)*S,Y=OY+(g.py+.5)*S,lg=ctx.createRadialGradient(X,Y,S*.2,X,Y,S*.56);lg.addColorStop(0,`rgba(255,255,245,${kinA})`);lg.addColorStop(1,'rgba(255,250,230,0)');
+      ctx.fillStyle=lg;ctx.beginPath();ctx.arc(X,Y,S*.56,0,7);ctx.fill();
+      ctx.strokeStyle=`rgba(255,255,255,${kinA*.8})`;ctx.lineWidth=S*.045;ctx.beginPath();ctx.arc(X,Y,S*.48,0,7);ctx.stroke()}
     drawDrop(g,OX+(x+.5)*S,OY+(g.py+.5)*S+bob,S*(sel?.47:.42),sel,t);
   }
   ctx.restore();
