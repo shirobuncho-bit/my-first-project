@@ -21,12 +21,12 @@ try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="てるしのくん">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#ffffff">
 <script>
 /* 背景は ページを かきはじめる まえに きめる（BGC は 背景の 絵の 上の 色。よみこみ画面などに つかう）。
-   上と下の 帯（時計・ホームバーの ところ）は 背景や モードに よらず いつも 黒。
+   上と下の 帯（時計・ホームバーの ところ）は 背景や モードに よらず いつも 白。
    iPhone は ページの 下地や、画面いっぱいの 固定の 画面（タイトル・よみこみ など）の background-color を 見て 帯の いろを きめるので、
-   それらの background-color は ぜんぶ 黒に し、見える いろは 絵や グラデーション（background-image）で ぬる */
+   それらの background-color は ぜんぶ 白に し、見える いろは 絵や グラデーション（background-image）で ぬる */
 /* アコークロー（たそがれどき）モード：かげえしばいの みため。えらんだ モードは おぼえて おく */
 var AKOO=false;try{AKOO=localStorage.getItem('koro-drop-mode')==='akoo'}catch(e){}
 document.documentElement.classList.toggle('akoo',AKOO);var DUSK='#2a1636';
@@ -52,7 +52,7 @@ try{var bgFlip=function(){if(bgNow>=0)showBg(bgNow)};bgTall.addEventListener?bgT
    LAYOUT: 上にラベル（スコア・タイム・フィーバー）、その下にびん。縦一列、スマホ優先 */
 :root{--bgimg:none;--bgc:#4cb6e8;color-scheme:dark;--bg:#0d3b4f;--bg2:#082636;--ink:#fff8ec;--sub:#9fd3e3;--acc:#ffd23f;--hot:#ff4f7b}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#000 var(--bgimg) center 70%/cover no-repeat;color:var(--ink);font:16px/1.4 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#fff var(--bgimg) center 70%/cover no-repeat;color:var(--ink);font:16px/1.4 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(8,40,60,.15),rgba(8,40,60,.05) 60%,rgba(8,40,60,.25));transition:background .4s}
 body.fever::before{background:rgba(160,30,120,.35)}
 /* スマホのブラウザで、ブロック以外をなぞっても ページが スクロール・ひっぱり更新・ズームしないように固定 */
@@ -203,7 +203,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .win{color:#e83a6a}.lose{color:#4a6b78}
 
 
-.screen{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:6px;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:#000 var(--bgimg) center 70%/cover no-repeat;overflow:hidden}
+.screen{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:6px;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:#fff var(--bgimg) center 70%/cover no-repeat;overflow:hidden}
 .screen[hidden]{display:none}
 .screen::before{content:'';position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 40%,rgba(255,248,230,.55),rgba(255,248,230,.15) 70%);pointer-events:none}
 .screen>*{position:relative}
@@ -312,11 +312,11 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #rank .link{display:block;margin:6px auto 0}
 #rotate{display:none}
 @media (orientation:landscape) and (max-height:500px){
- #rotate{display:flex;position:fixed;inset:0;z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:linear-gradient(var(--bgc),var(--bgc)) #000;color:#1d1a14;font-weight:800;font-size:22px}
+ #rotate{display:flex;position:fixed;inset:0;z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:linear-gradient(var(--bgc),var(--bgc)) #fff;color:#1d1a14;font-weight:800;font-size:22px}
  #rotate p{margin:0}#rotate b{color:#e83a6a}
  .rt-phone{width:44px;height:76px;border:5px solid #1d1a14;border-radius:10px;background:#fff8e6;animation:rtturn 1.6s ease-in-out infinite}
  @keyframes rtturn{0%,25%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}}
-#loading{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;background:radial-gradient(80% 60% at 50% 40%,rgba(255,248,230,.6),rgba(255,248,230,0) 70%),linear-gradient(var(--bgc),var(--bgc)) #000;color:#1d1a14;font-weight:800;text-align:center;transition:opacity .4s}
+#loading{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;background:radial-gradient(80% 60% at 50% 40%,rgba(255,248,230,.6),rgba(255,248,230,0) 70%),linear-gradient(var(--bgc),var(--bgc)) #fff;color:#1d1a14;font-weight:800;text-align:center;transition:opacity .4s}
 #loading.done{opacity:0;pointer-events:none}
 .ld-logo{line-height:1.15}.ld-logo span{display:inline-block;font-size:18px;color:#fff;background:#d93a2b;border:3px solid #1d1a14;border-radius:10px;padding:2px 12px;transform:rotate(-3deg)}
 .ld-logo b{display:block;margin-top:8px;font-size:clamp(24px,7.5vw,34px);color:#ffcc1a;-webkit-text-stroke:7px #1d1a14;paint-order:stroke fill;white-space:nowrap}
@@ -395,9 +395,9 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
 /* ---------- アコークロー（たそがれどき）モード：インドネシアの かげえしばい（ワヤン・クリ）ふう ----------
    ランプに てらされた 夕やけの スクリーンに、ぜんぶが かげに なって うつる */
 :root{--dusk:radial-gradient(75% 50% at 50% 62%,rgba(255,214,140,.8),rgba(255,170,80,0) 72%),linear-gradient(180deg,#2a1636 0%,#5e2142 24%,#b23a33 50%,#e8742f 72%,#ffbf66 100%)}
-html.akoo,html.akoo body{background:var(--dusk);background-color:#000}
+html.akoo,html.akoo body{background:var(--dusk);background-color:#fff}
 html.akoo body::before,html.akoo body.fever::before{z-index:-1;background:var(--bgimg) center 70%/cover no-repeat;filter:grayscale(1) contrast(2.6) brightness(1.2);mix-blend-mode:multiply;opacity:.92}
-html.akoo .screen{background:var(--dusk);background-color:#000}
+html.akoo .screen{background:var(--dusk);background-color:#fff}
 html.akoo .screen::before{background:var(--bgimg) center 70%/cover no-repeat;filter:grayscale(1) contrast(2.6) brightness(1.2);mix-blend-mode:multiply;opacity:.92}
 /* アコークローの フィーバー：がめん ぜんたいが 月あかりの 星空に なる（ゆうやけの そらと いれかわる。まちの せんがは その まま 上に のこる）
    上の ほうは あかるめに して、かげえの キャラが そらに とけない ように する */
