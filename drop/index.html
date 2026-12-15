@@ -1310,7 +1310,7 @@ function shatter(x,y,c){const X=OX+(x+.5)*S,Y=OY+(y+.5)*S;
   parts.push({charge:1,x:X,y:Y,vx:0,vy:0,g:0,wait:XT_WAIT,life:1,dl:1.6});
   for(let i=0;i<55;i++){const a=Math.random()*6.28,v=3+Math.random()*6,dx=Math.cos(a),dy=Math.sin(a),r0=S*(.12+Math.random()*.3);
     parts.push({x:X+dx*r0,y:Y+dy*r0,cx:X,cy:Y,dx,dy,r0,wait:XT_WAIT,vx:dx*v,vy:dy*v-.6,life:1,dl:.75+Math.random()*.45,g:.09,drag:1,
-      sw:S*(.003+Math.random()*.005),ph:Math.random()*6.3,xtal:1,len:S*(.03+Math.random()*.065),rot:a,vr:(Math.random()-.5)*4})}
+      sw:S*(.003+Math.random()*.005),ph:Math.random()*6.3,xtal:1,len:S*(.06+Math.random()*.1),rot:a,vr:(Math.random()-.5)*4})}
   for(let i=0;i<6;i++){const a=Math.random()*6.28,v=.4+Math.random()*1.2;
     parts.push({x:X+(Math.random()-.5)*S*.7,y:Y+(Math.random()-.5)*S*.7,wait:XT_WAIT,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.4,life:1,dl:.7,g:.01,drag:1,glint:1,r:S*(.04+Math.random()*.05),ph:Math.random()*6.3})}}
 // つぶの うごき（ためて いる あいだは その ばで まんなかへ よって いく。drag の つぶは すぐ いきおいが おちて ゆらゆら ただよう）
