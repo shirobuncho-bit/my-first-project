@@ -1299,9 +1299,9 @@ function timeBonus(sec=1){
 // クリームいろの ばんでも 見える ように うすい 青の ふちどりを つける。見た目 だけ なので リプレイには えいきょう しない
 function burst(x,y,c){const col=c<0?'#fff':AKOO?SH:COLORS[c].b,X=OX+(x+.5)*S,Y=OY+(y+.5)*S;
   if(feverT>0){
-    for(let i=0;i<14;i++){const a=Math.random()*6.28,v=4+Math.random()*8;
+    for(let i=0;i<26;i++){const a=Math.random()*6.28,v=4+Math.random()*8;
       parts.push({x:X,y:Y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.5,life:1,dl:2.4,g:.12,shard:1,len:S*(.1+Math.random()*.16),rot:a,vr:(Math.random()-.5)*14})}
-    for(let i=0;i<6;i++){const a=Math.random()*6.28,v=1+Math.random()*3;
+    for(let i=0;i<9;i++){const a=Math.random()*6.28,v=1+Math.random()*3;
       parts.push({x:X+(Math.random()-.5)*S*.6,y:Y+(Math.random()-.5)*S*.6,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,life:1,dl:1.5,g:.02,glint:1,r:S*(.06+Math.random()*.07),ph:Math.random()*6.3})}return}
   for(let i=0;i<9;i++){const a=Math.random()*6.28,v=2+Math.random()*5;parts.push({x:X,y:Y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:1,col,r:S*(.06+Math.random()*.08)})}}
 // フィーバー中に けした ときの おまけ：ばんの フラッシュ・すこしの ゆれ・キラキラ音
