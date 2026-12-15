@@ -394,7 +394,8 @@ body.last::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1
 
 /* ---------- アコークロー（たそがれどき）モード：インドネシアの かげえしばい（ワヤン・クリ）ふう ----------
    ランプに てらされた 夕やけの スクリーンに、ぜんぶが かげに なって うつる */
-:root{--dusk:radial-gradient(75% 50% at 50% 62%,rgba(255,214,140,.8),rgba(255,170,80,0) 72%),linear-gradient(180deg,#2a1636 0%,#5e2142 24%,#b23a33 50%,#e8742f 72%,#ffbf66 100%)}
+/* ゆうやけ：まんなか あたりが いちばん あかるく、下へ いくほど くらく なる（足もとは よるの いろ） */
+:root{--dusk:radial-gradient(70% 34% at 50% 52%,rgba(255,200,120,.65),rgba(255,160,80,0) 72%),linear-gradient(180deg,#2a1636 0%,#5e2142 20%,#b23a33 40%,#e0702f 54%,#b4482b 68%,#6a2430 84%,#2e1230 100%)}
 html.akoo,html.akoo body{background:var(--dusk);background-color:#fff}
 html.akoo body::before,html.akoo body.fever::before{z-index:-1;background:var(--bgimg) center 70%/cover no-repeat;filter:grayscale(1) contrast(2.6) brightness(1.2);mix-blend-mode:multiply;opacity:.92}
 html.akoo .screen{background:var(--dusk);background-color:#fff}
