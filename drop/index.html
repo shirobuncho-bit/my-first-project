@@ -836,7 +836,7 @@ function knockOut(){
 const cv=$('cv'),mainCtx=cv.getContext('2d');let ctx=mainCtx;
 const demo=$('demo'),dctx=demo.getContext('2d');
 let W=0,H=0,S=0,OX=0,OY=0,DPR=1;
-let grid=[],chain=[],parts=[],pops=[];
+let grid=[],chain=[],parts=[],pops=[],rings=[],flash=0;
 let state='title',score=0,dispScore=0,timeLeft=GAME_T,combo=0,lastCombo=0,lastClear=-9,fever=0,feverT=0,now=0;
 /* ルールの はん：1＝さいしょ、2＝ボムの れんさボーナス・13こ いじょうで にじボム、3＝10こ いじょう つないで いる あいだは コンボが きれない、
    4＝あいてが いれかわる あいだの こうげきも つぎの あいてに あたる
@@ -1295,7 +1295,18 @@ function timeBonus(sec=1){
   const e=document.createElement('span');e.className='tplus';e.textContent=`+${sec}びょう`;t.parentNode.style.position='relative';t.parentNode.append(e);setTimeout(()=>e.remove(),900);
   tone(1319,.1,'sine',.12);tone(1760,.14,'sine',.1,.08);
 }
-function burst(x,y,c){const col=c<0?'#fff':AKOO?SH:COLORS[c].b;for(let i=0;i<9;i++){const a=Math.random()*6.28,v=2+Math.random()*5;parts.push({x:OX+(x+.5)*S,y:OY+(y+.5)*S,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:1,col,r:S*(.06+Math.random()*.08)})}}
+// フィーバー中は はじける つぶを ふやし、キラキラ（星がた）と ひかりの わを くわえて 気もちよく する
+// （つうじょうは にじいろ、アコークローは 月あかりの 青・白・金）。見た目 だけ なので リプレイには えいきょう しない
+const FV_COL=['#ff4f7b','#ffd23f','#5ee06b','#4fc3ff','#c77dff'],FV_COL_AK=['#fffbe8','#d8e8ff','#8fb4ec','#ffe9a6'];
+function burst(x,y,c){const col=c<0?'#fff':AKOO?SH:COLORS[c].b,fv=feverT>0,fc=AKOO?FV_COL_AK:FV_COL,X=OX+(x+.5)*S,Y=OY+(y+.5)*S;
+  for(let i=0;i<(fv?16:9);i++){const a=Math.random()*6.28,v=(fv?3:2)+Math.random()*(fv?7:5),k=fv&&i%2;
+    parts.push({x:X,y:Y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:1,col:k?fc[i%fc.length]:col,r:S*(.06+Math.random()*.08)*(k?1.3:1),star:k})}
+  if(fv)rings.push({x:X,y:Y,r0:S*.3,r1:S*1.1,life:1,col:fc[(x+y)%fc.length]})}
+// フィーバー中に けした ときの おまけ：大きな ひかりの わ・ばんの フラッシュ・すこしの ゆれ・キラキラ音
+function feverPop(x,y,n){const fc=AKOO?FV_COL_AK:FV_COL;
+  rings.push({x:OX+(x+.5)*S,y:OY+(y+.5)*S,r0:S*.5,r1:S*(2+Math.min(n,12)*.25),life:1,col:AKOO?'#fff':'#ffb300',w:2});
+  if(!lessMove.matches){flash=Math.min(1,.35+n*.05);shake=Math.max(shake,Math.min(9,2+n*.6))}
+  for(let i=0;i<Math.min(n,8);i++)tone(note(i+7),.12,'sine',.07,.05+i*.04)}
 function addPop(x,y,t,col,sz=1){pops.push({x:OX+(x+.5)*S,y:OY+(y+.5)*S,t,col,life:1,sz})}
 function clearChain(){
   const n=chain.length,last=chain[n-1],color=grid[last.x][last.y].c;
@@ -1307,7 +1318,7 @@ function clearChain(){
   const rain=RULES>=2&&n>=13,sec=rain?2:1;
   if(n>=6){timeLeft=Math.min(timeLeft+sec,99);addPop(last.x,last.y-.7,`+${sec}びょう`,'#9ef06b');timeBonus(sec)}
   if(n>=7){const b=cell(color,last.y);b.bomb=rain?3:n>=10?2:1;if(rain)b.t0=tick;grid[last.x][last.y]=b;addPop(last.x,last.y+.6,rain?'にじボム！ 色を えらんで タップ!':n>=10?'メガボム！ タップ!':'ボム！ タップ!','#ffd23f')}
-  sfxClear(n);collapse();
+  sfxClear(n);if(feverT>0)feverPop(last.x,last.y,n);collapse();
 }
 // にじボムの 色は じかんで かわる（RAIN_T びょうごと）。リプレイでも おなじに なる ように tick で きめる
 const RAIN_T=.75;
@@ -1326,7 +1337,7 @@ function explode(x0,y0,depth=0){
     const k=RULES>=2?boomK:1,m=1+(k-1)*.5,per=r===3?250:100;
     st.bomb++;if(r===2)st.mega++;if(r===3)st.rain=(st.rain||0)+1;
     addPop(x0,y0-.8,(r===3?`にじ！ ${n}こ`:`ドカン！ ${n}こ`)+(k>1?` れんさ×${m}`:''),r===3?'#c77dff':'#ff7a2a',1.4);
-    gain(Math.round(n*per*m),x0,y0,'#ffd23f');st.count+=n;addFever(n);sfxBomb();shake=r>=2||k>1?14:8;collapse()}
+    gain(Math.round(n*per*m),x0,y0,'#ffd23f');st.count+=n;addFever(n);sfxBomb();shake=r>=2||k>1?14:8;if(feverT>0)feverPop(x0,y0,n);collapse()}
   return n;
 }
 
@@ -1584,7 +1595,12 @@ function draw(t){
   if(state==='play'){ctx.font=`800 ${S*.22}px "M PLUS Rounded 1c",sans-serif`;ctx.textAlign='center';
     for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++){const g=grid[x][y];if(!g||!g.bomb||Math.sin(now*6)<-.3)continue;
       const bx=OX+(x+.5)*S,by=OY+(g.py+1.04)*S;ctx.lineWidth=S*.08;ctx.strokeStyle=INK;ctx.strokeText('タップ',bx,by);ctx.fillStyle='#fff';ctx.fillText('タップ',bx,by)}}
-  for(const p of parts){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
+  if(flash>0){rr(OX-S*.15,OY-S*.15,S*COLS+S*.3,S*ROWS+S*.3,S*.45);ctx.globalAlpha=flash*.35;ctx.fillStyle=AKOO?'#e4edff':'#fff';ctx.fill()}
+  for(const g of rings){const e=1-g.life,rad=g.r0+(g.r1-g.r0)*(1-(1-e)**3);ctx.globalAlpha=Math.max(0,g.life)*.9;ctx.strokeStyle=g.col;
+    ctx.lineWidth=S*.09*(g.w||1)*g.life+1;ctx.beginPath();ctx.arc(g.x,g.y,rad,0,7);ctx.stroke()}
+  for(const p of parts){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.col;ctx.beginPath();
+    if(p.star){const r=p.r*1.8,X=p.x,Y=p.y;ctx.moveTo(X,Y-r);ctx.lineTo(X+r*.28,Y-r*.28);ctx.lineTo(X+r,Y);ctx.lineTo(X+r*.28,Y+r*.28);ctx.lineTo(X,Y+r);ctx.lineTo(X-r*.28,Y+r*.28);ctx.lineTo(X-r,Y);ctx.lineTo(X-r*.28,Y-r*.28);ctx.closePath()}
+    else ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
   ctx.globalAlpha=1;ctx.textAlign='center';
   for(const p of pops){ctx.globalAlpha=Math.min(1,p.life*2);ctx.font=`800 ${S*.4*p.sz}px "M PLUS Rounded 1c",sans-serif`;
     ctx.lineWidth=S*.12;ctx.strokeStyle=INK;ctx.strokeText(p.t,p.x,p.y);ctx.fillStyle=p.col;ctx.fillText(p.t,p.x,p.y)}
@@ -1624,6 +1640,7 @@ function frame(ts){
     acc+=dt*(replay?rpSpeed:1);let n=0;while(acc>=DT&&n++<40){acc-=DT;step()}if(acc>=DT)acc=0}
   parts=parts.filter(p=>(p.x+=p.vx*DPR*.6,p.y+=p.vy*DPR*.6,p.vy+=.35,p.life-=dt*1.6)>0);
   pops=pops.filter(p=>(p.y-=dt*40*DPR,p.life-=dt*.9)>0);
+  rings=rings.filter(g=>(g.life-=dt*2.2)>0);flash=Math.max(0,flash-dt*3);
   dispScore+=(score-dispScore)*Math.min(1,dt*12);if(Math.abs(score-dispScore)<1)dispScore=score;
   hud();draw(now);if(!$('title').hidden)drawDemo(now);requestAnimationFrame(frame);
 }
