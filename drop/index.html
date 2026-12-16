@@ -1451,7 +1451,11 @@ function drawDrop(g,cx,cy,r,sel,t){
     ctx.fillStyle=INK;ctx.beginPath();ctx.arc(cx-r*.34,cy-r*1.02,r*.09,0,7);ctx.arc(cx+r*.34,cy-r*1.02,r*.09,0,7);ctx.fill();
     ctx.fillStyle=B;rr(cx-r*.95,cy-r*.75,r*1.9,r*1.6,r*.3);ink(lw);
     ctx.fillStyle=sh?SH:'#fff6dc';rr(cx-r*.66,cy-r*.5,r*1.32,r*1.08,r*.2);ink(lw*.75);
-    face(cx,cy+r*.02,r*.85,sel,blink);
+    if(sh){ // アコークロー：テレビは 顔なし。画面が ランプの ひかりで ぼんやり あかるい だけ
+      ctx.save();rr(cx-r*.66,cy-r*.5,r*1.32,r*1.08,r*.2);ctx.clip();
+      const gy=cy+r*.04,gl=ctx.createRadialGradient(cx,gy,0,cx,gy,r*.72);gl.addColorStop(0,'rgba(255,213,138,.55)');gl.addColorStop(.55,'rgba(255,213,138,.22)');gl.addColorStop(1,'rgba(255,213,138,0)');
+      ctx.fillStyle=gl;ctx.fillRect(cx-r,cy-r,r*2,r*2);ctx.restore()}
+    else face(cx,cy+r*.02,r*.85,sel,blink);
   }else if(g.c===1){ // おひさま
     ctx.beginPath();
     for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2+.39;ctx.moveTo(cx+Math.cos(a-.28)*r*.7,cy+Math.sin(a-.28)*r*.7);ctx.lineTo(cx+Math.cos(a)*r*1.04,cy+Math.sin(a)*r*1.04);ctx.lineTo(cx+Math.cos(a+.28)*r*.7,cy+Math.sin(a+.28)*r*.7)}
