@@ -47,7 +47,7 @@ def sticker(im, h, border=24):
     return white
 
 
-def kage(im, h, border=24, screen=False):
+def kage(im, h, border=24, screen=False, white=False):
     """アコークロー モードの かげえ。sticker と おなじ 大きさ・いちに、しろい ふちなしで こい かげいろの シルエット。
     キャラの 中の しろい ところ（目の ひかり など）は くりぬいて すける（かげえしばいの すかしぼり）"""
     im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox())
@@ -72,18 +72,22 @@ def kage(im, h, border=24, screen=False):
         scr = clear.filter(ImageFilter.MaxFilter(k)).filter(ImageFilter.MinFilter(k))
         scr = ImageChops.multiply(scr, a0.point(lambda v: 255 if v > 128 else 0))
         a = ImageChops.lighter(a, scr)  # 画面を いったん うめる
-        soft = scr.filter(ImageFilter.GaussianBlur(h * .025)).point(lambda v: 255 - round(v * .6))
-        a = ImageChops.multiply(a, soft)
+        blur = scr.filter(ImageFilter.GaussianBlur(h * .01))
+        if white:  # いたい顔の とき：画面は しろっぽく ひかる（すけない）
+            out = Image.composite(Image.new("RGBA", c.size, (236, 228, 212, 255)), Image.new("RGBA", c.size, (31, 18, 12, 255)), blur)
+            out.putalpha(a)
+            return out
+        a = ImageChops.multiply(a, blur.point(lambda v: 255 - round(v * .6)))
     out = Image.new("RGBA", c.size, (31, 18, 12, 255))
     out.putalpha(a)
     return out
 
 
-def kage_uri(im, h, name, screen=False):
+def kage_uri(im, h, name, screen=False, white=False):
     """sticker と おなじ きりぬき・大きさに して、ふつうの 絵と ぴったり かさなる ように する"""
     st = sticker(im, 300)
     bb = st.getbbox()
-    k = kage(im, 300, screen=screen).crop(bb)
+    k = kage(im, 300, screen=screen, white=white).crop(bb)
     w = round(k.width * h / k.height)
     k = k.resize((w, h), Image.LANCZOS)
     buf = io.BytesIO()
@@ -119,7 +123,7 @@ CHARS = [
     ("cactus", "サボテン", "cactus-original.png", 4000, "cactus-sad-original.png"),
 ]
 
-# アコークローの かげえで 顔を けして 画面が ぼんやり すける だけに する キャラ（テレビ）
+# アコークローの かげえで 顔を けして 画面が ぼんやり すける だけに する キャラ（テレビ）。いたい顔の ときは 画面が しろっぽく なる
 SCREEN = {"tv"}
 # 絵が くらく 見える キャラは 明るさを 上げる（1.0 が そのまま。白い ふちは かわらない）
 BRIGHT = {"wani": 1.15, "girl": 1.12, "cactus": 1.12}
@@ -185,7 +189,7 @@ for cid, name, file, hp, *hurt in CHARS:
     if hurt:
         h = uri(sticker(bright(tint(Image.open(A / hurt[0]).convert("RGBA"), hurt[0]), cid), 300), 320, cid + "-hurt")
         assets[cid + "-hurt"] = h
-        hk = kage_uri(bright(tint(Image.open(A / hurt[0]).convert("RGBA"), hurt[0]), cid), 320, cid + "-hurt-kage", cid in SCREEN)
+        hk = kage_uri(bright(tint(Image.open(A / hurt[0]).convert("RGBA"), hurt[0]), cid), 320, cid + "-hurt-kage", cid in SCREEN, cid in SCREEN)
         extra += f",hurt:'{h}',hurtKage:'{hk}'"
     chars.append(f"{{id:'{cid}',name:'{name}',hp:{hp},img:'{assets[cid]}'{extra}}}")
 js = "/*ASSETS*/const CHARS=[" + ",".join(chars) + "];/*/ASSETS*/"
