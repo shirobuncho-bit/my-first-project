@@ -689,7 +689,7 @@ function seed(n){seedState=n|0}
 // ゲームの 時計：1/60びょう ずつ すすめる（tick）。リプレイの 操作は この ばんごうで きろく する
 const DT=1/60;let tick=0,gt=0,jobs=[],replay=null,rec=null,rpSpeed=1,chainT=[];
 function later(sec,fn){jobs.push({at:tick+Math.round(sec/DT),fn})}
-/*ASSETS*/const CHARS=[{id:'teru',name:'てるしのくん',hp:4000,img:'img/teru.webp?v=2f0d7abb',kage:'img/teru-kage.webp?v=799fb82b',hurt:'img/teru-hurt.webp?v=eccbdc05',hurtKage:'img/teru-hurt-kage.webp?v=15aa8692'},{id:'wani',name:'ワニ',hp:4000,img:'img/wani.webp?v=ef6c986a',kage:'img/wani-kage.webp?v=3d33bf87',hurt:'img/wani-hurt.webp?v=35693c58',hurtKage:'img/wani-hurt-kage.webp?v=f5b63a49'},{id:'mongoose',name:'マングース',hp:4000,img:'img/mongoose.webp?v=6af1e2a5',kage:'img/mongoose-kage.webp?v=3bb1b46c',hurt:'img/mongoose-hurt.webp?v=d4632b2f',hurtKage:'img/mongoose-hurt-kage.webp?v=e2c9fbfa'},{id:'tv',name:'テレビ',hp:4000,img:'img/tv.webp?v=494fe755',kage:'img/tv-kage.webp?v=7b957dec',hurt:'img/tv-hurt.webp?v=3c930caa',hurtKage:'img/tv-hurt-kage.webp?v=a0974405'},{id:'girl',name:'女の子',hp:4000,img:'img/girl.webp?v=df6a1743',kage:'img/girl-kage.webp?v=af14fc2b',hurt:'img/girl-hurt.webp?v=543deb3a',hurtKage:'img/girl-hurt-kage.webp?v=d83b4bfc'},{id:'cactus',name:'サボテン',hp:4000,img:'img/cactus.webp?v=597da64e',kage:'img/cactus-kage.webp?v=81381a76',hurt:'img/cactus-hurt.webp?v=cd76a97a',hurtKage:'img/cactus-hurt-kage.webp?v=0953cff6'}];/*/ASSETS*/
+/*ASSETS*/const CHARS=[{id:'teru',name:'てるしのくん',hp:4000,img:'img/teru.webp?v=2f0d7abb',kage:'img/teru-kage.webp?v=799fb82b',hurt:'img/teru-hurt.webp?v=eccbdc05',hurtKage:'img/teru-hurt-kage.webp?v=15aa8692'},{id:'wani',name:'ワニ',hp:4000,img:'img/wani.webp?v=ef6c986a',kage:'img/wani-kage.webp?v=3d33bf87',hurt:'img/wani-hurt.webp?v=35693c58',hurtKage:'img/wani-hurt-kage.webp?v=f5b63a49'},{id:'mongoose',name:'マングース',hp:4000,img:'img/mongoose.webp?v=6af1e2a5',kage:'img/mongoose-kage.webp?v=3bb1b46c',hurt:'img/mongoose-hurt.webp?v=d4632b2f',hurtKage:'img/mongoose-hurt-kage.webp?v=e2c9fbfa'},{id:'tv',name:'テレビ',hp:4000,img:'img/tv.webp?v=494fe755',kage:'img/tv-kage.webp?v=b9e7491f',hurt:'img/tv-hurt.webp?v=3c930caa',hurtKage:'img/tv-hurt-kage.webp?v=62f4403e'},{id:'girl',name:'女の子',hp:4000,img:'img/girl.webp?v=df6a1743',kage:'img/girl-kage.webp?v=af14fc2b',hurt:'img/girl-hurt.webp?v=543deb3a',hurtKage:'img/girl-hurt-kage.webp?v=d83b4bfc'},{id:'cactus',name:'サボテン',hp:4000,img:'img/cactus.webp?v=597da64e',kage:'img/cactus-kage.webp?v=81381a76',hurt:'img/cactus-hurt.webp?v=cd76a97a',hurtKage:'img/cactus-hurt-kage.webp?v=0953cff6'}];/*/ASSETS*/
 // 背景：まえに 見せた 背景は つぎに つづけない（ページを ひらきなおしても おぼえておく）
 // 画像は べつファイル。さきに ぜんぶ よみこんでおく（いたい顔に クルッと かわるとき 白く ならないように）
 // ぜんぶ そろうまで「よみこみちゅう」を だす（20びょう たっても おわらなければ そのまま ひらく）
@@ -1451,11 +1451,7 @@ function drawDrop(g,cx,cy,r,sel,t){
     ctx.fillStyle=INK;ctx.beginPath();ctx.arc(cx-r*.34,cy-r*1.02,r*.09,0,7);ctx.arc(cx+r*.34,cy-r*1.02,r*.09,0,7);ctx.fill();
     ctx.fillStyle=B;rr(cx-r*.95,cy-r*.75,r*1.9,r*1.6,r*.3);ink(lw);
     ctx.fillStyle=sh?SH:'#fff6dc';rr(cx-r*.66,cy-r*.5,r*1.32,r*1.08,r*.2);ink(lw*.75);
-    if(sh){ // アコークロー：テレビは 顔なし。画面が ランプの ひかりで ぼんやり あかるい だけ
-      ctx.save();rr(cx-r*.66,cy-r*.5,r*1.32,r*1.08,r*.2);ctx.clip();
-      const gy=cy+r*.04,gl=ctx.createRadialGradient(cx,gy,0,cx,gy,r*.72);gl.addColorStop(0,'rgba(255,213,138,.55)');gl.addColorStop(.55,'rgba(255,213,138,.22)');gl.addColorStop(1,'rgba(255,213,138,0)');
-      ctx.fillStyle=gl;ctx.fillRect(cx-r,cy-r,r*2,r*2);ctx.restore()}
-    else face(cx,cy+r*.02,r*.85,sel,blink);
+    face(cx,cy+r*.02,r*.85,sel,blink);
   }else if(g.c===1){ // おひさま
     ctx.beginPath();
     for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2+.39;ctx.moveTo(cx+Math.cos(a-.28)*r*.7,cy+Math.sin(a-.28)*r*.7);ctx.lineTo(cx+Math.cos(a)*r*1.04,cy+Math.sin(a)*r*1.04);ctx.lineTo(cx+Math.cos(a+.28)*r*.7,cy+Math.sin(a+.28)*r*.7)}
