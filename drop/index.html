@@ -752,7 +752,9 @@ document.addEventListener('load',e=>{if(e.target.tagName==='IMG')rodsSoon()},tru
 if(window.ResizeObserver){const ro=new ResizeObserver(rodsSoon);for(const id of['hero','stage'])$(id)&&ro.observe($(id))}
 // じぶんの キャラの 名ふだ：みんなの ランキングに ニックネームを とうろく して いたら「キャラ名（ニックネーム）」、なければ「キャラ名（キミ）」
 function meNick(){try{const o=JSON.parse(localStorage.getItem('koro-drop-net')||'null');return o&&o.name||''}catch(e){return''}}
-function meTag(){const k=meNick();$('n1').innerHTML=esc(me.name)+'<small>（<span class="nk">'+(k?esc(k):'キミ')+'</span>）</small>'}
+// みんなの ランキングの リプレイでは、その リプレイの 人の ニックネームを だす
+let rpWho='';
+function meTag(){const k=replay&&rpWho?rpWho:meNick();$('n1').innerHTML=esc(me.name)+'<small>（<span class="nk">'+(k?esc(k):'キミ')+'</span>）</small>'}
 function showChars(){
   for(const n of[1,2]){hurtOn[n]=false;clearTimeout(faceT[n])}
   imgOf(1).src=imgN(me);imgOf(1).alt=me.name;meTag();
@@ -940,7 +942,7 @@ async function netLoad(){const L=$('netList'),gen=netLoad.g=(netLoad.g||0)+1;
     const who=sp('who',[typeof e.k==='number'?(e.k?nin(e.k):'0にん'):'',e.d].filter(Boolean).join('\n'));who.style.whiteSpace='pre-line';
     if(e.rp){const bt=document.createElement('button');bt.className='rpbtn';bt.textContent='▶ みる';bt.setAttribute('aria-label',`${i+1}位 ${e.name}の リプレイを みる`);
       bt.onclick=async()=>{bt.disabled=true;bt.textContent='…';const x=await netCall('?replay='+encodeURIComponent(e.rid));bt.disabled=false;
-        const rp=x.ok&&x.rec;if(rp&&Array.isArray(rp.ev)&&rp.v>=1&&rp.v<=4){netRp=true;$('net').hidden=true;rankFrom='title';start({replay:rp})}else bt.textContent='みられない'};
+        const rp=x.ok&&x.rec;if(rp&&Array.isArray(rp.ev)&&rp.v>=1&&rp.v<=4){netRp=true;$('net').hidden=true;rankFrom='title';start({replay:rp,who:e.name})}else bt.textContent='みられない'};
       who.append(document.createElement('br'),bt)}
     if(net&&e.name===net.name){li.className='me';
       // じぶんの きろくを けす（パスワードを いれて もらう）
@@ -1671,7 +1673,7 @@ function choose(from){chooseFrom=from;audio();$('title').hidden=$('result').hidd
 $('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;me=CHARS[+b.dataset.i];$('select').hidden=true;start()};
 function start(opts){
   audio();$('title').hidden=$('result').hidden=$('select').hidden=$('rank').hidden=true;
-  replay=opts&&opts.replay||null;rpI=0;jobs=[];tick=0;gt=0;acc=0;chainT=[];
+  replay=opts&&opts.replay||null;rpWho=replay&&opts.who||'';rpI=0;jobs=[];tick=0;gt=0;acc=0;chainT=[];
   if(replay)me=CHARS.find(c=>c.id===replay.me)||me;
   const sd=replay?replay.seed:(Math.random()*4294967296)|0;seed(sd);
   document.body.classList.toggle('replaying',!!replay);$('rpbar').hidden=!replay;rpSpeedSet(1);
