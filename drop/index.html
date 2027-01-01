@@ -353,6 +353,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #rpseek{width:100%;max-width:520px;display:flex;align-items:center;gap:8px;margin:2px 0 4px;color:#fff;font-size:13px;font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.6)}#rpseek[hidden]{display:none}
 #rpseek input{flex:1;min-width:0;height:30px;margin:0;accent-color:#e83a6a;touch-action:none;cursor:pointer}
 #rpseek span{font-variant-numeric:tabular-nums;white-space:nowrap}
+body.rpdone #rpseek{position:relative;z-index:16;box-sizing:border-box;background:#fff8e6;color:#1d1a14;text-shadow:none;border:2px solid #1d1a14;border-radius:99px;padding:0 12px}
 @media(max-width:360px){#rpbar{gap:4px}#rpbar b{padding:3px 7px;font-size:12px}#rpbar .ghost{padding:0 9px;font-size:12px}}
 :is(#rankList,#netList) .rpbtn{margin-top:3px;min-height:28px;padding:0 10px;font-size:12px;font-weight:800;color:#fff;background:#e83a6a;border:2px solid #1d1a14;border-radius:99px;box-shadow:0 2px 0 #1d1a14;white-space:nowrap}
 body.replaying .bbtn{display:none}
@@ -1691,7 +1692,7 @@ function start(opts){
   showChars();resetPoses();hp=hpShown=hpMax=foe.hp;kos=0;switching=false;pend=0;
   score=dispScore=0;timeLeft=GAME_T;combo=0;lastCombo=0;fever=0;feverT=0;lastClear=-9;st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0,col:[0,0,0,0,0]};
   document.body.classList.remove('fever');newBoard();chain=[];state='count';
-  $('rpseek').hidden=!replay;rpEnd=0;if(replay)rpScan();
+  $('rpseek').hidden=!replay;rpDone();rpEnd=0;if(replay)rpScan();
   let n=3;const c=$('count'),gen=matchId;
   const num=()=>{c.innerHTML=`<div class="burst"></div><div class="cd">${n}</div>`;tone(660,.1,'square',.1)};
   c.hidden=false;num();
@@ -1710,7 +1711,7 @@ function rankOf(s){return s>=50000?'S':s>=25000?'A':s>=12000?'B':s>=5000?'C':'D'
 // 大きな スコアが カードから はみださない ように 文字を ちいさく する
 function fitBig(){const el=$('rscore');el.style.fontSize='';const w=el.clientWidth,sw=el.scrollWidth;
   if(w&&sw>w)el.style.fontSize=parseFloat(getComputedStyle(el).fontSize)*w/sw*.97+'px'}
-addEventListener('resize',()=>{if(!$('result').hidden)fitBig()});
+addEventListener('resize',()=>{if(!$('result').hidden){rpRoom();fitBig()}});
 function finish(){
   if(seeking){state='seekend';return} // シークの さきよみで おわりまで きた（けっかは ださない・きろくしない）
   calm(1);calm(2);document.body.classList.remove('last');$('last').hidden=true;
@@ -1738,15 +1739,15 @@ function finish(){
     newMedals=checkMedals({me:me.id,score,kos,akoo:AKOO,...st});
     if(rec)try{addReport(rec,gt)}catch(e){}
   }
-  rec=null;if(wasReplay){$('rpbar').hidden=true;$('rpseek').hidden=true}
-  setTimeout(()=>{
+  rec=null;if(wasReplay){$('rpbar').hidden=true} // シークバーは のこす（おわった あとも もどして 見られる）
+  const fg=matchId;setTimeout(()=>{if(fg!==matchId)return; // シークで もどった ときは けっかを ださない
     $('rtitle').textContent=wasReplay?'リプレイ おわり':'タイムアップ！';$('rtitle').className=win?'win':'lose';
     $('rsub').innerHTML=win?(kos<=2?`<span class="kos">${nin(kos)}</span> たおした！`:`<span class="kos">${kos}</span>にん たおした！`):`あと ${Math.ceil(hp).toLocaleString()} で たおせたのに…`;
     $('rscore').textContent=score.toLocaleString();$('rrank').textContent='ランク '+rankOf(score);
-    $('rbest').innerHTML=wasReplay?'ランキングの「▶ みる」で また 見られるよ':place===1?'<span class="rankin">ハイスコア こうしん！ 1位</span>':place?`<span class="rankin">${place}位 に ランクイン！</span>`:'ハイスコア '+best.toLocaleString();
+    $('rbest').innerHTML=wasReplay?'下の バーで もどして 見られるよ':place===1?'<span class="rankin">ハイスコア こうしん！ 1位</span>':place?`<span class="rankin">${place}位 に ランクイン！</span>`:'ハイスコア '+best.toLocaleString();
     $('rchain').textContent=st.chain;$('rcombo').textContent=st.combo;$('rcount').textContent=st.count;$('rfever').textContent=st.fever+'かい';
     if(wasReplay)$('rmedal').textContent='';else showMedalResult(newMedals);
-    $('best0').textContent=best.toLocaleString();$('result').hidden=false;fitBig();
+    $('best0').textContent=best.toLocaleString();$('result').hidden=false;if(wasReplay&&replay){document.body.classList.add('rpdone');rpRoom()}fitBig();
   },1300);
 }
 let matchId=0;
@@ -1784,13 +1785,18 @@ function rpTidy(){
 function rpScan(){const m=matchId;matchId=m+.5;rpReset();rpGo();rpRun(1e7);rpEnd=tick;rpReset();state='count';matchId=m;rpTidy();
   const r=$('rpSeekIn');r.max=rpEnd;r.value=0;rpShown=''}
 function rpSeek(t){
-  if(!replay||!rpEnd||(state!=='play'&&state!=='count'))return;
+  if(!replay||!rpEnd||(state!=='play'&&state!=='count'&&state!=='end'))return;
   t=Math.max(0,Math.min(rpEnd-1,t|0));
   matchId++; // カウントダウンや とちゅうの タイマーを むこうに する
-  const fromCount=state==='count';
+  const fromCount=state==='count',fromEnd=state==='end';
+  if(fromEnd){rpDone();$('result').hidden=true;$('rpbar').hidden=false;document.body.classList.remove('last');$('last').hidden=true;resetPoses()}
   rpReset();rpGo(); // いつも はじめから ながしなおす（とちゅうの よやくが ずれない ように）
   rpRun(t);rpTidy();$('count').hidden=true;
-  if(fromCount){wildLoop(1);wildLoop(2)}
+  if(fromCount||fromEnd){wildLoop(1);wildLoop(2)}
+}
+// リプレイが おわった あとの けっか画面：シークバーを まえに だして、カードが かさならない ように 下を あける
+function rpRoom(){if(!document.body.classList.contains('rpdone'))return;const t=$('rpseek').getBoundingClientRect().top;$('result').style.paddingBottom=Math.max(10,innerHeight-t+8)+'px'}
+function rpDone(){document.body.classList.remove('rpdone');$('result').style.paddingBottom=''
 }
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function rpBar(){if(!replay||!rpEnd)return;const r=$('rpSeekIn');
@@ -1805,7 +1811,7 @@ function rpBar(){if(!replay||!rpEnd)return;const r=$('rpSeekIn');
   r.addEventListener('pointermove',e=>{if(rpDrag)at(e)});
   for(const e of['pointerup','pointercancel'])addEventListener(e,()=>{rpDrag=false});
   r.addEventListener('change',()=>{rpDrag=false});}
-function endReplay(){replay=null;document.body.classList.remove('replaying');$('rpbar').hidden=true;$('rpseek').hidden=true;for(const id of['again','rechoose'])$(id).hidden=false}
+function endReplay(){replay=null;rpDone();document.body.classList.remove('replaying');$('rpbar').hidden=true;$('rpseek').hidden=true;for(const id of['again','rechoose'])$(id).hidden=false}
 $('rpStop').onclick=()=>{
   matchId++;jobs=[];state='title';calm(1);calm(2);chain=[];endReplay();
   document.body.classList.remove('fever','last');for(const id of['count','last','result'])$(id).hidden=true;
