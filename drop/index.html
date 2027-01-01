@@ -350,6 +350,9 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #rpbar b{background:#e83a6a;color:#fff;border:2px solid #1d1a14;border-radius:99px;padding:3px 10px;font-size:13px;text-shadow:none;animation:rpblink 1.2s steps(1) infinite}
 @keyframes rpblink{50%{opacity:.55}}
 #rpbar .ghost{min-height:34px;padding:0 12px}
+#rpseek{width:100%;max-width:520px;display:flex;align-items:center;gap:8px;margin:2px 0 4px;color:#fff;font-size:13px;font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.6)}#rpseek[hidden]{display:none}
+#rpseek input{flex:1;min-width:0;height:30px;margin:0;accent-color:#e83a6a;touch-action:none;cursor:pointer}
+#rpseek span{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:360px){#rpbar{gap:4px}#rpbar b{padding:3px 7px;font-size:12px}#rpbar .ghost{padding:0 9px;font-size:12px}}
 :is(#rankList,#netList) .rpbtn{margin-top:3px;min-height:28px;padding:0 10px;font-size:12px;font-weight:800;color:#fff;background:#e83a6a;border:2px solid #1d1a14;border-radius:99px;box-shadow:0 2px 0 #1d1a14;white-space:nowrap}
 body.replaying .bbtn{display:none}
@@ -666,6 +669,7 @@ html.akoo .netgo{background:#f3c27a}
     </div>
   </div>
   <div id="fx"></div>
+  <div id="rpseek" hidden><input type="range" id="rpSeekIn" min="0" max="1" value="0" step="1" aria-label="リプレイの さいせい いち"><span id="rpTime">0:00 / 0:00</span></div>
   <div id="bottom"><span id="cbadge" class="off"><span class="n">2</span><span class="t">コンボ</span><span class="x">スコア ×1.2</span><span class="w"><i></i></span></span><span id="rpbar" hidden><b>リプレイ</b><button class="ghost" id="rpFast">×1</button><button class="ghost" id="rpStop">やめる</button></span><span class="bbtn"><button class="ghost" id="pauseBtn" hidden aria-label="いちじていし"><span class="pi" aria-hidden="true"><i></i><i></i></span>ていし</button><button class="ghost" id="snd">おと：オン</button></span></div>
 </div>
 <script>
@@ -688,7 +692,7 @@ let seedState=1;
 function R(){seedState=seedState+0x6D2B79F5|0;let t=Math.imul(seedState^seedState>>>15,1|seedState);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 function seed(n){seedState=n|0}
 // ゲームの 時計：1/60びょう ずつ すすめる（tick）。リプレイの 操作は この ばんごうで きろく する
-const DT=1/60;let tick=0,gt=0,jobs=[],replay=null,rec=null,rpSpeed=1,chainT=[];
+const DT=1/60;let tick=0,gt=0,jobs=[],replay=null,rec=null,rpSpeed=1,chainT=[],seeking=false;
 function later(sec,fn){jobs.push({at:tick+Math.round(sec/DT),fn})}
 /*ASSETS*/const CHARS=[{id:'teru',name:'てるしのくん',hp:4000,img:'img/teru.webp?v=2f0d7abb',kage:'img/teru-kage.webp?v=799fb82b',hurt:'img/teru-hurt.webp?v=eccbdc05',hurtKage:'img/teru-hurt-kage.webp?v=15aa8692'},{id:'wani',name:'ワニ',hp:4000,img:'img/wani.webp?v=ef6c986a',kage:'img/wani-kage.webp?v=3d33bf87',hurt:'img/wani-hurt.webp?v=35693c58',hurtKage:'img/wani-hurt-kage.webp?v=f5b63a49'},{id:'mongoose',name:'マングース',hp:4000,img:'img/mongoose.webp?v=6af1e2a5',kage:'img/mongoose-kage.webp?v=3bb1b46c',hurt:'img/mongoose-hurt.webp?v=d4632b2f',hurtKage:'img/mongoose-hurt-kage.webp?v=e2c9fbfa'},{id:'tv',name:'テレビ',hp:4000,img:'img/tv.webp?v=494fe755',kage:'img/tv-kage.webp?v=e2592d24',hurt:'img/tv-hurt.webp?v=3c930caa',hurtKage:'img/tv-hurt-kage.webp?v=f2c4205b'},{id:'girl',name:'女の子',hp:4000,img:'img/girl.webp?v=df6a1743',kage:'img/girl-kage.webp?v=af14fc2b',hurt:'img/girl-hurt.webp?v=543deb3a',hurtKage:'img/girl-hurt-kage.webp?v=d83b4bfc'},{id:'cactus',name:'サボテン',hp:4000,img:'img/cactus.webp?v=597da64e',kage:'img/cactus-kage.webp?v=81381a76',hurt:'img/cactus-hurt.webp?v=cd76a97a',hurtKage:'img/cactus-hurt-kage.webp?v=0953cff6'}];/*/ASSETS*/
 // 背景：まえに 見せた 背景は つぎに つづけない（ページを ひらきなおしても おぼえておく）
@@ -761,7 +765,7 @@ function showChars(){
   imgOf(2).src=imgN(foe);imgOf(2).alt=foe.name;$('n2').textContent=foe.name;$('hpname').textContent=foe.name;
 }
 showChars();
-const anim=(el,k,o)=>el.animate?el.animate(k,o):null;
+const anim=(el,k,o)=>!seeking&&el.animate?el.animate(k,o):null;
 function resetPoses(){for(const n of[1,2]){$('c'+n).getAnimations?.().forEach(a=>a.cancel());calm(n)}}
 /* ---- キャラが ときどき あばれる（大きくゆれる・くるっとうらがえる）。いつも オン ---- */
 const wildOn=true;try{localStorage.removeItem('koro-drop-wild')}catch(e){}
@@ -790,6 +794,7 @@ function wildMove(n){
 function attack(dmg,col){if(AKOO)col='#ffc46b';
   // あいてが いれかわる あいだの こうげきは ためて おき、つぎの あいてが でて きたら あたる（ルール4〜）
   if(!switching)hp=Math.max(0,hp-dmg);else if(RULES>=4&&state==='play')pend+=dmg;const live=!switching;
+  if(seeking){if(live)hpShown=hp;if(hp<=0&&live&&state==='play')knockOut();return} // シークちゅうは 見た目を とばす
   const a=$('c1').getBoundingClientRect(),b=$('c2').getBoundingClientRect();
   anim($('c1'),[{transform:'none'},{transform:'translateX(18%) rotate(6deg)'},{transform:'none'}],{duration:260});
   const sz=Math.min(64,16+Math.sqrt(dmg)*.9),x0=a.left+a.width*.7,y0=a.top+a.height*.45,x1=b.left+b.width*.45,y1=b.top+b.height*.45;
@@ -822,7 +827,7 @@ function pickFoe(reset){
 }
 function knockOut(){
   switching=true;kos++;const gen=matchId;
-  later(.38,()=>{if(gen!==matchId)return;
+  later(.38,()=>{if(gen!==matchId||seeking)return;
     clearTimeout(faceT[2]);setFace(2,true);
     const b=$('c2').getBoundingClientRect();
     anim($('c2'),[{transform:'none',opacity:1},{transform:'translate(25%,-30%) rotate(40deg)',opacity:1,offset:.4},{transform:'translate(70%,10%) rotate(90deg)',opacity:0}],{duration:800,fill:'forwards',easing:'ease-in'});
@@ -839,8 +844,8 @@ function knockOut(){
     imgOf(2).src=imgN(foe);imgOf(2).alt=foe.name;$('n2').textContent=foe.name;$('hpname').textContent=foe.name;
     $('c2').getAnimations?.().forEach(a=>a.cancel());
     anim($('c2'),[{transform:'translateX(130%)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,1.3,.4,1)'});
-    if(pend>0){const d=pend;pend=0;hp=Math.max(0,hp-d);
-      setTimeout(()=>{if(gen!==matchId)return;hpShown=hp;if(foe.hurt&&state==='play'&&!switching)hurtFor(2,600);
+    if(pend>0){const d=pend;pend=0;hp=Math.max(0,hp-d);if(seeking)hpShown=hp;
+      if(!seeking)setTimeout(()=>{if(gen!==matchId)return;hpShown=hp;if(foe.hurt&&state==='play'&&!switching)hurtFor(2,600);
         const b=$('c2').getBoundingClientRect(),e=document.createElement('div');e.className='dmg';e.textContent=d.toLocaleString();$('fx').append(e);
         const dx=b.left+b.width*.45-20,dy=Math.max(54,b.top+b.height*.2);anim(e,[{transform:`translate(${dx}px,${dy}px)`,opacity:1},{transform:`translate(${dx}px,${dy-50}px)`,opacity:0}],{duration:800,easing:'ease-out'});
         setTimeout(()=>e.remove(),790);tone(220,.12,'square',.1)},430);
@@ -1032,14 +1037,14 @@ function checkMedals(g){
 // けっか画面：とれた メダル。なければ つぎの めあてを 1つ
 function showMedalResult(got){
   const box=$('rmedal');box.textContent='';
-  if(got.length){const h=document.createElement('div');h.className='got';h.textContent=`メダル ゲット！（${MEDALS.filter(medalDone).length}/${MEDALS.length}）`;
+  if(got.length){const h=document.createElement('div'),nd=MEDALS.filter(medalDone).length;h.className='got';h.textContent=nd>=MEDALS.length?`メダル コンプリート！（${nd}/${MEDALS.length}）`:`メダル ゲット！（${nd}/${MEDALS.length}）`;
     const row=document.createElement('div');row.className='chips';
     got.forEach((m,i)=>{const c=document.createElement('span');c.className='chip';const ic=medalIcon(m,' pop');ic.style.animationDelay=(.15+i*.12)+'s';
       c.append(ic);if(got.length<=4)c.append(m.name);else c.title=m.name;row.append(c)});
     box.append(h,row);
     [784,988,1175,1568].forEach((f,i)=>tone(f,.14,'triangle',.11,.15+i*.07));return}
   const left=MEDALS.filter(m=>!medalDone(m)&&!m.ch);const pool=left.length?left:MEDALS.filter(m=>!medalDone(m));
-  if(!pool.length){box.innerHTML='<span class="got">メダル ぜんぶ あつめた！</span>';return}
+  if(!pool.length)return; // ぜんぶ あつめた あとは まいかい ださない（そろった ときだけ「コンプリート！」）
   const m=pool[Math.random()*Math.min(3,pool.length)|0];
   const d=document.createElement('div');d.className='next';
   let tx='つぎの メダル：'+m.cond;if(m.p){const [a,b]=m.p(med);tx+=`（あと ${b-a}）`}
@@ -1249,7 +1254,7 @@ try{soundOn=localStorage.getItem('koro-drop-snd')!=='0'}catch(e){}
 $('snd').textContent='おと：'+(soundOn?'オン':'オフ');
 const SCALE=[0,2,4,7,9,12,14,16,19,21,24,26,28,31];
 function tone(f,d=.12,type='sine',v=.18,when=0){
-  if(!soundOn||!ac)return;const t=ac.currentTime+when;
+  if(!soundOn||!ac||seeking)return;const t=ac.currentTime+when;
   const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);
 }
@@ -1298,13 +1303,13 @@ function gain(base,x,y,col,at=gt){
   if(RULES>=3&&!combo&&at-lastClear<COMBO_WIN)combo=lastCombo;
   const m=mult(),p=Math.round(base*m);score+=p;attack(p,col);addPop(x,y,'+'+p.toLocaleString()+(m>1.05?` ×${m.toFixed(1)}`:''),feverT>0?'#ffd23f':'#fff');
   if(at-lastClear<COMBO_WIN)combo++;else combo=1;lastClear=gt;st.combo=Math.max(st.combo,combo);
-  if(combo>=2){const c=$('cbadge');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');tone(523*2**(Math.min(combo,12)/12),.08,'triangle',.07,.05)}
+  if(combo>=2&&!seeking){const c=$('cbadge');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');tone(523*2**(Math.min(combo,12)/12),.08,'triangle',.07,.05)}
   return p;
 }
 function addFever(n){if(feverT>0)return;fever+=n;if(fever>=FEVER_NEED){fever=0;feverT=FEVER_T;st.fever++;document.body.classList.add('fever');sfxFever();showFever();addPop((COLS-1)/2,(ROWS-1)/2-.5,'FEVER! スコア×3','#ffd23f',1.5)}}
-function showFever(){const f=$('fevban');f.classList.remove('out');f.hidden=false;clearTimeout(showFever.t);
+function showFever(){if(seeking)return;const f=$('fevban');f.classList.remove('out');f.hidden=false;clearTimeout(showFever.t);
   showFever.t=setTimeout(()=>{f.classList.add('out');setTimeout(()=>{f.hidden=true;f.classList.remove('out')},340)},1300)}
-function timeBonus(sec=1){
+function timeBonus(sec=1){if(seeking)return;
   const t=$('time');t.classList.remove('plus');void t.offsetWidth;t.classList.add('plus');clearTimeout(timeBonus.t);timeBonus.t=setTimeout(()=>t.classList.remove('plus'),650);
   const e=document.createElement('span');e.className='tplus';e.textContent=`+${sec}びょう`;t.parentNode.style.position='relative';t.parentNode.append(e);setTimeout(()=>e.remove(),900);
   tone(1319,.1,'sine',.12);tone(1760,.14,'sine',.1,.08);
@@ -1639,7 +1644,7 @@ function frame(ts){
   parts=parts.filter(p=>(p.x+=p.vx*DPR*.6,p.y+=p.vy*DPR*.6,p.vy+=.35,p.life-=dt*1.6)>0);
   pops=pops.filter(p=>(p.y-=dt*40*DPR,p.life-=dt*.9)>0);
   dispScore+=(score-dispScore)*Math.min(1,dt*12);if(Math.abs(score-dispScore)<1)dispScore=score;
-  hud();draw(now);if(!$('title').hidden)drawDemo(now);requestAnimationFrame(frame);
+  hud();rpBar();draw(now);if(!$('title').hidden)drawDemo(now);requestAnimationFrame(frame);
 }
 let lastSec=99;
 function hud(){
@@ -1686,6 +1691,7 @@ function start(opts){
   showChars();resetPoses();hp=hpShown=hpMax=foe.hp;kos=0;switching=false;pend=0;
   score=dispScore=0;timeLeft=GAME_T;combo=0;lastCombo=0;fever=0;feverT=0;lastClear=-9;st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0,col:[0,0,0,0,0]};
   document.body.classList.remove('fever');newBoard();chain=[];state='count';
+  $('rpseek').hidden=!replay;rpEnd=0;if(replay)rpScan();
   let n=3;const c=$('count'),gen=matchId;
   const num=()=>{c.innerHTML=`<div class="burst"></div><div class="cd">${n}</div>`;tone(660,.1,'square',.1)};
   c.hidden=false;num();
@@ -1706,6 +1712,7 @@ function fitBig(){const el=$('rscore');el.style.fontSize='';const w=el.clientWid
   if(w&&sw>w)el.style.fontSize=parseFloat(getComputedStyle(el).fontSize)*w/sw*.97+'px'}
 addEventListener('resize',()=>{if(!$('result').hidden)fitBig()});
 function finish(){
+  if(seeking){state='seekend';return} // シークの さきよみで おわりまで きた（けっかは ださない・きろくしない）
   calm(1);calm(2);document.body.classList.remove('last');$('last').hidden=true;
   {const c=$('count');c.hidden=false;c.innerHTML='<div class="banner red">'+[...'TIME UP!'].map((ch,i)=>ch===' '?'<b>&nbsp;</b>':`<b style="animation-delay:${i*.04}s">${ch}</b>`).join('')+'</div>';
    setTimeout(()=>{c.querySelector('.banner')?.classList.add('out');setTimeout(()=>{if(state==='end')c.hidden=true},350)},1050)}
@@ -1731,7 +1738,7 @@ function finish(){
     newMedals=checkMedals({me:me.id,score,kos,akoo:AKOO,...st});
     if(rec)try{addReport(rec,gt)}catch(e){}
   }
-  rec=null;if(wasReplay){$('rpbar').hidden=true}
+  rec=null;if(wasReplay){$('rpbar').hidden=true;$('rpseek').hidden=true}
   setTimeout(()=>{
     $('rtitle').textContent=wasReplay?'リプレイ おわり':'タイムアップ！';$('rtitle').className=win?'win':'lose';
     $('rsub').innerHTML=win?(kos<=2?`<span class="kos">${nin(kos)}</span> たおした！`:`<span class="kos">${kos}</span>にん たおした！`):`あと ${Math.ceil(hp).toLocaleString()} で たおせたのに…`;
@@ -1754,7 +1761,47 @@ $('start').onclick=()=>choose('title');$('again').onclick=start;$('rechoose').on
 // リプレイの はやおくり（×1 → ×2 → ×4）と やめる
 function rpSpeedSet(v){rpSpeed=v;$('rpFast').textContent='×'+v}
 $('rpFast').onclick=()=>rpSpeedSet(rpSpeed>=4?1:rpSpeed*2);
-function endReplay(){replay=null;document.body.classList.remove('replaying');$('rpbar').hidden=true;for(const id of['again','rechoose'])$(id).hidden=false}
+// リプレイの シークバー：すきな ところへ とべる。もどる ときは はじめから おなじ そうさを いっきに ながしなおす
+// （リプレイは もともと きろくも メダルも かきかえない。シークも 見る だけで、ほぞんした データには さわらない）
+let rpEnd=0,rpDrag=false,rpWant=-1,rpShown='';
+function rpReset(){ // start() と おなじ じゅんばんで はじめの じょうたいに もどす
+  rpI=0;jobs=[];tick=0;gt=0;acc=0;chainT=[];seed(replay.seed);foe=pickFoe(true);RULES=replay.v||1;
+  hp=hpShown=hpMax=foe.hp;kos=0;switching=false;pend=0;boomK=0;
+  score=dispScore=0;timeLeft=GAME_T;combo=0;lastCombo=0;fever=0;feverT=0;lastClear=-9;st={chain:0,combo:0,count:0,fever:0,bomb:0,mega:0,col:[0,0,0,0,0]};
+  newBoard();chain=[];
+}
+function rpGo(){for(let x=0;x<COLS;x++)for(let y=0;y<ROWS;y++){const g=grid[x][y];if(g){g.py=y;g.vy=0}}tick=0;gt=0;acc=0;jobs=[];state='play'}
+function rpRun(to){seeking=true;try{while(state==='play'&&tick<to)step()}finally{seeking=false}}
+function rpTidy(){
+  for(const n of[1,2]){clearTimeout(faceT[n]);hurtOn[n]=false}
+  showChars();$('c2').getAnimations?.().forEach(a=>a.cancel());
+  $('fx').querySelectorAll('.shot,.dmg,.ko').forEach(e=>e.remove());document.querySelectorAll('.tplus').forEach(e=>e.remove());
+  parts=[];pops=[];shake=0;dispScore=score;hpShown=hp;lastSec=Math.ceil(timeLeft);
+  document.body.classList.toggle('fever',feverT>0);$('fevban').hidden=true;
+  if(timeLeft>5){document.body.classList.remove('last');$('last').hidden=true}
+}
+// さいしょに 1かい おわりまで ながして ながさを しらべる
+function rpScan(){const m=matchId;matchId=m+.5;rpReset();rpGo();rpRun(1e7);rpEnd=tick;rpReset();state='count';matchId=m;rpTidy();
+  const r=$('rpSeekIn');r.max=rpEnd;r.value=0;rpShown=''}
+function rpSeek(t){
+  if(!replay||!rpEnd||(state!=='play'&&state!=='count'))return;
+  t=Math.max(0,Math.min(rpEnd-1,t|0));
+  matchId++; // カウントダウンや とちゅうの タイマーを むこうに する
+  const fromCount=state==='count';
+  if(fromCount||t<tick){rpReset();rpGo()}
+  rpRun(t);rpTidy();$('count').hidden=true;
+  if(fromCount){wildLoop(1);wildLoop(2)}
+}
+const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function rpBar(){if(!replay||!rpEnd)return;const r=$('rpSeekIn');
+  if(!rpDrag&&rpWant<0)r.value=tick;
+  const tx=mmss((rpWant>=0?rpWant:tick)*DT)+' / '+mmss(rpEnd*DT);if(tx!==rpShown){rpShown=tx;$('rpTime').textContent=tx}}
+{const r=$('rpSeekIn'),go=()=>{if(rpWant>=0){const t=rpWant;rpWant=-1;rpSeek(t)}};
+  r.addEventListener('input',()=>{const q=rpWant<0;rpWant=+r.value;if(q)requestAnimationFrame(go)});
+  r.addEventListener('pointerdown',()=>{rpDrag=true});
+  for(const e of['pointerup','pointercancel'])addEventListener(e,()=>{rpDrag=false});
+  r.addEventListener('change',()=>{rpDrag=false});}
+function endReplay(){replay=null;document.body.classList.remove('replaying');$('rpbar').hidden=true;$('rpseek').hidden=true;for(const id of['again','rechoose'])$(id).hidden=false}
 $('rpStop').onclick=()=>{
   matchId++;jobs=[];state='title';calm(1);calm(2);chain=[];endReplay();
   document.body.classList.remove('fever','last');for(const id of['count','last','result'])$(id).hidden=true;
