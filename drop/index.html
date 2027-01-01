@@ -1788,7 +1788,7 @@ function rpSeek(t){
   t=Math.max(0,Math.min(rpEnd-1,t|0));
   matchId++; // カウントダウンや とちゅうの タイマーを むこうに する
   const fromCount=state==='count';
-  if(fromCount||t<tick){rpReset();rpGo()}
+  rpReset();rpGo(); // いつも はじめから ながしなおす（とちゅうの よやくが ずれない ように）
   rpRun(t);rpTidy();$('count').hidden=true;
   if(fromCount){wildLoop(1);wildLoop(2)}
 }
@@ -1798,7 +1798,11 @@ function rpBar(){if(!replay||!rpEnd)return;const r=$('rpSeekIn');
   const tx=mmss((rpWant>=0?rpWant:tick)*DT)+' / '+mmss(rpEnd*DT);if(tx!==rpShown){rpShown=tx;$('rpTime').textContent=tx}}
 {const r=$('rpSeekIn'),go=()=>{if(rpWant>=0){const t=rpWant;rpWant=-1;rpSeek(t)}};
   r.addEventListener('input',()=>{const q=rpWant<0;rpWant=+r.value;if(q)requestAnimationFrame(go)});
-  r.addEventListener('pointerdown',()=>{rpDrag=true});
+  // ゆびや マウスで つまみを ドラッグ できる ように、いちを じぶんで けいさんする（スマホでも うごく）
+  const at=e=>{const b=r.getBoundingClientRect(),k=Math.max(0,Math.min(1,(e.clientX-b.left-8)/Math.max(1,b.width-16)));
+    const v=Math.round(k*(+r.max||0));if(v===+r.value&&rpWant<0)return;r.value=v;const q=rpWant<0;rpWant=v;if(q)requestAnimationFrame(go)};
+  r.addEventListener('pointerdown',e=>{rpDrag=true;e.preventDefault();try{r.setPointerCapture(e.pointerId)}catch(_){}at(e)});
+  r.addEventListener('pointermove',e=>{if(rpDrag)at(e)});
   for(const e of['pointerup','pointercancel'])addEventListener(e,()=>{rpDrag=false});
   r.addEventListener('change',()=>{rpDrag=false});}
 function endReplay(){replay=null;document.body.classList.remove('replaying');$('rpbar').hidden=true;$('rpseek').hidden=true;for(const id of['again','rechoose'])$(id).hidden=false}
@@ -1842,6 +1846,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=D
 addEventListener('pageshow',e=>{if(e.persisted&&state==='title'&&!$('title').hidden)pickBg()});
 $('toTitle').onclick=()=>{netRp=false;$('result').hidden=true;state='title';endReplay();pickBg();$('title').hidden=false;$('start').focus()};
 document.addEventListener('touchmove',e=>{
+  if(e.target.closest&&e.target.closest('#rpseek'))return; // シークバーの ドラッグは とめない
   const sc=e.target.closest&&e.target.closest('.howcard,.rankcard,.medalcard,.bkcard,.repcard,#result .card');
   if(!sc||sc.scrollHeight<=sc.clientHeight)e.preventDefault();
 },{passive:false});
