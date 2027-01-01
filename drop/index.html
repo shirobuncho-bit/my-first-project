@@ -353,6 +353,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #rpseek{width:100%;max-width:520px;display:flex;align-items:center;gap:8px;margin:2px 0 4px;color:#fff;font-size:13px;font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.6)}#rpseek[hidden]{display:none}
 #rpseek input{flex:1;min-width:0;height:30px;margin:0;accent-color:#e83a6a;touch-action:none;cursor:pointer}
 #rpseek span{font-variant-numeric:tabular-nums;white-space:nowrap}
+#rpPlay{flex:none;min-height:32px;width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}#rpPlay .pi{display:flex;gap:4px}#rpPlay .pi i{width:4px;height:14px;border-radius:2px;background:#1d1a14}
+#rpPlay.on .pi i{display:none}#rpPlay.on .pi::before{content:'';margin-left:3px;border-left:13px solid #1d1a14;border-top:8px solid transparent;border-bottom:8px solid transparent}
 body.rpdone #rpseek{position:relative;z-index:16;box-sizing:border-box;background:#fff8e6;color:#1d1a14;text-shadow:none;border:2px solid #1d1a14;border-radius:99px;padding:0 12px}
 @media(max-width:360px){#rpbar{gap:4px}#rpbar b{padding:3px 7px;font-size:12px}#rpbar .ghost{padding:0 9px;font-size:12px}}
 :is(#rankList,#netList) .rpbtn{margin-top:3px;min-height:28px;padding:0 10px;font-size:12px;font-weight:800;color:#fff;background:#e83a6a;border:2px solid #1d1a14;border-radius:99px;box-shadow:0 2px 0 #1d1a14;white-space:nowrap}
@@ -670,7 +672,7 @@ html.akoo .netgo{background:#f3c27a}
     </div>
   </div>
   <div id="fx"></div>
-  <div id="rpseek" hidden><input type="range" id="rpSeekIn" min="0" max="1" value="0" step="1" aria-label="リプレイの さいせい いち"><span id="rpTime">0:00 / 0:00</span></div>
+  <div id="rpseek" hidden><button class="ghost" id="rpPlay" aria-label="いちじていし"><span class="pi" aria-hidden="true"><i></i><i></i></span></button><input type="range" id="rpSeekIn" min="0" max="1" value="0" step="1" aria-label="リプレイの さいせい いち"><span id="rpTime">0:00 / 0:00</span></div>
   <div id="bottom"><span id="cbadge" class="off"><span class="n">2</span><span class="t">コンボ</span><span class="x">スコア ×1.2</span><span class="w"><i></i></span></span><span id="rpbar" hidden><b>リプレイ</b><button class="ghost" id="rpFast">×1</button><button class="ghost" id="rpStop">やめる</button></span><span class="bbtn"><button class="ghost" id="pauseBtn" hidden aria-label="いちじていし"><span class="pi" aria-hidden="true"><i></i><i></i></span>ていし</button><button class="ghost" id="snd">おと：オン</button></span></div>
 </div>
 <script>
@@ -693,7 +695,7 @@ let seedState=1;
 function R(){seedState=seedState+0x6D2B79F5|0;let t=Math.imul(seedState^seedState>>>15,1|seedState);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 function seed(n){seedState=n|0}
 // ゲームの 時計：1/60びょう ずつ すすめる（tick）。リプレイの 操作は この ばんごうで きろく する
-const DT=1/60;let tick=0,gt=0,jobs=[],replay=null,rec=null,rpSpeed=1,chainT=[],seeking=false;
+const DT=1/60;let tick=0,gt=0,jobs=[],replay=null,rec=null,rpSpeed=1,chainT=[],seeking=false,rpHold=false;
 function later(sec,fn){jobs.push({at:tick+Math.round(sec/DT),fn})}
 /*ASSETS*/const CHARS=[{id:'teru',name:'てるしのくん',hp:4000,img:'img/teru.webp?v=2f0d7abb',kage:'img/teru-kage.webp?v=799fb82b',hurt:'img/teru-hurt.webp?v=eccbdc05',hurtKage:'img/teru-hurt-kage.webp?v=15aa8692'},{id:'wani',name:'ワニ',hp:4000,img:'img/wani.webp?v=ef6c986a',kage:'img/wani-kage.webp?v=3d33bf87',hurt:'img/wani-hurt.webp?v=35693c58',hurtKage:'img/wani-hurt-kage.webp?v=f5b63a49'},{id:'mongoose',name:'マングース',hp:4000,img:'img/mongoose.webp?v=6af1e2a5',kage:'img/mongoose-kage.webp?v=3bb1b46c',hurt:'img/mongoose-hurt.webp?v=d4632b2f',hurtKage:'img/mongoose-hurt-kage.webp?v=e2c9fbfa'},{id:'tv',name:'テレビ',hp:4000,img:'img/tv.webp?v=494fe755',kage:'img/tv-kage.webp?v=e2592d24',hurt:'img/tv-hurt.webp?v=3c930caa',hurtKage:'img/tv-hurt-kage.webp?v=f2c4205b'},{id:'girl',name:'女の子',hp:4000,img:'img/girl.webp?v=df6a1743',kage:'img/girl-kage.webp?v=af14fc2b',hurt:'img/girl-hurt.webp?v=543deb3a',hurtKage:'img/girl-hurt-kage.webp?v=d83b4bfc'},{id:'cactus',name:'サボテン',hp:4000,img:'img/cactus.webp?v=597da64e',kage:'img/cactus-kage.webp?v=81381a76',hurt:'img/cactus-hurt.webp?v=cd76a97a',hurtKage:'img/cactus-hurt-kage.webp?v=0953cff6'}];/*/ASSETS*/
 // 背景：まえに 見せた 背景は つぎに つづけない（ページを ひらきなおしても おぼえておく）
@@ -776,7 +778,7 @@ function calm(n){clearTimeout(wildT[n]);wildA[n]?.cancel();wildA[n]=null}
 function wildLoop(n){
   clearTimeout(wildT[n]);
   wildT[n]=setTimeout(()=>{
-    if(state==='play'&&wildOn&&!(n===2&&switching)&&!wildA[n])wildMove(n);
+    if(state==='play'&&wildOn&&!(n===2&&switching)&&!wildA[n]&&!(replay&&rpHold))wildMove(n);
     wildLoop(n);
   },1800+Math.random()*3200);
 }
@@ -1640,7 +1642,7 @@ function step(){
 }
 function frame(ts){
   const dt=Math.min(.05,Math.max(0,(ts-prevT)/1000));prevT=ts;now+=dt;
-  if(!(state==='play'&&(sideways.matches||paused))){ // スマホを よこに して いる あいだと いちじていし ちゅうは とめる
+  if(!(state==='play'&&(sideways.matches||paused||(replay&&rpHold)))){ // スマホを よこに して いる あいだと いちじていし ちゅうは とめる
     acc+=dt*(replay?rpSpeed:1);let n=0;while(acc>=DT&&n++<40){acc-=DT;step()}if(acc>=DT)acc=0}
   parts=parts.filter(p=>(p.x+=p.vx*DPR*.6,p.y+=p.vy*DPR*.6,p.vy+=.35,p.life-=dt*1.6)>0);
   pops=pops.filter(p=>(p.y-=dt*40*DPR,p.life-=dt*.9)>0);
@@ -1682,7 +1684,7 @@ function start(opts){
   replay=opts&&opts.replay||null;rpWho=replay&&opts.who||'';rpI=0;jobs=[];tick=0;gt=0;acc=0;chainT=[];
   if(replay)me=CHARS.find(c=>c.id===replay.me)||me;
   const sd=replay?replay.seed:(Math.random()*4294967296)|0;seed(sd);
-  document.body.classList.toggle('replaying',!!replay);$('rpbar').hidden=!replay;rpSpeedSet(1);
+  document.body.classList.toggle('replaying',!!replay);$('rpbar').hidden=!replay;rpSpeedSet(1);rpHoldSet(false);
   for(const id of['again','rechoose'])$(id).hidden=!!replay;
   foe=pickFoe(true);matchId++;
   if(replay&&BGS[replay.bg]){bgNow=replay.bg;showBg(replay.bg)}else pickBg();
@@ -1739,7 +1741,7 @@ function finish(){
     newMedals=checkMedals({me:me.id,score,kos,akoo:AKOO,...st});
     if(rec)try{addReport(rec,gt)}catch(e){}
   }
-  rec=null;if(wasReplay){$('rpbar').hidden=true} // シークバーは のこす（おわった あとも もどして 見られる）
+  rec=null;if(wasReplay){$('rpbar').hidden=true;rpHoldSet(true)} // シークバーは のこす（おわった あとも もどして 見られる）
   const fg=matchId;setTimeout(()=>{if(fg!==matchId)return; // シークで もどった ときは けっかを ださない
     $('rtitle').textContent=wasReplay?'リプレイ おわり':'タイムアップ！';$('rtitle').className=win?'win':'lose';
     $('rsub').innerHTML=win?(kos<=2?`<span class="kos">${nin(kos)}</span> たおした！`:`<span class="kos">${kos}</span>にん たおした！`):`あと ${Math.ceil(hp).toLocaleString()} で たおせたのに…`;
@@ -1789,7 +1791,7 @@ function rpSeek(t){
   t=Math.max(0,Math.min(rpEnd-1,t|0));
   matchId++; // カウントダウンや とちゅうの タイマーを むこうに する
   const fromCount=state==='count',fromEnd=state==='end';
-  if(fromEnd){rpDone();$('result').hidden=true;$('rpbar').hidden=false;document.body.classList.remove('last');$('last').hidden=true;resetPoses()}
+  if(fromEnd){rpHoldSet(false);rpDone();$('result').hidden=true;$('rpbar').hidden=false;document.body.classList.remove('last');$('last').hidden=true;resetPoses()}
   rpReset();rpGo(); // いつも はじめから ながしなおす（とちゅうの よやくが ずれない ように）
   rpRun(t);rpTidy();$('count').hidden=true;
   if(fromCount||fromEnd){wildLoop(1);wildLoop(2)}
@@ -1811,6 +1813,9 @@ function rpBar(){if(!replay||!rpEnd)return;const r=$('rpSeekIn');
   r.addEventListener('pointermove',e=>{if(rpDrag)at(e)});
   for(const e of['pointerup','pointercancel'])addEventListener(e,()=>{rpDrag=false});
   r.addEventListener('change',()=>{rpDrag=false});}
+// リプレイの いちじていし（とめた まま シークバーで うごかして 見る ことも できる）
+function rpHoldSet(v){rpHold=v;const b=$('rpPlay');b.classList.toggle('on',v);b.setAttribute('aria-label',v?'さいせい':'いちじていし')}
+$('rpPlay').onclick=()=>{if(!replay)return;if(state==='end'){rpSeek(0);return}rpHoldSet(!rpHold);prevT=performance.now()};
 function endReplay(){replay=null;rpDone();document.body.classList.remove('replaying');$('rpbar').hidden=true;$('rpseek').hidden=true;for(const id of['again','rechoose'])$(id).hidden=false}
 $('rpStop').onclick=()=>{
   matchId++;jobs=[];state='title';calm(1);calm(2);chain=[];endReplay();
